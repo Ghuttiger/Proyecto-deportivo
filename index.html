@@ -826,7 +826,13 @@
   </footer>
 
 
+  <script src="auth-check.js"></script>
   <script>
+    function cerrarSesion() {
+      localStorage.removeItem('atletico_sesion');
+      alert('Cierre de sesión exitoso.');
+      window.location.href = 'auth.html';
+    }
     // ── Menú hamburguesa ──
     const btn = document.getElementById('btnMenu');
     const menu = document.getElementById('menuMobile');
