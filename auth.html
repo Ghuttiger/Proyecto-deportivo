@@ -338,7 +338,7 @@
       mostrarAlerta('registroAlerta', 'exito', 'El registro fue exitoso. Redirigiendo...');
 
       setTimeout(() => {
-        localStorage.setItem('atletico_sesion', JSON.stringify({ nombre, email, dni }));
+        localStorage.setItem('sesion', JSON.stringify({ nombre, email, dni }));
         window.location.href = 'index.html';
       }, 1500);
     }
@@ -376,7 +376,7 @@
       mostrarAlerta('loginAlerta', 'exito', `¡Bienvenido/a, ${usuario.nombre}!`);
 
       setTimeout(() => {
-        localStorage.setItem('atletico_sesion', JSON.stringify({
+        localStorage.setItem('sesion', JSON.stringify({
           nombre: usuario.nombre,
           email:  usuario.email,
           dni:    usuario.dni
@@ -391,13 +391,13 @@
     // Se llama desde sesion.js al presionar "Cerrar sesión"
 
     function cerrarSesion() {
-      localStorage.removeItem('atletico_sesion');
+      localStorage.removeItem('sesion');
       alert('Cierre de sesión exitoso.');        // mensaje requerido por HU
       window.location.href = 'auth.html';        // redirige a pantalla de login
     }
 
     // Si ya hay sesión activa, ir directo al sistema
-    if (localStorage.getItem('atletico_sesion')) {
+    if (localStorage.getItem('sesion')) {
       window.location.href = 'index.html';
     }
 

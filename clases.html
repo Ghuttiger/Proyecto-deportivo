@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <script src="auth-check.js" defer></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atlético · Clases</title>
@@ -482,16 +483,9 @@
 
     // ── Sesión ─────────────────────────────────────────────────
 
-    const sesion = JSON.parse(localStorage.getItem('atletico_sesion') || 'null');
-
-    if (!sesion) {
-      window.location.href = 'auth.html';
-    } else {
-      document.getElementById('navNombre').textContent = '👋 ' + sesion.nombre.split(' ')[0];
-    }
 
     function cerrarSesion() {
-      localStorage.removeItem('atletico_sesion');
+      localStorage.removeItem('sesion');
       alert('Cierre de sesión exitoso.');
       window.location.href = 'auth.html';
     }
@@ -526,6 +520,9 @@
         cont.appendChild(btn);
       });
     }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderClases();});
 
     function renderClases() {
       const lista    = document.getElementById('listaClases');

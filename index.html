@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <script src="auth-check.js" defer></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Centro Deportivo Atlético</title>
@@ -826,10 +827,12 @@
   </footer>
 
 
-  <script src="auth-check.js"></script>
+  
+
   <script>
-    function cerrarSesion() {
-      localStorage.removeItem('atletico_sesion');
+    
+     function cerrarSesion() {
+      localStorage.removeItem('sesion');
       alert('Cierre de sesión exitoso.');
       window.location.href = 'auth.html';
     }
