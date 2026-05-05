@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlético · Clases</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --verde: #1a7a4a;
+      --verde-claro: #25a864;
+      --negro: #0f1410;
+      --gris-oscuro: #1c2019;
+      --gris: #2e342a;
+      --gris-medio: #3a3f35;
+      --blanco: #ffffff;
+      --acento: #c8f044;
+      --error: #ff6b6b;
+      --warning: #ffc045;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--negro);
+      color: var(--blanco);
+      min-height: 100svh;
+      padding-bottom: 3rem;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15,20,16,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 0 1.25rem; height: 56px;
+    }
+
+    .nav-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem; font-weight: 800;
+      color: var(--acento); text-decoration: none;
+    }
+
+    .nav-usuario {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.82rem; color: rgba(255,255,255,0.55);
+    }
+
+    .btn-salir {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.55);
+      font-size: 0.75rem; padding: 5px 10px;
+      border-radius: 4px; cursor: pointer;
+      font-family: inherit; transition: all 0.2s;
+    }
+    .btn-salir:hover { background: rgba(255,255,255,0.12); color: var(--blanco); }
+
+    /* ── HEADER ── */
+    .page-header {
+      padding: 2rem 1.25rem 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .page-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--verde-claro); margin-bottom: 0.4rem;
+    }
+
+    .page-titulo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(1.8rem, 7vw, 2.5rem);
+      font-weight: 800; text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .page-titulo span { color: var(--acento); }
+
+    /* ── FILTRO DEPORTES ── */
+    .filtros {
+      padding: 1.25rem;
+      display: flex; gap: 0.5rem;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .filtros::-webkit-scrollbar { display: none; }
+
+    .filtro-btn {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 8px 16px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: transparent; color: rgba(255,255,255,0.5);
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .filtro-btn:hover {
+      border-color: rgba(255,255,255,0.3);
+      color: var(--blanco);
+    }
+
+    .filtro-btn.activo {
+      background: var(--acento);
+      border-color: var(--acento);
+      color: var(--negro);
+    }
+
+    /* ── LISTA DE CLASES ── */
+    .lista-container { padding: 0 1.25rem; }
+
+    /* Escenario 2: sin clases disponibles */
+    .sin-clases {
+      display: none;
+      flex-direction: column; align-items: center;
+      text-align: center; padding: 3rem 1.5rem;
+      gap: 0.75rem;
+    }
+
+    .sin-clases.visible { display: flex; }
+
+    .sin-clases-icono { font-size: 2.5rem; opacity: 0.4; }
+
+    .sin-clases-texto {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.1rem; font-weight: 700;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .lista-clases {
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+
+    /* ── CARD DE CLASE ── */
+    .clase-card {
+      background: var(--gris-oscuro);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 1.25rem;
+      transition: border-color 0.2s;
+    }
+
+    .clase-card:hover { border-color: rgba(200,240,68,0.2); }
+
+    .clase-card-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; margin-bottom: 0.75rem;
+    }
+
+    .clase-deporte {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.2rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.02em;
+    }
+
+    .clase-precio {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem; font-weight: 800;
+      color: var(--acento);
+    }
+
+    .clase-info {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0.5rem; margin-bottom: 1rem;
+    }
+
+    .clase-dato {
+      display: flex; flex-direction: column; gap: 2px;
+    }
+
+    .clase-dato-label {
+      font-size: 0.65rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .clase-dato-valor {
+      font-size: 0.88rem; color: rgba(255,255,255,0.8);
+    }
+
+    .clase-card-footer {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .badge-cupos {
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 4px;
+    }
+
+    .badge-cupos.disponible {
+      background: rgba(37,168,100,0.15);
+      color: #5ee89a;
+      border: 1px solid rgba(37,168,100,0.25);
+    }
+
+    .badge-cupos.sin-cupo {
+      background: rgba(255,107,107,0.12);
+      color: var(--error);
+      border: 1px solid rgba(255,107,107,0.2);
+    }
+
+    /* ── BOTONES DE RESERVA ── */
+    .btns-reserva {
+      display: flex; gap: 0.5rem; flex-wrap: wrap;
+    }
+
+    .btn-eventual {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 8px 14px; border-radius: 6px;
+      border: none; cursor: pointer;
+      background: var(--acento); color: var(--negro);
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn-eventual:hover { background: #d9f55a; transform: translateY(-1px); }
+
+    .btn-abono {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 8px 14px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      background: transparent; color: rgba(255,255,255,0.7);
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-abono:hover {
+      border-color: var(--verde-claro);
+      color: var(--verde-claro);
+    }
+
+    .btn-espera {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 8px 14px; border-radius: 6px;
+      border: 1px solid rgba(255,192,69,0.3);
+      cursor: pointer;
+      background: rgba(255,192,69,0.08);
+      color: var(--warning);
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-espera:hover { background: rgba(255,192,69,0.15); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.75);
+      align-items: flex-end; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.visible { display: flex; }
+
+    .modal {
+      background: var(--gris-oscuro);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px 16px 0 0;
+      padding: 1.5rem;
+      width: 100%; max-width: 480px;
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    .modal-handle {
+      width: 36px; height: 3px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px; margin: 0 auto 1.25rem;
+    }
+
+    .modal-titulo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem; font-weight: 800;
+      text-transform: uppercase; margin-bottom: 0.3rem;
+    }
+
+    .modal-subtitulo {
+      font-size: 0.82rem; color: rgba(255,255,255,0.45);
+      margin-bottom: 1.25rem; line-height: 1.5;
+    }
+
+    .modal-resumen {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px; padding: 1rem;
+      margin-bottom: 1.25rem;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .modal-dato-label {
+      font-size: 0.65rem; letter-spacing: 0.08em;
+      text-transform: uppercase; color: rgba(255,255,255,0.35);
+      margin-bottom: 2px;
+    }
+
+    .modal-dato-valor {
+      font-size: 0.9rem; font-weight: 500;
+    }
+
+    .modal-monto {
+      background: rgba(200,240,68,0.08);
+      border: 1px solid rgba(200,240,68,0.2);
+      border-radius: 10px; padding: 1rem;
+      text-align: center; margin-bottom: 1.25rem;
+    }
+
+    .modal-monto-label {
+      font-size: 0.7rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(200,240,68,0.6);
+      margin-bottom: 4px;
+    }
+
+    .modal-monto-valor {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem; font-weight: 800; color: var(--acento);
+    }
+
+    .modal-monto-detalle {
+      font-size: 0.75rem; color: rgba(255,255,255,0.35);
+      margin-top: 4px;
+    }
+
+    .modal-alerta {
+      padding: 10px 14px; border-radius: 8px;
+      font-size: 0.82rem; line-height: 1.5;
+      margin-bottom: 1rem; display: none;
+    }
+    .modal-alerta.exito {
+      background: rgba(37,168,100,0.15);
+      border: 1px solid rgba(37,168,100,0.3);
+      color: #5ee89a; display: block;
+    }
+    .modal-alerta.fallo {
+      background: rgba(255,107,107,0.12);
+      border: 1px solid rgba(255,107,107,0.25);
+      color: var(--error); display: block;
+    }
+    .modal-alerta.info {
+      background: rgba(255,192,69,0.08);
+      border: 1px solid rgba(255,192,69,0.25);
+      color: var(--warning); display: block;
+    }
+
+    .modal-botones {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+    }
+
+    .btn-confirmar {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 13px; border-radius: 8px;
+      border: none; cursor: pointer;
+      background: var(--acento); color: var(--negro);
+      transition: background 0.2s;
+    }
+    .btn-confirmar:hover { background: #d9f55a; }
+
+    .btn-cancelar-modal {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 13px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+      cursor: pointer;
+      background: transparent; color: rgba(255,255,255,0.6);
+      transition: all 0.2s;
+    }
+    .btn-cancelar-modal:hover {
+      border-color: rgba(255,255,255,0.35);
+      color: var(--blanco);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAV ═══ -->
+  <nav>
+    <a href="index.html" class="nav-logo">⚡ Atlético</a>
+    <div class="nav-usuario" id="navUsuario">
+      <span id="navNombre"></span>
+      <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
+    </div>
+  </nav>
+
+
+  <!-- ═══ HEADER ═══ -->
+  <div class="page-header">
+    <div class="page-tag">Actividades</div>
+    <h1 class="page-titulo">Clases <span>disponibles</span></h1>
+  </div>
+
+
+  <!-- ═══ FILTRO POR DEPORTE ═══
+       HU: Visualizar clases — al seleccionar un deporte filtra la lista
+  ═══ -->
+  <div class="filtros" id="filtros"></div>
+
+
+  <!-- ═══ LISTA DE CLASES ═══ -->
+  <div class="lista-container">
+
+    <!-- Escenario 2: no hay clases para el deporte seleccionado -->
+    <div class="sin-clases" id="sinClases">
+      <div class="sin-clases-icono">🏷️</div>
+      <div class="sin-clases-texto" id="sinClasesTexto">No hay clases disponibles</div>
+    </div>
+
+    <div class="lista-clases" id="listaClases"></div>
+  </div>
+
+
+  <!-- ═══ MODAL DE RESERVA ═══
+       HU: Reservar clase — todos los escenarios se manejan acá
+  ═══ -->
+  <div class="modal-overlay" id="modalOverlay" onclick="cerrarModal(event)">
+    <div class="modal" id="modal">
+      <div class="modal-handle"></div>
+      <h2 class="modal-titulo" id="modalTitulo">Confirmar reserva</h2>
+      <p class="modal-subtitulo" id="modalSubtitulo"></p>
+
+      <div class="modal-resumen" id="modalResumen"></div>
+
+      <div class="modal-monto" id="modalMonto" style="display:none">
+        <div class="modal-monto-label" id="modalMontoLabel">Total a pagar</div>
+        <div class="modal-monto-valor" id="modalMontoValor"></div>
+        <div class="modal-monto-detalle" id="modalMontoDetalle"></div>
+      </div>
+
+      <div class="modal-alerta" id="modalAlerta"></div>
+
+      <div class="modal-botones" id="modalBotones">
+        <button class="btn-confirmar" id="btnConfirmar" onclick="confirmarReserva()">Confirmar</button>
+        <button class="btn-cancelar-modal" onclick="cerrarModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+
+    // ══════════════════════════════════════════════════════════════
+    // DATOS DE EJEMPLO
+    // En producción estos vendrían del backend / base de datos
+    // ══════════════════════════════════════════════════════════════
+
+    const CLASES = [
+      { id: 'futbol1',   deporte: 'Fútbol',    cancha: 'Cancha 1', fecha: '20/05/2026', hora: '16:00', cupos: 5,  cuposMax: 20, precio: 5000 },
+      { id: 'futbol2',   deporte: 'Fútbol',    cancha: 'Cancha 2', fecha: '22/05/2026', hora: '18:00', cupos: 0,  cuposMax: 20, precio: 5000 },
+      { id: 'futbol3',   deporte: 'Fútbol',    cancha: 'Cancha 1', fecha: '25/05/2026', hora: '20:00', cupos: 12, cuposMax: 20, precio: 5000 },
+      { id: 'tenis1',    deporte: 'Tenis',     cancha: 'Cancha 3', fecha: '21/05/2026', hora: '09:00', cupos: 3,  cuposMax: 8,  precio: 3500 },
+      { id: 'padel1',    deporte: 'Pádel',     cancha: 'Cancha 4', fecha: '21/05/2026', hora: '10:00', cupos: 0,  cuposMax: 4,  precio: 4000 },
+      { id: 'natacion1', deporte: 'Natación',  cancha: 'Pileta',   fecha: '23/05/2026', hora: '07:00', cupos: 8,  cuposMax: 15, precio: 2500 },
+      { id: 'yoga1',     deporte: 'Yoga',      cancha: 'Salón A',  fecha: '24/05/2026', hora: '08:00', cupos: 6,  cuposMax: 12, precio: 2000 },
+    ];
+
+    // Deporte "Volley" no tiene clases → para demostrar Escenario 2
+    const DEPORTES = ['Todos', 'Fútbol', 'Tenis', 'Pádel', 'Natación', 'Yoga', 'Volley'];
+
+    // ── Estado ─────────────────────────────────────────────────
+
+    let deporteActivo = 'Todos';
+    let claseSeleccionada = null;
+    let tipoReserva = null;  // 'eventual' | 'abono' | 'espera'
+
+    // ── Sesión ─────────────────────────────────────────────────
+
+    const sesion = JSON.parse(localStorage.getItem('atletico_sesion') || 'null');
+
+    if (!sesion) {
+      window.location.href = 'auth.html';
+    } else {
+      document.getElementById('navNombre').textContent = '👋 ' + sesion.nombre.split(' ')[0];
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem('atletico_sesion');
+      alert('Cierre de sesión exitoso.');
+      window.location.href = 'auth.html';
+    }
+
+    function getReservas() {
+      return JSON.parse(localStorage.getItem('atletico_reservas') || '[]');
+    }
+
+    function guardarReservas(lista) {
+      localStorage.setItem('atletico_reservas', JSON.stringify(lista));
+    }
+
+
+    // ══════════════════════════════════════════════════════════════
+    // HU: VISUALIZAR CLASES DISPONIBLES
+    // Escenario 1 → muestra lista con deporte, cancha, fecha, hora, cupos, precio
+    // Escenario 2 → "No hay clases disponibles" si el deporte no tiene clases
+    // ══════════════════════════════════════════════════════════════
+
+    function renderFiltros() {
+      const cont = document.getElementById('filtros');
+      cont.innerHTML = '';
+      DEPORTES.forEach(dep => {
+        const btn = document.createElement('button');
+        btn.className = 'filtro-btn' + (dep === deporteActivo ? ' activo' : '');
+        btn.textContent = dep;
+        btn.onclick = () => {
+          deporteActivo = dep;
+          renderFiltros();
+          renderClases();
+        };
+        cont.appendChild(btn);
+      });
+    }
+
+    function renderClases() {
+      const lista    = document.getElementById('listaClases');
+      const sinClases = document.getElementById('sinClases');
+      const sinTexto  = document.getElementById('sinClasesTexto');
+
+      // Filtrar por deporte
+      const clasesFiltradas = deporteActivo === 'Todos'
+        ? CLASES
+        : CLASES.filter(c => c.deporte === deporteActivo);
+
+      lista.innerHTML = '';
+
+      // Escenario 2: no hay clases para ese deporte
+      if (clasesFiltradas.length === 0) {
+        sinClases.classList.add('visible');
+        sinTexto.textContent = deporteActivo === 'Todos'
+          ? 'No hay clases disponibles.'
+          : `No hay clases disponibles para ${deporteActivo}.`;
+        return;
+      }
+
+      sinClases.classList.remove('visible');
+
+      // Escenario 1: mostrar lista
+      clasesFiltradas.forEach(clase => {
+        const reservas    = getReservas();
+        const yaReservado = reservas.some(r => r.claseId === clase.id && r.email === sesion.email);
+        const sinCupo     = clase.cupos === 0;
+
+        const card = document.createElement('div');
+        card.className = 'clase-card';
+
+        card.innerHTML = `
+          <div class="clase-card-header">
+            <div class="clase-deporte">${clase.deporte}</div>
+            <div class="clase-precio">$${clase.precio.toLocaleString('es-AR')}</div>
+          </div>
+
+          <div class="clase-info">
+            <div class="clase-dato">
+              <span class="clase-dato-label">Cancha</span>
+              <span class="clase-dato-valor">${clase.cancha}</span>
+            </div>
+            <div class="clase-dato">
+              <span class="clase-dato-label">Fecha</span>
+              <span class="clase-dato-valor">${clase.fecha}</span>
+            </div>
+            <div class="clase-dato">
+              <span class="clase-dato-label">Horario</span>
+              <span class="clase-dato-valor">${clase.hora} hs</span>
+            </div>
+            <div class="clase-dato">
+              <span class="clase-dato-label">Cupos disponibles</span>
+              <span class="clase-dato-valor">${clase.cupos} / ${clase.cuposMax}</span>
+            </div>
+          </div>
+
+          <div class="clase-card-footer">
+            <span class="badge-cupos ${sinCupo ? 'sin-cupo' : 'disponible'}">
+              ${sinCupo ? 'Sin cupos' : `${clase.cupos} cupos`}
+            </span>
+            <div class="btns-reserva">
+              ${yaReservado
+                ? `<span style="font-size:0.78rem;color:rgba(255,255,255,0.35);font-style:italic">Ya estás inscripto</span>`
+                : sinCupo
+                  ? `<button class="btn-espera" onclick="abrirModal('${clase.id}','espera')">Lista de espera</button>`
+                  : `
+                    <button class="btn-eventual" onclick="abrirModal('${clase.id}','eventual')">Reserva eventual</button>
+                    <button class="btn-abono"    onclick="abrirModal('${clase.id}','abono')">Con abono</button>
+                  `
+              }
+            </div>
+          </div>
+        `;
+
+        lista.appendChild(card);
+      });
+    }
+
+
+    // ══════════════════════════════════════════════════════════════
+    // HU: RESERVAR CLASE — modal con lógica de todos los escenarios
+    // ══════════════════════════════════════════════════════════════
+
+    function abrirModal(claseId, tipo) {
+      const clase = CLASES.find(c => c.id === claseId);
+      if (!clase) return;
+
+      claseSeleccionada = clase;
+      tipoReserva       = tipo;
+
+      const overlay = document.getElementById('modalOverlay');
+      const alerta  = document.getElementById('modalAlerta');
+      alerta.className = 'modal-alerta';
+      alerta.textContent = '';
+
+      // Resumen de la clase
+      document.getElementById('modalResumen').innerHTML = `
+        <div><div class="modal-dato-label">Deporte</div><div class="modal-dato-valor">${clase.deporte}</div></div>
+        <div><div class="modal-dato-label">Cancha</div><div class="modal-dato-valor">${clase.cancha}</div></div>
+        <div><div class="modal-dato-label">Fecha</div><div class="modal-dato-valor">${clase.fecha}</div></div>
+        <div><div class="modal-dato-label">Horario</div><div class="modal-dato-valor">${clase.hora} hs</div></div>
+      `;
+
+      const montoDiv    = document.getElementById('modalMonto');
+      const montoValor  = document.getElementById('modalMontoValor');
+      const montoDetalle = document.getElementById('modalMontoDetalle');
+      const montoLabel  = document.getElementById('modalMontoLabel');
+      const botones     = document.getElementById('modalBotones');
+
+      if (tipo === 'eventual') {
+        // Escenario 1: eventual — paga seña del 50%
+        const senia = clase.precio / 2;
+        document.getElementById('modalTitulo').textContent = 'Reserva eventual';
+        document.getElementById('modalSubtitulo').textContent =
+          'Se abona una seña del 50% para asegurar tu lugar.';
+        montoLabel.textContent  = 'Seña a pagar (50%)';
+        montoValor.textContent  = `$${senia.toLocaleString('es-AR')}`;
+        montoDetalle.textContent = `Precio total de la clase: $${clase.precio.toLocaleString('es-AR')}`;
+        montoDiv.style.display  = 'block';
+        botones.style.display   = 'grid';
+
+      } else if (tipo === 'abono') {
+        // Escenario 2: abono — paga precio completo
+        document.getElementById('modalTitulo').textContent = 'Reserva con abono';
+        document.getElementById('modalSubtitulo').textContent =
+          'Se descuenta del pack mensual de tu abono.';
+        montoLabel.textContent  = 'Monto del abono';
+        montoValor.textContent  = `$${clase.precio.toLocaleString('es-AR')}`;
+        montoDetalle.textContent = 'Se registra como clase mensual abonada.';
+        montoDiv.style.display  = 'block';
+        botones.style.display   = 'grid';
+
+      } else if (tipo === 'espera') {
+        // Anotarse en lista de espera
+        document.getElementById('modalTitulo').textContent = 'Lista de espera';
+        document.getElementById('modalSubtitulo').textContent =
+          'La clase no tiene cupos. Te anotás en la lista y te notificamos si se libera uno.';
+        montoDiv.style.display  = 'none';
+        botones.style.display   = 'grid';
+        document.getElementById('btnConfirmar').textContent = 'Anotarme';
+      }
+
+      overlay.classList.add('visible');
+    }
+
+
+    function confirmarReserva() {
+      const clase   = claseSeleccionada;
+      const alerta  = document.getElementById('modalAlerta');
+      const botones = document.getElementById('modalBotones');
+
+      alerta.className = 'modal-alerta';
+      alerta.textContent = '';
+
+      // ── Escenario 5: clase inexistente ──
+      const claseVigente = CLASES.find(c => c.id === clase.id);
+      if (!claseVigente) {
+        alerta.textContent = 'La clase seleccionada no existe o fue eliminada del sistema.';
+        alerta.className   = 'modal-alerta fallo';
+        return;
+      }
+
+      // ── Escenario 6: reserva duplicada ──
+      const reservas = getReservas();
+      if (reservas.some(r => r.claseId === clase.id && r.email === sesion.email)) {
+        alerta.textContent = 'Ya estás inscripto en esta clase.';
+        alerta.className   = 'modal-alerta fallo';
+        return;
+      }
+
+      if (tipoReserva === 'espera') {
+        // Anotarse en lista de espera
+        alerta.textContent = `Te anotaste en la lista de espera para ${clase.deporte} del ${clase.fecha} a las ${clase.hora} hs. Te notificaremos si se libera un cupo.`;
+        alerta.className   = 'modal-alerta info';
+        botones.style.display = 'none';
+        return;
+      }
+
+      // ── Escenario 4: sin cupos ──
+      if (claseVigente.cupos === 0) {
+        alerta.textContent = 'No hay cupos disponibles para esta clase.';
+        alerta.className   = 'modal-alerta fallo';
+        return;
+      }
+
+      // ── Escenarios 1 y 2: reserva exitosa ──
+      claseVigente.cupos -= 1;
+
+      reservas.push({
+        claseId:  clase.id,
+        deporte:  clase.deporte,
+        cancha:   clase.cancha,
+        fecha:    clase.fecha,
+        hora:     clase.hora,
+        tipo:     tipoReserva,
+        email:    sesion.email,
+        nombre:   sesion.nombre,
+      });
+      guardarReservas(reservas);
+
+      const tipoTexto = tipoReserva === 'eventual' ? 'eventual' : 'con abono';
+      alerta.textContent =
+        `¡Reserva ${tipoTexto} confirmada! ${clase.deporte} — ${clase.fecha} a las ${clase.hora} hs. Quedan ${claseVigente.cupos} cupos.`;
+      alerta.className = 'modal-alerta exito';
+      botones.style.display = 'none';
+
+      // Actualizar la lista después de reservar
+      setTimeout(() => {
+        cerrarModal();
+        renderClases();
+      }, 2000);
+    }
+
+
+    function cerrarModal(e) {
+      if (e && e.target !== document.getElementById('modalOverlay')) return;
+      document.getElementById('modalOverlay').classList.remove('visible');
+      document.getElementById('btnConfirmar').textContent = 'Confirmar';
+      claseSeleccionada = null;
+      tipoReserva = null;
+    }
+
+
+    // ── Init ───────────────────────────────────────────────────
+    renderFiltros();
+    renderClases();
+
+  </script>
+</body>
+</html>

@@ -573,10 +573,12 @@
     <ul class="nav-links">
       <li><a href="#actividades">Actividades</a></li>
       <li><a href="#horarios">Horarios</a></li>
-      <li><a href="#reservas">Reservas</a></li>
       <li><a href="#contacto">Contacto</a></li>
     </ul>
-    <a href="#reservas" class="nav-cta">Reservar</a>
+    <div class="nav-usuario" id="navUsuario">
+      <span id="navNombre"></span>
+      <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
+    </div>
     <button class="hamburger" id="btnMenu" aria-label="Abrir menú">
       <span></span><span></span><span></span>
     </button>
@@ -586,8 +588,8 @@
   <div class="menu-mobile" id="menuMobile">
     <a href="#actividades" onclick="cerrarMenu()">Actividades</a>
     <a href="#horarios" onclick="cerrarMenu()">Horarios</a>
-    <a href="#reservas" onclick="cerrarMenu()">Reservas</a>
     <a href="#contacto" onclick="cerrarMenu()">Contacto</a>
+
   </div>
 
 
@@ -605,7 +607,7 @@
         Reservá tu turno en minutos.
       </p>
       <div class="hero-botones">
-        <a href="#reservas" class="btn-primario">Reservar turno</a>
+        <a href="clases.html" class="btn-primario">Ver clases</a>
         <a href="#actividades" class="btn-secundario">Ver actividades</a>
       </div>
     </div>
