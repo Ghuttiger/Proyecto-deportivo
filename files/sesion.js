@@ -40,6 +40,13 @@
     }
   }
 })();
+// Función para verificar rol en cada página
+function requiereRol(rolNecesario) {
+  if (!sesion || sesion.rol !== rolNecesario) {
+    alert('No tenés permiso para acceder a esta sección.');
+    window.location.href = 'index.html';
+  }
+}
 
 function cerrarSesion() {
   localStorage.removeItem('atletico_sesion');

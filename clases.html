@@ -397,7 +397,7 @@
     <a href="index.html" class="nav-logo">⚡ Atlético</a>
     <div class="nav-usuario" id="navUsuario">
       <span id="navNombre"></span>
-      <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
+      <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesion</button>
     </div>
   </nav>
 
@@ -454,6 +454,7 @@
     </div>
   </div>
 
+  <script src="funciones.js"></script>
 
   <script>
 
@@ -483,12 +484,6 @@
 
     // ── Sesión ─────────────────────────────────────────────────
 
-
-    function cerrarSesion() {
-      localStorage.removeItem('sesion');
-      alert('Cierre de sesión exitoso.');
-      window.location.href = 'auth.html';
-    }
 
     function getReservas() {
       return JSON.parse(localStorage.getItem('atletico_reservas') || '[]');

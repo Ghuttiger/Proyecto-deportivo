@@ -5,68 +5,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Centro Deportivo Atlético</title>
+  <link rel="stylesheet" href="styles.css" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --verde: #1a7a4a;
-      --verde-claro: #25a864;
-      --negro: #0f1410;
-      --gris-oscuro: #1c2019;
-      --gris: #3a3f35;
-      --gris-claro: #f2f4f0;
-      --blanco: #ffffff;
-      --acento: #c8f044;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      font-family: 'Barlow', sans-serif;
-      background: var(--negro);
-      color: var(--blanco);
-    }
-
-    /* ── NAV ── */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      background: rgba(15, 20, 16, 0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 1.25rem;
-      height: 60px;
-    }
-
-    .nav-logo {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: var(--acento);
-      text-decoration: none;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 1.5rem;
-      list-style: none;
-    }
-
-    .nav-links a {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: rgba(255,255,255,0.7);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover { color: var(--acento); }
+    
+   
 
     .nav-cta {
       background: var(--acento);
@@ -238,6 +181,16 @@
       border-color: rgba(255,255,255,0.6);
       background: rgba(255,255,255,0.05);
     }
+
+    .btn-salir {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.55);
+      font-size: 0.75rem; padding: 5px 10px;
+      border-radius: 4px; cursor: pointer;
+      font-family: inherit; transition: all 0.2s;
+    }
+    .btn-salir:hover { background: rgba(255,255,255,0.12); color: var(--blanco); }
 
     /* ── STATS ── */
     .stats-bar {
@@ -578,7 +531,7 @@
     </ul>
     <div class="nav-usuario" id="navUsuario">
       <span id="navNombre"></span>
-      <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
+      <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
     </div>
     <button class="hamburger" id="btnMenu" aria-label="Abrir menú">
       <span></span><span></span><span></span>
@@ -827,15 +780,10 @@
   </footer>
 
 
-  
+  <script src="funciones.js"></script>
 
   <script>
     
-     function cerrarSesion() {
-      localStorage.removeItem('sesion');
-      alert('Cierre de sesión exitoso.');
-      window.location.href = 'auth.html';
-    }
     // ── Menú hamburguesa ──
     const btn = document.getElementById('btnMenu');
     const menu = document.getElementById('menuMobile');
