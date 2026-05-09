@@ -10,7 +10,8 @@
         }
     }
     function limitarAccesoPorRol(rolNecesario) {
-        if (!sesion || sesion.rol !== 'canchero') {
+        const sesion = JSON.parse(localStorage.getItem('sesion'));
+        if (sesion.rol !== rolNecesario) {
         alert('No tenés permiso para acceder a esta página.');
         window.location.href = 'index.html';
     }

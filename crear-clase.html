@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <script src="auth-check.js" defer></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atlético · Crear Clase</title>
+  <link rel="stylesheet" href="styles.css" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -327,9 +329,9 @@
     <div class="nav-rol">
       <span class="rol-badge">Canchero</span>
     </div>
-    <div class="nav-usuario">
+    <div class="nav-usuario" id="navUsuario">
       <span id="navNombre"></span>
-      <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
+      <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
     </div>
   </nav>
 
@@ -474,18 +476,7 @@
     // ── Sesión ─────────────────────────────────────────────────
     // Solo el canchero puede acceder a esta página
     const sesion = JSON.parse(localStorage.getItem('atletico_sesion') || 'null');
-    limitarAccesoPorRol('canchero');
-    if (!sesion) {
-      window.location.href = 'auth.html';
-    } else {
-      document.getElementById('navNombre').textContent = '👋 ' + sesion.nombre.split(' ')[0];
-    }
-
-    function cerrarSesion() {
-      localStorage.removeItem('atletico_sesion');
-      alert('Cierre de sesión exitoso.');
-      window.location.href = 'auth.html';
-    }
+    limitarAccesoPorRol('cliente');
 
     // ── Tabs ───────────────────────────────────────────────────
     function mostrarTab(tab) {
