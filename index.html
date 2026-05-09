@@ -528,6 +528,7 @@
       <li><a href="#actividades">Actividades</a></li>
       <li><a href="#horarios">Horarios</a></li>
       <li><a href="#contacto">Contacto</a></li>
+      <li><a href="crear-clase.html">Crear Clases</a></li>
     </ul>
     <div class="nav-usuario" id="navUsuario">
       <span id="navNombre"></span>
@@ -561,7 +562,7 @@
         Reservá tu turno en minutos.
       </p>
       <div class="hero-botones">
-        <a href="clases.html" class="btn-primario">Ver clases</a>
+        <a id="btnCliente"   href="clases.html"      class="btn-primario" style="display:none">Ver clases disponibles</a>
         <a href="#actividades" class="btn-secundario">Ver actividades</a>
       </div>
     </div>
@@ -787,6 +788,8 @@
     // ── Menú hamburguesa ──
     const btn = document.getElementById('btnMenu');
     const menu = document.getElementById('menuMobile');
+ 
+    activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
 
     btn.addEventListener('click', () => {
       menu.classList.toggle('abierto');

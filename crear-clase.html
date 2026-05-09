@@ -468,13 +468,13 @@
     <div id="listaMisClases"></div>
   </div>
 
-
+  <script src="funciones.js"></script>
   <script>
 
     // ── Sesión ─────────────────────────────────────────────────
     // Solo el canchero puede acceder a esta página
     const sesion = JSON.parse(localStorage.getItem('atletico_sesion') || 'null');
-
+    limitarAccesoPorRol('canchero');
     if (!sesion) {
       window.location.href = 'auth.html';
     } else {
