@@ -299,6 +299,23 @@
 
     // ══ REGISTRAR USUARIO ══════════════════════════════════════
 
+    // Crear admin por defecto si no existe
+    (function crearAdminPorDefecto() {
+      const usuarios = JSON.parse(localStorage.getItem('atletico_usuarios') || '[]');
+      const yaExiste = usuarios.some(u => u.email === 'admin@atletico.com');
+
+      if (!yaExiste) {
+        usuarios.push({
+          nombre:   'Administrador',
+          dni:      '00000000',
+          email:    'admin@atletico.com',
+          password: 'admin',
+          rol:      'admin'
+      });
+        localStorage.setItem('atletico_usuarios', JSON.stringify(usuarios));
+      }
+    })();
+
     function registrar() {
       limpiarTodo();
 

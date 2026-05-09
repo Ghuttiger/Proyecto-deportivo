@@ -528,7 +528,8 @@
       <li><a href="#actividades">Actividades</a></li>
       <li><a href="#horarios">Horarios</a></li>
       <li><a href="#contacto">Contacto</a></li>
-      <li><a href="crear-clase.html">Crear Clases</a></li>
+      <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
+      <li id="navAdmin" style="display:none"><a href="admin.html">Panel de control</a></li>
     </ul>
     <div class="nav-usuario" id="navUsuario">
       <span id="navNombre"></span>
@@ -544,7 +545,8 @@
     <a href="#actividades" onclick="cerrarMenu()">Actividades</a>
     <a href="#horarios" onclick="cerrarMenu()">Horarios</a>
     <a href="#contacto" onclick="cerrarMenu()">Contacto</a>
-
+    <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
+    <a href="crear-clase.html" id="mobileCrearClase" style="display:none" onclick="cerrarMenu()">Crear clase</a>
   </div>
 
 
@@ -562,7 +564,7 @@
         Reservá tu turno en minutos.
       </p>
       <div class="hero-botones">
-        <a id="btnCliente"   href="clases.html"      class="btn-primario" style="display:none">Ver clases disponibles</a>
+        <a href="clases.html"  class="btn-primario" >Ver clases disponibles</a>
         <a href="#actividades" class="btn-secundario">Ver actividades</a>
       </div>
     </div>

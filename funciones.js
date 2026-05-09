@@ -5,8 +5,13 @@
     }
     function activarFuncionesPorRol() {
         const sesion = JSON.parse(localStorage.getItem('sesion'));
-        if (sesion.rol === 'cliente') {
-        document.getElementById('btnCliente').style.display  = 'inline-block';
+        if (sesion.rol === 'admin') {   
+            document.getElementById('navAdmin').style.display   = 'list-item';
+            document.getElementById('mobileAdmin').style.display = 'block';
+        }
+        if (sesion.rol === 'canchero' || sesion.rol === 'admin' ) {
+            document.getElementById('navCrearClase').style.display   = 'list-item';
+            document.getElementById('mobileCrearClase').style.display = 'block';
         }
     }
     function limitarAccesoPorRol(rolNecesario) {

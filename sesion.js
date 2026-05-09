@@ -1,5 +1,7 @@
 // sesion.js — agregar al final del <body> en index.html
 // <script src="sesion.js"></script>
+const sesion = JSON.parse(localStorage.getItem('atletico_sesion') || 'null');
+
 
 (function () {
   const sesion = JSON.parse(localStorage.getItem('atletico_sesion') || 'null');

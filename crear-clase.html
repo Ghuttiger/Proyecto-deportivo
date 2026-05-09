@@ -476,7 +476,7 @@
     // ── Sesión ─────────────────────────────────────────────────
     // Solo el canchero puede acceder a esta página
     const sesion = JSON.parse(localStorage.getItem('atletico_sesion') || 'null');
-    limitarAccesoPorRol('cliente');
+    limitarAccesoPorRol('canchero');
 
     // ── Tabs ───────────────────────────────────────────────────
     function mostrarTab(tab) {
