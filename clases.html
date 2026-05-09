@@ -463,17 +463,7 @@
     // En producción estos vendrían del backend / base de datos
     // ══════════════════════════════════════════════════════════════
 
-    const CLASES = [
-      { id: 'futbol1',   deporte: 'Fútbol',    cancha: 'Cancha 1', fecha: '20/05/2026', hora: '16:00', cupos: 5,  cuposMax: 20, precio: 5000 },
-      { id: 'futbol2',   deporte: 'Fútbol',    cancha: 'Cancha 2', fecha: '22/05/2026', hora: '18:00', cupos: 0,  cuposMax: 20, precio: 5000 },
-      { id: 'futbol3',   deporte: 'Fútbol',    cancha: 'Cancha 1', fecha: '25/05/2026', hora: '20:00', cupos: 12, cuposMax: 20, precio: 5000 },
-      { id: 'tenis1',    deporte: 'Tenis',     cancha: 'Cancha 3', fecha: '21/05/2026', hora: '09:00', cupos: 3,  cuposMax: 8,  precio: 3500 },
-      { id: 'padel1',    deporte: 'Pádel',     cancha: 'Cancha 4', fecha: '21/05/2026', hora: '10:00', cupos: 0,  cuposMax: 4,  precio: 4000 },
-      { id: 'natacion1', deporte: 'Natación',  cancha: 'Pileta',   fecha: '23/05/2026', hora: '07:00', cupos: 8,  cuposMax: 15, precio: 2500 },
-      { id: 'yoga1',     deporte: 'Yoga',      cancha: 'Salón A',  fecha: '24/05/2026', hora: '08:00', cupos: 6,  cuposMax: 12, precio: 2000 },
-    ];
-    CLASES = getClases();
-
+    const CLASES = JSON.parse(localStorage.getItem('atletico_clases') || '[]');
     // Deporte "Volley" no tiene clases → para demostrar Escenario 2
     const DEPORTES = ['Todos', 'Fútbol', 'Tenis', 'Pádel', 'Natación', 'Yoga', 'Volley'];
 
