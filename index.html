@@ -11,62 +11,7 @@
     
    
 
-    .nav-cta {
-      background: var(--acento);
-      color: var(--negro);
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 8px 18px;
-      border-radius: 4px;
-      text-decoration: none;
-      transition: background 0.2s;
-    }
 
-    .nav-cta:hover { background: #d9f55a; }
-
-    .hamburger {
-      display: none;
-      flex-direction: column;
-      gap: 5px;
-      cursor: pointer;
-      background: none;
-      border: none;
-      padding: 4px;
-    }
-
-    .hamburger span {
-      display: block;
-      width: 24px; height: 2px;
-      background: var(--blanco);
-      border-radius: 2px;
-      transition: all 0.3s;
-    }
-
-    .menu-mobile {
-      display: none;
-      flex-direction: column;
-      background: var(--gris-oscuro);
-      padding: 1.25rem;
-      gap: 1rem;
-      position: fixed;
-      top: 60px; left: 0; right: 0;
-      z-index: 99;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-
-    .menu-mobile.abierto { display: flex; }
-
-    .menu-mobile a {
-      color: rgba(255,255,255,0.8);
-      text-decoration: none;
-      font-size: 1rem;
-      font-weight: 500;
-      padding: 0.5rem 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
 
     /* ── HERO ── */
     #inicio {
@@ -299,69 +244,6 @@
       font-size: 0.78rem;
       color: rgba(255,255,255,0.45);
     }
-
-    /* ── RESERVAS ── */
-    #reservas { background: var(--negro); }
-
-    .form-reserva {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .form-grupo {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-grupo label {
-      font-size: 0.75rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.5);
-    }
-
-    .form-grupo input,
-    .form-grupo select {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 6px;
-      color: var(--blanco);
-      font-family: 'Barlow', sans-serif;
-      font-size: 0.95rem;
-      padding: 12px 14px;
-      outline: none;
-      width: 100%;
-      transition: border-color 0.2s;
-    }
-
-    .form-grupo input:focus,
-    .form-grupo select:focus {
-      border-color: var(--verde-claro);
-    }
-
-    .form-grupo select option { background: var(--gris-oscuro); }
-
-    .btn-reservar {
-      margin-top: 0.5rem;
-      background: var(--acento);
-      color: var(--negro);
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 15px;
-      border-radius: 6px;
-      border: none;
-      cursor: pointer;
-      transition: background 0.2s;
-      width: 100%;
-    }
-
-    .btn-reservar:hover { background: #d9f55a; }
 
     /* ── HORARIOS ── */
     #horarios { background: var(--gris-oscuro); }
@@ -628,58 +510,6 @@
     </div>
   </section>
 
-
-  <!-- ═══ RESERVAS ═══ -->
-  <section id="reservas">
-    <div class="seccion-tag">Online</div>
-    <h2 class="seccion-titulo">Reservar <span>turno</span></h2>
-    <p class="seccion-desc">Completá el formulario y confirmamos tu turno al instante.</p>
-
-    <div class="form-reserva">
-      <div class="form-grupo">
-        <label for="nombre">Nombre completo</label>
-        <input type="text" id="nombre" placeholder="Ej: Juan García" />
-      </div>
-      <div class="form-grupo">
-        <label for="actividad">Actividad</label>
-        <select id="actividad">
-          <option value="">Seleccioná una actividad</option>
-          <option>Fútbol</option>
-          <option>Tenis</option>
-          <option>Pádel</option>
-          <option>Natación</option>
-          <option>Gym</option>
-          <option>Yoga</option>
-        </select>
-      </div>
-      <div class="form-grupo">
-        <label for="fecha">Fecha</label>
-        <input type="date" id="fecha" />
-      </div>
-      <div class="form-grupo">
-        <label for="hora">Horario</label>
-        <select id="hora">
-          <option value="">Seleccioná un horario</option>
-          <option>07:00</option>
-          <option>08:00</option>
-          <option>09:00</option>
-          <option>10:00</option>
-          <option>11:00</option>
-          <option>14:00</option>
-          <option>15:00</option>
-          <option>16:00</option>
-          <option>17:00</option>
-          <option>18:00</option>
-          <option>19:00</option>
-          <option>20:00</option>
-          <option>21:00</option>
-        </select>
-      </div>
-      <button class="btn-reservar" onclick="reservar()">Confirmar reserva</button>
-    </div>
-  </section>
-
-
   <!-- ═══ HORARIOS ═══ -->
   <section id="horarios">
     <div class="seccion-tag">Disponibilidad</div>
@@ -779,7 +609,7 @@
       <a href="#reservas">Reservas</a>
       <a href="#contacto">Contacto</a>
     </div>
-    <p class="footer-copy">© 2025 Centro Deportivo Atlético · La Plata, Buenos Aires</p>
+    <p class="footer-copy">© 2026 Centro Deportivo Atlético · La Plata, Buenos Aires</p>
   </footer>
 
 
@@ -790,9 +620,9 @@
     // ── Menú hamburguesa ──
     const btn = document.getElementById('btnMenu');
     const menu = document.getElementById('menuMobile');
- 
-    activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
 
+    activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
+    
     btn.addEventListener('click', () => {
       menu.classList.toggle('abierto');
     });

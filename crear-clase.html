@@ -326,6 +326,13 @@
   <!-- ═══ NAV ═══ -->
   <nav>
     <a href="index.html" class="nav-logo">⚡ Atlético</a>
+    <ul class="nav-links">
+    <li><a href="index.html#actividades">Actividades</a></li>
+    <li><a href="index.html#horarios">Horarios</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+    <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
+    <li id="navAdmin" style="display:none"><a href="admin.html">Panel de control</a></li>
+  </ul>
     <div class="nav-rol">
       <span class="rol-badge">Canchero</span>
     </div>
@@ -333,8 +340,19 @@
       <span id="navNombre"></span>
       <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
     </div>
+    <button class="hamburger" id="btnMenu" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+  </button>
   </nav>
 
+
+  <div class="menu-mobile" id="menuMobile">
+    <a href="index.html#actividades"" onclick="cerrarMenu()">Actividades</a>
+    <a href="index.html#horarios" onclick="cerrarMenu()">Horarios</a>
+    <a href="index.html#contacto" onclick="cerrarMenu()">Contacto</a>
+    <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
+    <a href="crear-clase.html" id="mobileCrearClase" style="display:none" onclick="cerrarMenu()">Crear clase</a>
+  </div>
 
   <!-- ═══ HEADER ═══ -->
   <div class="page-header">
@@ -477,6 +495,20 @@
     // Solo el canchero puede acceder a esta página
     limitarAccesoPorRol('canchero');
 
+    // Burger menu ─────────────────────────────────────────────────
+    const btn = document.getElementById('btnMenu');
+    const menu = document.getElementById('menuMobile');
+
+    activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
+    
+    btn.addEventListener('click', () => {
+      menu.classList.toggle('abierto');
+    });
+
+    function cerrarMenu() {
+      menu.classList.remove('abierto');
+    }
+
     // ── Tabs ───────────────────────────────────────────────────
     function mostrarTab(tab) {
       document.getElementById('panelCrear').style.display     = tab === 'crear'     ? 'block' : 'none';
@@ -578,9 +610,8 @@
         mostrarAlerta('fallo', 'No se puede crear la clase. Por favor, ingresar todos los campos.');
         return;
       }
-
+  
       const clases = getClases();
-
       // ── Escenario 2: cancha ocupada en esa fecha y hora ──
       const canchaOcupada = clases.some(
         c => c.cancha === cancha && c.fecha === fecha && c.hora === hora
@@ -601,13 +632,12 @@
         cancha,
         fecha,
         hora,
-        cupo:     Number(cupo),
+        cupos:     Number(cupo),
         cuposMax: Number(cupo),
         precio:   Number(precio),
         canchero: sesion.email,
         creadaEn: new Date().toISOString(),
       };
-      
       clases.push(nuevaClase);
       guardarClases(clases);
 

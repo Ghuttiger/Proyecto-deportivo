@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atlético · Clases</title>
+  <link rel="stylesheet" href="styles.css" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
@@ -394,11 +395,21 @@
 
   <!-- ═══ NAV ═══ -->
   <nav>
-    <a href="index.html" class="nav-logo">⚡ Atlético</a>
-    <div class="nav-usuario" id="navUsuario">
-      <span id="navNombre"></span>
-      <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesion</button>
-    </div>
+  <a href="index.html" class="nav-logo">⚡ Atlético</a>
+  <ul class="nav-links">
+    <li><a href="index.html#actividades">Actividades</a></li>
+    <li><a href="index.html#horarios">Horarios</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+    <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
+    <li id="navAdmin" style="display:none"><a href="admin.html">Panel de control</a></li>
+  </ul>
+  <div class="nav-usuario" id="navUsuario">
+    <span id="navNombre"></span>
+    <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+  </div>
+  <button class="hamburger" id="btnMenu" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+  </button>
   </nav>
 
 
@@ -408,6 +419,14 @@
     <h1 class="page-titulo">Clases <span>disponibles</span></h1>
   </div>
 
+  <!-- Menú mobile -->
+  <div class="menu-mobile" id="menuMobile">
+    <a href="#actividades" onclick="cerrarMenu()">Actividades</a>
+    <a href="#horarios" onclick="cerrarMenu()">Horarios</a>
+    <a href="#contacto" onclick="cerrarMenu()">Contacto</a>
+    <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
+    <a href="crear-clase.html" id="mobileCrearClase" style="display:none" onclick="cerrarMenu()">Crear clase</a>
+  </div>
 
   <!-- ═══ FILTRO POR DEPORTE ═══
        HU: Visualizar clases — al seleccionar un deporte filtra la lista
@@ -457,6 +476,7 @@
   <script src="funciones.js"></script>
 
   <script>
+    
 
     // ══════════════════════════════════════════════════════════════
     // DATOS DE EJEMPLO
@@ -472,6 +492,19 @@
     let deporteActivo = 'Todos';
     let claseSeleccionada = null;
     let tipoReserva = null;  // 'eventual' | 'abono' | 'espera'
+    // Burger
+    const btn = document.getElementById('btnMenu');
+    const menu = document.getElementById('menuMobile');
+
+    activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
+    
+    btn.addEventListener('click', () => {
+      menu.classList.toggle('abierto');
+    });
+
+    function cerrarMenu() {
+      menu.classList.remove('abierto');
+    }
 
     // ── Sesión ─────────────────────────────────────────────────
 

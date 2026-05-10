@@ -182,12 +182,31 @@
   <!-- ═══ NAV ═══ -->
   <nav>
     <a href="index.html" class="nav-logo">⚡ Atlético</a>
+    <ul class="nav-links">
+    <li><a href="index.html#actividades">Actividades</a></li>
+    <li><a href="index.html#horarios">Horarios</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+      <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
+      <li id="navAdmin" style="display:none"><a href="admin.html">Panel de control</a></li>
+    </ul>
     <div class="nav-usuario" id="navUsuario">
       <span class="rol-badge-admin admin">Admin</span>
       <span id="navNombre"></span>
-      <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
+      <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
     </div>
+    <button class="hamburger" id="btnMenu" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
   </nav>
+
+    <!-- Menú mobile -->
+  <div class="menu-mobile" id="menuMobile">
+    <a href="index.html#actividades"" onclick="cerrarMenu()">Actividades</a>
+    <a href="index.html#horarios" onclick="cerrarMenu()">Horarios</a>
+    <a href="index.html#contacto" onclick="cerrarMenu()">Contacto</a>
+    <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
+    <a href="crear-clase.html" id="mobileCrearClase" style="display:none" onclick="cerrarMenu()">Crear clase</a>
+  </div>
 
 
   <!-- ═══ HEADER ═══ -->
@@ -227,7 +246,20 @@
     // ══ PROTECCIÓN DE RUTA ════════════════════════════════════
     // Solo admins pueden entrar a esta página
     limitarAccesoPorRol('admin');
+    
+    // Burger menu ─────────────────────────────────────────────────
+    const btn = document.getElementById('btnMenu');
+    const menu = document.getElementById('menuMobile');
 
+    activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
+    
+    btn.addEventListener('click', () => {
+      menu.classList.toggle('abierto');
+    });
+
+    function cerrarMenu() {
+      menu.classList.remove('abierto');
+    }
 
     // ══ DATOS ═════════════════════════════════════════════════
 
@@ -273,7 +305,7 @@
           </div>`;
         return;
       }
-
+      const sesion = JSON.parse(localStorage.getItem('sesion'));
       // Renderizar cards
       lista.innerHTML = filtrados.map(u => {
         const rol = u.rol || 'cliente';
