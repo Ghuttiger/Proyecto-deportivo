@@ -474,25 +474,20 @@
   </div>
 
   <script src="funciones.js"></script>
-
+  <script src="config.js"></script>
   <script>
-    
-
-    // ══════════════════════════════════════════════════════════════
-    // DATOS DE EJEMPLO
-    // En producción estos vendrían del backend / base de datos
-    // ══════════════════════════════════════════════════════════════
-
-    const CLASES = JSON.parse(localStorage.getItem('atletico_clases') || '[]');
-    // Deporte "Volley" no tiene clases → para demostrar Escenario 2
-    const DEPORTES = ['Todos', 'Fútbol', 'Tenis', 'Pádel', 'Natación', 'Yoga', 'Volley'];
 
     // ── Estado ─────────────────────────────────────────────────
 
-    let deporteActivo = 'Todos';
+    const DEPORTES = ['Todos', 'Fútbol', 'Tenis', 'Pádel', 'Natación', 'Yoga', 'Volley'];
+    let CLASES         = [];   // se carga desde el servidor
+    let deporteActivo  = 'Todos';
     let claseSeleccionada = null;
-    let tipoReserva = null;  // 'eventual' | 'abono' | 'espera'
-    // Burger
+    let tipoReserva       = null;
+
+
+
+    // Burger─────────────────────────────────────────────────
     const btn = document.getElementById('btnMenu');
     const menu = document.getElementById('menuMobile');
 
@@ -524,104 +519,113 @@
     // Escenario 2 → "No hay clases disponibles" si el deporte no tiene clases
     // ══════════════════════════════════════════════════════════════
 
-    function renderFiltros() {
-      const cont = document.getElementById('filtros');
-      cont.innerHTML = '';
-      DEPORTES.forEach(dep => {
-        const btn = document.createElement('button');
-        btn.className = 'filtro-btn' + (dep === deporteActivo ? ' activo' : '');
-        btn.textContent = dep;
-        btn.onclick = () => {
-          deporteActivo = dep;
-          renderFiltros();
-          renderClases();
-        };
-        cont.appendChild(btn);
-      });
+  function renderFiltros() {
+    const cont = document.getElementById('filtros');
+    cont.innerHTML = '';
+    DEPORTES.forEach(dep => {
+      const b = document.createElement('button');
+      b.className  = 'filtro-btn' + (dep === deporteActivo ? ' activo' : '');
+      b.textContent = dep;
+      b.onclick = () => {
+        deporteActivo = dep;
+        renderFiltros();
+        renderClases();
+      };
+      cont.appendChild(b);
+    });
+  }
+
+  async function cargarClases() {
+    try {
+      const res = await fetch(`${API_URL}/clases`);
+      CLASES = await res.json();
+    } catch (e) {
+      CLASES = [];
+      console.error('Error al cargar clases:', e);
+    }
+    renderClases();
+  }
+
+    async function renderClases() {
+    const lista     = document.getElementById('listaClases');
+    const sinClases = document.getElementById('sinClases');
+    const sinTexto  = document.getElementById('sinClasesTexto');
+
+    // Cargar reservas del usuario desde el servidor
+    let reservas = [];
+    try {
+      const res = await fetch(`${API_URL}/reservas?email=${encodeURIComponent(sesion.email)}`);
+      reservas  = await res.json();
+    } catch (e) { reservas = []; }
+
+    // Filtrar por deporte
+    const clasesFiltradas = deporteActivo === 'Todos'
+      ? CLASES
+      : CLASES.filter(c => c.deporte === deporteActivo);
+
+    lista.innerHTML = '';
+
+    // Escenario 2: no hay clases para ese deporte
+    if (clasesFiltradas.length === 0) {
+      sinClases.classList.add('visible');
+      sinTexto.textContent = deporteActivo === 'Todos'
+        ? 'No hay clases disponibles.'
+        : `No hay clases disponibles para ${deporteActivo}.`;
+      return;
     }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    renderClases();});
+    sinClases.classList.remove('visible');
 
-    function renderClases() {
-      const lista    = document.getElementById('listaClases');
-      const sinClases = document.getElementById('sinClases');
-      const sinTexto  = document.getElementById('sinClasesTexto');
+    // Escenario 1: mostrar lista
+    clasesFiltradas.forEach(clase => {
+      const yaReservado = reservas.some(r => r.claseId === clase.id);
+      const sinCupo     = clase.cupos === 0;
 
-      // Filtrar por deporte
-      const clasesFiltradas = deporteActivo === 'Todos'
-        ? CLASES
-        : CLASES.filter(c => c.deporte === deporteActivo);
-
-      lista.innerHTML = '';
-
-      // Escenario 2: no hay clases para ese deporte
-      if (clasesFiltradas.length === 0) {
-        sinClases.classList.add('visible');
-        sinTexto.textContent = deporteActivo === 'Todos'
-          ? 'No hay clases disponibles.'
-          : `No hay clases disponibles para ${deporteActivo}.`;
-        return;
-      }
-
-      sinClases.classList.remove('visible');
-
-      // Escenario 1: mostrar lista
-      clasesFiltradas.forEach(clase => {
-        const reservas    = getReservas();
-        const yaReservado = reservas.some(r => r.claseId === clase.id && r.email === sesion.email);
-        const sinCupo     = clase.cupos === 0;
-
-        const card = document.createElement('div');
-        card.className = 'clase-card';
-
-        card.innerHTML = `
-          <div class="clase-card-header">
-            <div class="clase-deporte">${clase.deporte}</div>
-            <div class="clase-precio">$${clase.precio.toLocaleString('es-AR')}</div>
+      const card = document.createElement('div');
+      card.className = 'clase-card';
+      card.innerHTML = `
+        <div class="clase-card-header">
+          <div class="clase-deporte">${clase.deporte}</div>
+          <div class="clase-precio">$${clase.precio.toLocaleString('es-AR')}</div>
+        </div>
+        <div class="clase-info">
+          <div class="clase-dato">
+            <span class="clase-dato-label">Cancha</span>
+            <span class="clase-dato-valor">${clase.cancha}</span>
           </div>
-
-          <div class="clase-info">
-            <div class="clase-dato">
-              <span class="clase-dato-label">Cancha</span>
-              <span class="clase-dato-valor">${clase.cancha}</span>
-            </div>
-            <div class="clase-dato">
-              <span class="clase-dato-label">Fecha</span>
-              <span class="clase-dato-valor">${clase.fecha}</span>
-            </div>
-            <div class="clase-dato">
-              <span class="clase-dato-label">Horario</span>
-              <span class="clase-dato-valor">${clase.hora} hs</span>
-            </div>
-            <div class="clase-dato">
-              <span class="clase-dato-label">Cupos disponibles</span>
-              <span class="clase-dato-valor">${clase.cupos} / ${clase.cuposMax}</span>
-            </div>
+          <div class="clase-dato">
+            <span class="clase-dato-label">Fecha</span>
+            <span class="clase-dato-valor">${clase.fecha}</span>
           </div>
-
-          <div class="clase-card-footer">
-            <span class="badge-cupos ${sinCupo ? 'sin-cupo' : 'disponible'}">
-              ${sinCupo ? 'Sin cupos' : `${clase.cupos} cupos`}
-            </span>
-            <div class="btns-reserva">
-              ${yaReservado
-                ? `<span style="font-size:0.78rem;color:rgba(255,255,255,0.35);font-style:italic">Ya estás inscripto</span>`
-                : sinCupo
-                  ? `<button class="btn-espera" onclick="abrirModal('${clase.id}','espera')">Lista de espera</button>`
-                  : `
-                    <button class="btn-eventual" onclick="abrirModal('${clase.id}','eventual')">Reserva eventual</button>
-                    <button class="btn-abono"    onclick="abrirModal('${clase.id}','abono')">Con abono</button>
-                  `
-              }
-            </div>
+          <div class="clase-dato">
+            <span class="clase-dato-label">Horario</span>
+            <span class="clase-dato-valor">${clase.hora} hs</span>
           </div>
-        `;
-
-        lista.appendChild(card);
-      });
-    }
-
+          <div class="clase-dato">
+            <span class="clase-dato-label">Cupos disponibles</span>
+            <span class="clase-dato-valor">${clase.cupos} / ${clase.cuposMax}</span>
+          </div>
+        </div>
+        <div class="clase-card-footer">
+          <span class="badge-cupos ${sinCupo ? 'sin-cupo' : 'disponible'}">
+            ${sinCupo ? 'Sin cupos' : `${clase.cupos} cupos`}
+          </span>
+          <div class="btns-reserva">
+            ${yaReservado
+              ? `<span style="font-size:0.78rem;color:rgba(255,255,255,0.35);font-style:italic">Ya estás inscripto</span>`
+              : sinCupo
+                ? `<button class="btn-espera" onclick="abrirModal('${clase.id}','espera')">Lista de espera</button>`
+                : `
+                  <button class="btn-eventual" onclick="abrirModal('${clase.id}','eventual')">Reserva eventual</button>
+                  <button class="btn-abono"    onclick="abrirModal('${clase.id}','abono')">Con abono</button>
+                `
+            }
+          </div>
+        </div>
+      `;
+      lista.appendChild(card);
+    });
+  }
 
     // ══════════════════════════════════════════════════════════════
     // HU: RESERVAR CLASE — modal con lógica de todos los escenarios
@@ -690,72 +694,94 @@
     }
 
 
-    function confirmarReserva() {
-      const clase   = claseSeleccionada;
-      const alerta  = document.getElementById('modalAlerta');
-      const botones = document.getElementById('modalBotones');
+     async function confirmarReserva() {
+    const alerta  = document.getElementById('modalAlerta');
+    const botones = document.getElementById('modalBotones');
+    alerta.className  = 'modal-alerta';
+    alerta.textContent = '';
 
-      alerta.className = 'modal-alerta';
-      alerta.textContent = '';
-
-      // ── Escenario 5: clase inexistente ──
-      const claseVigente = CLASES.find(c => c.id === clase.id);
-      if (!claseVigente) {
+    try {
+      // Escenario 5: verificar que la clase sigue existiendo
+      const resClase = await fetch(`${API_URL}/clases/${claseSeleccionada.id}`);
+      if (!resClase.ok) {
         alerta.textContent = 'La clase seleccionada no existe o fue eliminada del sistema.';
         alerta.className   = 'modal-alerta fallo';
         return;
       }
+      const claseVigente = await resClase.json();
 
-      // ── Escenario 6: reserva duplicada ──
-      const reservas = getReservas();
-      if (reservas.some(r => r.claseId === clase.id && r.email === sesion.email)) {
+      // Escenario 6: reserva duplicada
+      const resReservas = await fetch(`${API_URL}/reservas?claseId=${claseSeleccionada.id}&email=${encodeURIComponent(sesion.email)}`);
+      const reservasDup = await resReservas.json();
+      if (reservasDup.length > 0) {
         alerta.textContent = 'Ya estás inscripto en esta clase.';
         alerta.className   = 'modal-alerta fallo';
         return;
       }
 
+      // Lista de espera
       if (tipoReserva === 'espera') {
-        // Anotarse en lista de espera
-        alerta.textContent = `Te anotaste en la lista de espera para ${clase.deporte} del ${clase.fecha} a las ${clase.hora} hs. Te notificaremos si se libera un cupo.`;
+        await fetch(`${API_URL}/reservas`, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            claseId: claseSeleccionada.id,
+            email:   sesion.email,
+            nombre:  sesion.nombre,
+            tipo:    'espera',
+          })
+        });
+        alerta.textContent = `Te anotaste en la lista de espera para ${claseSeleccionada.deporte} del ${claseSeleccionada.fecha} a las ${claseSeleccionada.hora} hs.`;
         alerta.className   = 'modal-alerta info';
         botones.style.display = 'none';
         return;
       }
 
-      // ── Escenario 4: sin cupos ──
+      // Escenario 4: sin cupos
       if (claseVigente.cupos === 0) {
         alerta.textContent = 'No hay cupos disponibles para esta clase.';
         alerta.className   = 'modal-alerta fallo';
         return;
       }
 
-      // ── Escenarios 1 y 2: reserva exitosa ──
-      claseVigente.cupos -= 1;
-
-      reservas.push({
-        claseId:  clase.id,
-        deporte:  clase.deporte,
-        cancha:   clase.cancha,
-        fecha:    clase.fecha,
-        hora:     clase.hora,
-        tipo:     tipoReserva,
-        email:    sesion.email,
-        nombre:   sesion.nombre,
+      // Escenarios 1 y 2: reserva exitosa — guardar reserva y reducir cupo
+      await fetch(`${API_URL}/reservas`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          claseId: claseSeleccionada.id,
+          deporte: claseSeleccionada.deporte,
+          cancha:  claseSeleccionada.cancha,
+          fecha:   claseSeleccionada.fecha,
+          hora:    claseSeleccionada.hora,
+          tipo:    tipoReserva,
+          email:   sesion.email,
+          nombre:  sesion.nombre,
+        })
       });
-      guardarReservas(reservas);
+
+      // Reducir cupo en la clase
+      await fetch(`${API_URL}/clases/${claseSeleccionada.id}`, {
+        method:  'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cupos: claseVigente.cupos - 1 })
+      });
 
       const tipoTexto = tipoReserva === 'eventual' ? 'eventual' : 'con abono';
-      alerta.textContent =
-        `¡Reserva ${tipoTexto} confirmada! ${clase.deporte} — ${clase.fecha} a las ${clase.hora} hs. Quedan ${claseVigente.cupos} cupos.`;
-      alerta.className = 'modal-alerta exito';
+      alerta.textContent = `¡Reserva ${tipoTexto} confirmada! ${claseSeleccionada.deporte} — ${claseSeleccionada.fecha} a las ${claseSeleccionada.hora} hs.`;
+      alerta.className   = 'modal-alerta exito';
       botones.style.display = 'none';
 
-      // Actualizar la lista después de reservar
       setTimeout(() => {
         cerrarModal();
-        renderClases();
+        cargarClases(); // recarga desde el servidor para mostrar cupos actualizados
       }, 2000);
+
+    } catch (e) {
+      alerta.textContent = 'Error de conexión con el servidor.';
+      alerta.className   = 'modal-alerta fallo';
     }
+  }
 
 
     function cerrarModal(e) {
@@ -768,8 +794,10 @@
 
 
     // ── Init ───────────────────────────────────────────────────
-    renderFiltros();
-    renderClases();
+document.addEventListener('DOMContentLoaded', () => {
+  renderFiltros();
+  cargarClases();
+});
 
   </script>
 </body>
