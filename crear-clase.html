@@ -489,6 +489,7 @@
   </div>
 
   <script src="funciones.js"></script>
+  <script src="config.js"></script>
   <script>
 
     // ── Sesión ─────────────────────────────────────────────────
@@ -540,15 +541,6 @@
       alerta.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    // ── Persistencia ───────────────────────────────────────────
-    function getClases() {
-      return JSON.parse(localStorage.getItem('atletico_clases') || '[]');
-    }
-
-    function guardarClases(lista) {
-      localStorage.setItem('atletico_clases', JSON.stringify(lista));
-    }
-
     // ── Fecha mínima: hoy + 7 días ─────────────────────────────
     // Regla de negocio: las fechas anteriores o próximas a los 7 días no pueden seleccionarse
     function getFechaMinima() {
@@ -568,56 +560,49 @@
     // Escenario 3 → campo faltante (especialmente precio): "No se puede crear la clase. Por favor, ingresar todos los campos"
     // ══════════════════════════════════════════════════════════════
 
-    function crearClase() {
-      limpiarTodo();
+    
+  async function crearClase() {
+    limpiarTodo();
 
-      const deporte = document.getElementById('deporte').value;
-      const cancha  = document.getElementById('cancha').value;
-      const fecha   = document.getElementById('fecha').value;
-      const hora    = document.getElementById('hora').value;
-      const cupo    = document.getElementById('cupo').value.trim();
-      const precio  = document.getElementById('precio').value.trim();
+    const deporte = document.getElementById('deporte').value;
+    const cancha  = document.getElementById('cancha').value;
+    const fecha   = document.getElementById('fecha').value;
+    const hora    = document.getElementById('hora').value;
+    const cupo    = document.getElementById('cupo').value.trim();
+    const precio  = document.getElementById('precio').value.trim();
 
-      // ── Validación de campos vacíos (Escenario 3) ──
-      let valido = true;
+    // Escenario 3 — validación de campos
+    let valido = true;
+    if (!deporte) { marcarError('deporte', 'errorDeporte'); valido = false; }
+    if (!cancha)  { marcarError('cancha',  'errorCancha');  valido = false; }
 
-      if (!deporte) { marcarError('deporte', 'errorDeporte'); valido = false; }
-      if (!cancha)  { marcarError('cancha',  'errorCancha');  valido = false; }
-
-      // Regla: fecha debe ser posterior a los próximos 7 días
-      if (!fecha) {
+    if (!fecha) {
+      marcarError('fecha', 'errorFecha'); valido = false;
+    } else {
+      const fechaSeleccionada = new Date(fecha + 'T12:00:00');
+      const fechaMinima = new Date();
+      fechaMinima.setDate(fechaMinima.getDate() + 7);
+      fechaMinima.setHours(0, 0, 0, 0);
+      if (fechaSeleccionada < fechaMinima) {
         marcarError('fecha', 'errorFecha'); valido = false;
-      } else {
-        const fechaSeleccionada = new Date(fecha + 'T12:00:00');
-        const fechaMinima = new Date();
-        fechaMinima.setDate(fechaMinima.getDate() + 7);
-        fechaMinima.setHours(0, 0, 0, 0);
-        if (fechaSeleccionada < fechaMinima) {
-          marcarError('fecha', 'errorFecha'); valido = false;
-        }
       }
+    }
 
-      if (!hora)           { marcarError('hora',   'errorHora');   valido = false; }
-      if (!cupo || cupo < 1) { marcarError('cupo', 'errorCupo');   valido = false; }
+    if (!hora)                                         { marcarError('hora',   'errorHora');   valido = false; }
+    if (!cupo || cupo < 1)                             { marcarError('cupo',   'errorCupo');   valido = false; }
+    if (!precio || precio.trim() === '' || Number(precio) <= 0) { marcarError('precio', 'errorPrecio'); valido = false; }
 
-      // Regla de negocio: precio obligatorio
-      if (!precio || precio.trim() === '' || Number(precio) <= 0) {
-        marcarError('precio', 'errorPrecio'); valido = false;
-      }
+    if (!valido) {
+      mostrarAlerta('fallo', 'No se puede crear la clase. Por favor, ingresar todos los campos.');
+      return;
+    }
 
-      // Escenario 3: algún campo faltante
-      if (!valido) {
-        mostrarAlerta('fallo', 'No se puede crear la clase. Por favor, ingresar todos los campos.');
-        return;
-      }
-  
-      const clases = getClases();
-      // ── Escenario 2: cancha ocupada en esa fecha y hora ──
-      const canchaOcupada = clases.some(
-        c => c.cancha === cancha && c.fecha === fecha && c.hora === hora
-      );
+    try {
+      // Escenario 2 — verificar cancha ocupada en esa fecha y hora
+      const res    = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${hora}`);
+      const ocupadas = await res.json();
 
-      if (canchaOcupada) {
+      if (ocupadas.length > 0) {
         marcarError('cancha', null);
         document.getElementById('cancha').classList.add('error-input');
         mostrarAlerta('fallo',
@@ -625,35 +610,35 @@
         return;
       }
 
-      // ── Escenario 1: creación exitosa ──
-      const nuevaClase = {
-        id:       'clase_' + Date.now(),
-        deporte,
-        cancha,
-        fecha,
-        hora,
-        cupos:     Number(cupo),
-        cuposMax: Number(cupo),
-        precio:   Number(precio),
-        canchero: sesion.email,
-        creadaEn: new Date().toISOString(),
-      };
-      clases.push(nuevaClase);
-      guardarClases(clases);
+      // Escenario 1 — creación exitosa
+      await fetch(`${API_URL}/clases`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          deporte,
+          cancha,
+          fecha,
+          hora,
+          cupos:    Number(cupo),
+          cuposMax: Number(cupo),
+          precio:   Number(precio),
+          canchero: sesion.email,
+          creadaEn: new Date().toISOString(),
+        })
+      });
 
-      // Marcar cancha como ocupada en ese slot
-      mostrarAlerta('exito', `Clase creada exitosamente. ${deporte} en ${formatearCancha(cancha)} el ${formatearFecha(fecha)} a las ${hora} hs.`);
+      mostrarAlerta('exito',
+        `Clase creada exitosamente. ${deporte} en ${formatearCancha(cancha)} el ${formatearFecha(fecha)} a las ${hora} hs.`);
 
       // Limpiar formulario
-      document.getElementById('deporte').value = '';
-      document.getElementById('cancha').value  = '';
-      document.getElementById('fecha').value   = '';
-      document.getElementById('hora').value    = '';
-      document.getElementById('cupo').value    = '';
-      document.getElementById('precio').value  = '';
+      ['deporte','cancha','fecha','hora','cupo','precio'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+
+    } catch (e) {
+      mostrarAlerta('fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
     }
-
-
+  }
     // ── Helpers de formato ─────────────────────────────────────
 
     const NOMBRES_CANCHA = {
@@ -674,9 +659,13 @@
 
     // ── Render: mis clases creadas ──────────────────────────────
 
-    function renderMisClases() {
-      const cont   = document.getElementById('listaMisClases');
-      const clases = getClases().filter(c => c.canchero === sesion.email);
+  async function renderMisClases() {
+    const cont = document.getElementById('listaMisClases');
+    cont.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+
+    try {
+      const res    = await fetch(`${API_URL}/clases?canchero=${encodeURIComponent(sesion.email)}`);
+      const clases = await res.json();
 
       if (clases.length === 0) {
         cont.innerHTML = `
@@ -687,7 +676,6 @@
         return;
       }
 
-      // Ordenar por fecha más próxima primero
       clases.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
 
       cont.innerHTML = clases.map(c => `
@@ -720,14 +708,22 @@
           </div>
         </div>
       `).join('');
-    }
 
-    function eliminarClase(id) {
-      if (!confirm('¿Estás seguro de que querés eliminar esta clase?')) return;
-      const clases = getClases().filter(c => c.id !== id);
-      guardarClases(clases);
-      renderMisClases();
+    } catch (e) {
+      cont.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las clases.</p>';
     }
+  }
+
+  async function eliminarClase(id) {
+    if (!confirm('¿Estás seguro de que querés eliminar esta clase?')) return;
+
+    try {
+      await fetch(`${API_URL}/clases/${id}`, { method: 'DELETE' });
+      renderMisClases();
+    } catch (e) {
+      alert('Error al eliminar la clase. Verificá la conexión.');
+    }
+  }
 
   </script>
 </body>

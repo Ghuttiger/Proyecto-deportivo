@@ -328,7 +328,7 @@
                   class="btn-rol ${r === rol ? 'activo ' + r : ''}"
                   id="btnRol_${u.email.replace(/[@.]/g, '_')}_${r}"
                   onclick="cambiarRol('${u.email}', '${r}')"
-                  ${u.email === sesion.email ? 'disabled title="No podés cambiar tu propio rol"' : ''}
+                  ${u.email === sesion.email ? 'disabled title=git"No podés cambiar tu propio rol"' : ''}
                 >${capitalizarRol(r)}</button>
               `).join('')}
             </div>

@@ -203,7 +203,7 @@
 
       <div class="alerta" id="loginAlerta"></div>
 
-      <button class="btn-submit" onclick="login()">Iniciar sesión</button>
+      <button class="btn-submit" id="btnLogin" onclick="login()">Iniciar sesión</button>
     </div>
 
 
@@ -249,14 +249,14 @@
 
       <div class="alerta" id="registroAlerta"></div>
 
-      <button class="btn-submit" onclick="registrar()">Registrarse</button>
+      <button class="btn-submit" id="btnRegistrar" onclick="registrar()">Registrarse</button>
     </div>
 
   </div>
 
   <p class="pie"><a href="index.html">← Volver al inicio</a></p>
 
-
+  <script src="config.js"></script>
   <script>
 
     // ── Helpers UI ─────────────────────────────────────────────
@@ -285,122 +285,157 @@
       el.textContent = texto;
       el.className = 'alerta ' + tipo;
     }
-
-    // ── Persistencia ───────────────────────────────────────────
-
-    function getUsuarios() {
-      return JSON.parse(localStorage.getItem('atletico_usuarios') || '[]');
+    function bloquearBtn(id) {
+      const btn = document.getElementById(id);
+      btn.disabled = true;
+      btn.textContent = 'Cargando...';
+    }
+ 
+    function desbloquearBtn(id, texto) {
+      const btn = document.getElementById(id);
+      btn.disabled = false;
+      btn.textContent = texto;
     }
 
-    function guardarUsuarios(lista) {
-      localStorage.setItem('atletico_usuarios', JSON.stringify(lista));
+    // ══ CREAR ADMIN POR DEFECTO ════════════════════════════════
+ 
+    async function crearAdminPorDefecto() {
+      try {
+        const res      = await fetch(`${API_URL}/usuarios?email=admin@atletico.com`);
+        const admins   = await res.json();
+        if (admins.length > 0) return; // ya existe
+ 
+        await fetch(`${API_URL}/usuarios`, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre:   'Administrador',
+            dni:      '00000000',
+            email:    'admin@atletico.com',
+            password: 'admin',
+            rol:      'admin'
+          })
+        });
+      } catch (e) {
+        console.warn('No se pudo conectar al servidor para crear admin:', e.message);
+      }
     }
 
+    crearAdminPorDefecto();
 
     // ══ REGISTRAR USUARIO ══════════════════════════════════════
-
-    // Crear admin por defecto si no existe
-    (function crearAdminPorDefecto() {
-      const usuarios = JSON.parse(localStorage.getItem('atletico_usuarios') || '[]');
-      const yaExiste = usuarios.some(u => u.email === 'admin@atletico.com');
-
-      if (!yaExiste) {
-        usuarios.push({
-          nombre:   'Administrador',
-          dni:      '00000000',
-          email:    'admin@atletico.com',
-          password: 'admin',
-          rol:      'admin'
-      });
-        localStorage.setItem('atletico_usuarios', JSON.stringify(usuarios));
-      }
-    })();
-
-    function registrar() {
+    async function registrar() {
       limpiarTodo();
-
+ 
       const nombre = document.getElementById('regNombre').value.trim();
       const dni    = document.getElementById('regDNI').value.trim();
       const email  = document.getElementById('regEmail').value.trim();
       const pass   = document.getElementById('regPassword').value;
-
+ 
       // Validación de campos
       let valido = true;
-      if (!nombre)                         { marcarError('regNombre',   'regNombreError'); valido = false; }
-      if (!dni || !/^\d{7,8}$/.test(dni)) { marcarError('regDNI',      'regDNIError');    valido = false; }
-      if (!email || !email.includes('@')) { marcarError('regEmail',    'regEmailError');  valido = false; }
-      if (pass.length < 3)                { marcarError('regPassword', 'regPassError');   valido = false; }
+      if (!nombre)                          { marcarError('regNombre',   'regNombreError'); valido = false; }
+      if (!dni || !/^\d{7,8}$/.test(dni))  { marcarError('regDNI',      'regDNIError');    valido = false; }
+      if (!email || !email.includes('@'))   { marcarError('regEmail',    'regEmailError');  valido = false; }
+      if (pass.length < 3)                  { marcarError('regPassword', 'regPassError');   valido = false; }
       if (!valido) return;
-
-      const usuarios = getUsuarios();
-
-      // Escenario 2 — correo duplicado
-      if (usuarios.some(u => u.email === email)) {
-        mostrarAlerta('registroAlerta', 'fallo',
-          'Registro fallido. El correo ingresado ya se encuentra registrado.');
-        return;
+ 
+      bloquearBtn('btnRegistrar');
+ 
+      try {
+        // Escenario 2 — verificar correo duplicado
+        const resMail = await fetch(`${API_URL}/usuarios?email=${encodeURIComponent(email)}`);
+        const porMail = await resMail.json();
+        if (porMail.length > 0) {
+          mostrarAlerta('registroAlerta', 'fallo',
+            'Registro fallido. El correo ingresado ya se encuentra registrado.');
+          desbloquearBtn('btnRegistrar', 'Registrarse');
+          return;
+        }
+ 
+        // Escenario 3 — verificar DNI duplicado
+        const resDni = await fetch(`${API_URL}/usuarios?dni=${dni}`);
+        const porDni = await resDni.json();
+        if (porDni.length > 0) {
+          mostrarAlerta('registroAlerta', 'fallo',
+            'Registro fallido. El DNI ingresado ya se encuentra registrado.');
+          desbloquearBtn('btnRegistrar', 'Registrarse');
+          return;
+        }
+ 
+        // Escenario 1 — registro exitoso
+        await fetch(`${API_URL}/usuarios`, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nombre, dni, email, password: pass, rol: 'cliente' })
+        });
+ 
+        mostrarAlerta('registroAlerta', 'exito', 'El registro fue exitoso. Redirigiendo...');
+ 
+        setTimeout(() => {
+          localStorage.setItem('sesion', JSON.stringify({ nombre, email, dni, rol: 'cliente' }));
+          window.location.href = 'index.html';
+        }, 1500);
+ 
+      } catch (e) {
+        mostrarAlerta('registroAlerta', 'fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
+        desbloquearBtn('btnRegistrar', 'Registrarse');
       }
-
-      // Escenario 3 — DNI duplicado
-      if (usuarios.some(u => u.dni === dni)) {
-        mostrarAlerta('registroAlerta', 'fallo',
-          'Registro fallido. El DNI ingresado ya se encuentra registrado.');
-        return;
-      }
-
-      // Escenario 1 — registro exitoso
-      usuarios.push({ nombre, dni, email, password: pass , rol: "cliente"});
-      guardarUsuarios(usuarios);
-
-      mostrarAlerta('registroAlerta', 'exito', 'El registro fue exitoso. Redirigiendo...');
-
-      setTimeout(() => {
-        localStorage.setItem('sesion', JSON.stringify({ nombre, email, dni, rol: "cliente" }));
-        window.location.href = 'index.html';
-      }, 1500);
     }
 
-
     // ══ INICIAR SESIÓN ═════════════════════════════════════════
-
-    function login() {
+ 
+    async function login() {
       limpiarTodo();
-
+ 
       const email = document.getElementById('loginEmail').value.trim();
       const pass  = document.getElementById('loginPassword').value;
-
+ 
       let valido = true;
       if (!email || !email.includes('@')) { marcarError('loginEmail',    'loginEmailError'); valido = false; }
       if (!pass)                          { marcarError('loginPassword', 'loginPassError');  valido = false; }
       if (!valido) return;
-
-      const usuarios = getUsuarios();
-
-      // Escenario 2 — mail no registrado
-      const usuario = usuarios.find(u => u.email === email);
-      if (!usuario) {
-        mostrarAlerta('loginAlerta', 'fallo', 'Usuario no registrado.');
-        return;
+ 
+      bloquearBtn('btnLogin');
+ 
+      try {
+        // Buscar usuario por email
+        const res      = await fetch(`${API_URL}/usuarios?email=${encodeURIComponent(email)}`);
+        const usuarios = await res.json();
+ 
+        // Escenario 2 — mail no registrado
+        if (usuarios.length === 0) {
+          mostrarAlerta('loginAlerta', 'fallo', 'Usuario no registrado.');
+          desbloquearBtn('btnLogin', 'Iniciar sesión');
+          return;
+        }
+ 
+        const usuario = usuarios[0];
+ 
+        // Escenario 3 — contraseña incorrecta
+        if (usuario.password !== pass) {
+          mostrarAlerta('loginAlerta', 'fallo', 'Contraseña incorrecta.');
+          desbloquearBtn('btnLogin', 'Iniciar sesión');
+          return;
+        }
+ 
+        // Escenario 1 — inicio exitoso
+        mostrarAlerta('loginAlerta', 'exito', `¡Bienvenido/a, ${usuario.nombre}!`);
+ 
+        setTimeout(() => {
+          localStorage.setItem('sesion', JSON.stringify({
+            nombre: usuario.nombre,
+            email:  usuario.email,
+            dni:    usuario.dni,
+            rol:    usuario.rol || 'cliente'
+          }));
+          window.location.href = 'index.html';
+        }, 1500);
+ 
+      } catch (e) {
+        mostrarAlerta('loginAlerta', 'fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
+        desbloquearBtn('btnLogin', 'Iniciar sesión');
       }
-
-      // Escenario 3 — contraseña incorrecta
-      if (usuario.password !== pass) {
-        mostrarAlerta('loginAlerta', 'fallo', 'Contraseña incorrecta.');
-        return;
-      }
-
-      // Escenario 1 — inicio exitoso
-      mostrarAlerta('loginAlerta', 'exito', `¡Bienvenido/a, ${usuario.nombre}!`);
-
-      setTimeout(() => {
-        localStorage.setItem('sesion', JSON.stringify({
-          nombre: usuario.nombre,
-          email:  usuario.email,
-          dni:    usuario.dni,
-          rol:    usuario.rol
-        }));
-        window.location.href = 'index.html';
-      }, 1500);
     }
 
 

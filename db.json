@@ -1,0 +1,36 @@
+{
+  "usuarios": [
+    {
+      "nombre": "goka",
+      "dni": "14223669",
+      "email": "cliente@cliente2.com",
+      "password": "cliente",
+      "rol": "cliente",
+      "id": "sBPKLvyeoxM"
+    },
+    {
+      "nombre": "Administrador",
+      "dni": "00000000",
+      "email": "admin@atletico.com",
+      "password": "admin",
+      "rol": "admin",
+      "id": "6j79ZSNNKUA"
+    }
+  ],
+  "clases": [
+    {
+      "deporte": "Fútbol",
+      "cancha": "cancha1",
+      "fecha": "2026-05-19",
+      "hora": "07:00",
+      "cupos": 20,
+      "cuposMax": 20,
+      "precio": 20000,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-05-12T01:35:46.849Z",
+      "id": "nh6EiyLgT38"
+    }
+  ],
+  "reservas": [],
+  "$schema": "./node_modules/json-server/schema.json"
+}
