@@ -701,6 +701,16 @@
     alerta.textContent = '';
 
     try {
+      //verificar que el usuario no tenga otra reserva en el mismo día y horario (escenario 3)
+      const resHorario = await fetch(
+      `${API_URL}/reservas?email=${encodeURIComponent(sesion.email)}&fecha=${claseSeleccionada.fecha}&hora=${claseSeleccionada.hora}`);
+      const reservasMismoHorario = await resHorario.json();
+
+      if (reservasMismoHorario.length > 0) {
+        alerta.textContent = 'Ya tenés una reserva en ese día y horario.';
+        alerta.className   = 'modal-alerta fallo';
+        return;
+      }
       // Escenario 5: verificar que la clase sigue existiendo
       const resClase = await fetch(`${API_URL}/clases/${claseSeleccionada.id}`);
       if (!resClase.ok) {

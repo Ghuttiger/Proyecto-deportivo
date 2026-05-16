@@ -241,6 +241,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="funciones.js"></script>
+  <script src="config.js"></script>
   <script>
 
     // ══ PROTECCIÓN DE RUTA ════════════════════════════════════
@@ -261,123 +262,125 @@
       menu.classList.remove('abierto');
     }
 
-    // ══ DATOS ═════════════════════════════════════════════════
+  // ── Estado ─────────────────────────────────────────────────
+  let textoBusqueda = '';
+  let todosLosUsuarios = [];
 
-    function getUsuarios() {
-      return JSON.parse(localStorage.getItem('atletico_usuarios') || '[]');
+    // ══ Cargar y filtrar usuarios ════════════════════════════════════════════════
+
+    document.addEventListener('DOMContentLoaded', cargarUsuarios);
+
+    async function cargarUsuarios() {
+    try {
+      const res = await fetch(`${API_URL}/usuarios`);
+      todosLosUsuarios = await res.json();
+    } catch (e) {
+      todosLosUsuarios = [];
+      console.error('Error al cargar usuarios:', e);
+    }
+    renderUsuarios();
+  }
+
+  function filtrarUsuarios() {
+    textoBusqueda = document.getElementById('inputBuscar').value.toLowerCase();
+
+    if (textoBusqueda.length > 0 && textoBusqueda.length < 3) {
+      document.getElementById('listaUsuarios').innerHTML = '';
+      document.getElementById('contador').textContent = 'Escribí al menos 3 caracteres para buscar...';
+      return;
     }
 
-    function guardarUsuarios(lista) {
-      localStorage.setItem('atletico_usuarios', JSON.stringify(lista));
+    renderUsuarios();
+  }
+
+  function renderUsuarios() {
+    const lista    = document.getElementById('listaUsuarios');
+    const contador = document.getElementById('contador');
+
+    const filtrados = todosLosUsuarios.filter(u =>
+      u.nombre.toLowerCase().includes(textoBusqueda) ||
+      u.email.toLowerCase().includes(textoBusqueda)  ||
+      (u.dni && u.dni.includes(textoBusqueda))
+    );
+
+    contador.textContent = `${filtrados.length} usuario${filtrados.length !== 1 ? 's' : ''} encontrado${filtrados.length !== 1 ? 's' : ''}`;
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">👤</div>
+          <p>${textoBusqueda ? 'No se encontraron usuarios' : 'No hay usuarios registrados'}</p>
+        </div>`;
+      return;
     }
 
-    // ══ RENDER ════════════════════════════════════════════════
-
-    let textoBusqueda = '';
-    window.onload = renderUsuarios;
-
-    function filtrarUsuarios() {
-      textoBusqueda = document.getElementById('inputBuscar').value.toLowerCase();
-      renderUsuarios();
-    }
-
-    function renderUsuarios() {
-      const lista    = document.getElementById('listaUsuarios');
-      const contador = document.getElementById('contador');
-      const todos    = getUsuarios();
-
-      // Filtrar por búsqueda
-      const filtrados = todos.filter(u =>
-        u.nombre.toLowerCase().includes(textoBusqueda) ||
-        u.email.toLowerCase().includes(textoBusqueda)  ||
-        (u.dni && u.dni.includes(textoBusqueda))
-      );
-
-      // Contador
-      contador.textContent = `${filtrados.length} usuario${filtrados.length !== 1 ? 's' : ''} encontrado${filtrados.length !== 1 ? 's' : ''}`;
-
-      // Sin resultados
-      if (filtrados.length === 0) {
-        lista.innerHTML = `
-          <div class="sin-usuarios">
-            <div class="icono">👤</div>
-            <p>${textoBusqueda ? 'No se encontraron usuarios' : 'No hay usuarios registrados'}</p>
-          </div>`;
-        return;
-      }
-      const sesion = JSON.parse(localStorage.getItem('sesion'));
-      // Renderizar cards
-      lista.innerHTML = filtrados.map(u => {
-        const rol = u.rol || 'cliente';
-        return `
-          <div class="usuario-card" id="card_${u.email.replace(/[@.]/g, '_')}">
-            <div class="usuario-header">
-              <div class="usuario-nombre">${u.nombre}</div>
-              <span class="rol-badge-admin ${rol}" id="badge_${u.email.replace(/[@.]/g, '_')}">${capitalizarRol(rol)}</span>
-            </div>
-
-            <div class="usuario-info">
-              <div class="usuario-dato">📧 <span>${u.email}</span></div>
-              <div class="usuario-dato">🪪 DNI <span>${u.dni || '—'}</span></div>
-            </div>
-
-            <div class="rol-selector">
-              <span class="rol-selector-label">Rol:</span>
-              ${['cliente', 'canchero', 'admin'].map(r => `
-                <button
-                  class="btn-rol ${r === rol ? 'activo ' + r : ''}"
-                  id="btnRol_${u.email.replace(/[@.]/g, '_')}_${r}"
-                  onclick="cambiarRol('${u.email}', '${r}')"
-                  ${u.email === sesion.email ? 'disabled title=git"No podés cambiar tu propio rol"' : ''}
-                >${capitalizarRol(r)}</button>
-              `).join('')}
-            </div>
+    lista.innerHTML = filtrados.map(u => {
+      const rol = u.rol || 'cliente';
+      return `
+        <div class="usuario-card" id="card_${u.id}">
+          <div class="usuario-header">
+            <div class="usuario-nombre">${u.nombre}</div>
+            <span class="rol-badge-admin ${rol}" id="badge_${u.id}">${capitalizarRol(rol)}</span>
           </div>
-        `;
-      }).join('');
-    }
+          <div class="usuario-info">
+            <div class="usuario-dato">📧 <span>${u.email}</span></div>
+            <div class="usuario-dato">🪪 DNI <span>${u.dni || '—'}</span></div>
+          </div>
+          <div class="rol-selector">
+            <span class="rol-selector-label">Rol:</span>
+            ${['cliente', 'canchero', 'admin'].map(r => `
+              <button
+                class="btn-rol ${r === rol ? 'activo ' + r : ''}"
+                id="btnRol_${u.id}_${r}"
+                onclick="cambiarRol('${u.id}', '${u.nombre}', '${r}')"
+                ${u.email === sesion.email ? 'disabled title="No podés cambiar tu propio rol"' : ''}
+              >${capitalizarRol(r)}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
 
-    // ══ CAMBIAR ROL ═══════════════════════════════════════════
+      // ══ CAMBIAR ROL ════════════════════════════════════════════
 
-    function cambiarRol(email, nuevoRol) {
-      const usuarios = getUsuarios();
-      const idx = usuarios.findIndex(u => u.email === email);
+  async function cambiarRol(id, nombre, nuevoRol) {
+    try {
+      await fetch(`${API_URL}/usuarios/${id}`, {
+        method:  'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rol: nuevoRol })
+      });
 
-      if (idx === -1) return;
+      // Actualizar array local
+      const idx = todosLosUsuarios.findIndex(u => u.id == id);
+      if (idx !== -1) todosLosUsuarios[idx].rol = nuevoRol;
 
-      const rolAnterior = usuarios[idx].rol || 'cliente';
-      if (rolAnterior === nuevoRol) return; // ya tiene ese rol
-
-      usuarios[idx].rol = nuevoRol;
-      guardarUsuarios(usuarios);
-
-      // Si el usuario tiene sesión activa, actualizarla también
+      // Si es el usuario con sesión activa, actualizar sesión
       const sesionActiva = JSON.parse(localStorage.getItem('atletico_sesion') || 'null');
-      if (sesionActiva && sesionActiva.email === email) {
+      if (sesionActiva && sesionActiva.id == id) {
         sesionActiva.rol = nuevoRol;
         localStorage.setItem('atletico_sesion', JSON.stringify(sesionActiva));
       }
 
       // Actualizar UI sin re-renderizar todo
-      const idSeguro = email.replace(/[@.]/g, '_');
-
-      // Actualizar badge
-      const badge = document.getElementById('badge_' + idSeguro);
+      const badge = document.getElementById('badge_' + id);
       if (badge) {
         badge.textContent = capitalizarRol(nuevoRol);
         badge.className   = 'rol-badge-admin ' + nuevoRol;
       }
 
-      // Actualizar botones activos
       ['cliente', 'canchero', 'admin'].forEach(r => {
-        const btn = document.getElementById(`btnRol_${idSeguro}_${r}`);
-        if (btn) {
-          btn.className = 'btn-rol' + (r === nuevoRol ? ' activo ' + r : '');
-        }
+        const b = document.getElementById(`btnRol_${id}_${r}`);
+        if (b) b.className = 'btn-rol' + (r === nuevoRol ? ' activo ' + r : '');
       });
 
-      mostrarToast(`✓ ${usuarios[idx].nombre} ahora es ${capitalizarRol(nuevoRol)}`);
+      mostrarToast(`✓ ${nombre} ahora es ${capitalizarRol(nuevoRol)}`);
+
+    } catch (e) {
+      mostrarToast('Error al cambiar el rol. Verificá la conexión.');
     }
+  }
 
     // ══ HELPERS ═══════════════════════════════════════════════
 
