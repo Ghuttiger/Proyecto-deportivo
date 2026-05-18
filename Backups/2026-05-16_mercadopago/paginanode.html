@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pago Mercado Pago</title>
+</head>
+<body>
+
+    <h1>Comprar clase</h1>
+
+    <button id="checkout-btn">
+        Pagar
+    </button>
+
+    <!-- SDK Mercado Pago -->
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+
+    <script type="module">
+
+        async function cargarMercadoPago() {
+
+            const response = await fetch(
+                "http://localhost:8080/public-key"
+            );
+
+            const data = await response.json();
+
+            return new MercadoPago(data.publicKey, {
+                locale: "es-AR"
+            });
+
+        }
+
+        const mp = await cargarMercadoPago();
+
+        const checkoutBtn = document.getElementById("checkout-btn");
+
+        checkoutBtn.addEventListener("click", async () => {
+
+            try {
+
+                // Pedimos la preferencia a tu backend
+                const response = await fetch("http://localhost:8080/create-preference", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                });
+
+                const data = await response.json();
+
+                console.log(data);
+
+                // Abrir Checkout Pro
+                window.location.href = data.preference_url;
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

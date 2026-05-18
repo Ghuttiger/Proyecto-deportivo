@@ -475,7 +475,29 @@
 
   <script src="funciones.js"></script>
   <script src="config.js"></script>
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+
   <script>
+
+    // ── Mercado Pago ─────────────────────────────────────────────────
+
+    let mp;
+
+    async function cargarMercadoPago() {
+
+        const response = await fetch(
+            "http://localhost:8080/public-key"
+        );
+
+        const data = await response.json();
+
+        mp = new MercadoPago(data.publicKey, {
+            locale: "es-AR"
+        });
+
+    }
+
+    cargarMercadoPago();
 
     // ── Estado ─────────────────────────────────────────────────
 
@@ -643,6 +665,15 @@
       alerta.className = 'modal-alerta';
       alerta.textContent = '';
 
+      // #GODO - Se guardan los datos de la clase para ser usados por mp
+      const query =
+        `?id=${encodeURIComponent(clase.id)}` +
+        `&deporte=${encodeURIComponent(clase.deporte)}` +
+        `&cancha=${encodeURIComponent(clase.cancha)}` +
+        `&fecha=${encodeURIComponent(clase.fecha)}` +
+        `&hora=${encodeURIComponent(clase.hora)}` +
+        `&precio=${encodeURIComponent(clase.precio)}`;
+
       // Resumen de la clase
       document.getElementById('modalResumen').innerHTML = `
         <div><div class="modal-dato-label">Deporte</div><div class="modal-dato-valor">${clase.deporte}</div></div>
@@ -666,6 +697,10 @@
         montoLabel.textContent  = 'Seña a pagar (50%)';
         montoValor.textContent  = `$${senia.toLocaleString('es-AR')}`;
         montoDetalle.textContent = `Precio total de la clase: $${clase.precio.toLocaleString('es-AR')}`;
+        
+        //#GODO - Botón para pagar reserva eventual.
+        document.getElementById('btnConfirmar').textContent ='Pagar con Mercado Pago';
+
         montoDiv.style.display  = 'block';
         botones.style.display   = 'grid';
 
@@ -677,6 +712,9 @@
         montoLabel.textContent  = 'Monto del abono';
         montoValor.textContent  = `$${clase.precio.toLocaleString('es-AR')}`;
         montoDetalle.textContent = 'Se registra como clase mensual abonada.';
+        //#GODO - Botón para pagar reserva eventual.
+        document.getElementById('btnConfirmar').textContent ='Pagar con Mercado Pago';
+
         montoDiv.style.display  = 'block';
         botones.style.display   = 'grid';
 
@@ -685,9 +723,11 @@
         document.getElementById('modalTitulo').textContent = 'Lista de espera';
         document.getElementById('modalSubtitulo').textContent =
           'La clase no tiene cupos. Te anotás en la lista y te notificamos si se libera uno.';
+        
+        document.getElementById('btnConfirmar').textContent = 'Anotarme';
+
         montoDiv.style.display  = 'none';
         botones.style.display   = 'grid';
-        document.getElementById('btnConfirmar').textContent = 'Anotarme';
       }
 
       overlay.classList.add('visible');
@@ -754,38 +794,92 @@
         return;
       }
 
+      // MERCADO PAGO - Inicialización
+      let cantidad = 1;
+      let precio   = claseSeleccionada.precio;
+
+      if (tipoReserva === 'eventual') {
+        precio =
+          claseSeleccionada.precio / 2;
+        cantidad = 1;
+      }
+      else if (tipoReserva === 'abono') {
+        precio =
+          claseSeleccionada.precio;
+        cantidad = 4;
+      }
+
+      // MERCADO PAGO - Crear Preferencia (Que envia los datos en criollo)
+      const responseMP = await fetch('http://localhost:8080/create-preference',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            title: claseSeleccionada.deporte,
+            quantity: cantidad,
+            unit_price: precio,
+            metadata: {
+              claseId: claseSeleccionada.id,
+              deporte: claseSeleccionada.deporte,
+              cancha: claseSeleccionada.cancha,
+              fecha: claseSeleccionada.fecha,
+              hora: claseSeleccionada.hora,
+              tipoReserva: tipoReserva,
+              email: sesion.email,
+              nombre: sesion.nombre
+            }
+          })
+        }
+      );
+
+      // MERCADO PAGO - Respuesta
+      if (!responseMP.ok) {
+        alerta.textContent = 'Error al conectar con Mercado Pago.';
+        alerta.className = 'modal-alerta fallo';
+        return;
+      }
+
+      const dataMP = await responseMP.json();
+
+      // MERCADO PAGO - Redirección a Checkout
+      window.location.href = dataMP.preference_url;
+
+      //#GODO: Esto lo dejé como comentario porque debería estar luego de la confirmación de pago. Lo dejo así para no perder el código por si acaso.
+
       // Escenarios 1 y 2: reserva exitosa — guardar reserva y reducir cupo
-      await fetch(`${API_URL}/reservas`, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          claseId: claseSeleccionada.id,
-          deporte: claseSeleccionada.deporte,
-          cancha:  claseSeleccionada.cancha,
-          fecha:   claseSeleccionada.fecha,
-          hora:    claseSeleccionada.hora,
-          tipo:    tipoReserva,
-          email:   sesion.email,
-          nombre:  sesion.nombre,
-        })
-      });
+      //await fetch(`${API_URL}/reservas`, {
+      //  method:  'POST',
+      //  headers: { 'Content-Type': 'application/json' },
+      //  body: JSON.stringify({
+      //    claseId: claseSeleccionada.id,
+      //    deporte: claseSeleccionada.deporte,
+      //    cancha:  claseSeleccionada.cancha,
+      //    fecha:   claseSeleccionada.fecha,
+      //    hora:    claseSeleccionada.hora,
+      //    tipo:    tipoReserva,
+      //    email:   sesion.email,
+      //    nombre:  sesion.nombre,
+      //  })
+      //});
 
       // Reducir cupo en la clase
-      await fetch(`${API_URL}/clases/${claseSeleccionada.id}`, {
-        method:  'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cupos: claseVigente.cupos - 1 })
-      });
+      //await fetch(`${API_URL}/clases/${claseSeleccionada.id}`, {
+      //  method:  'PATCH',
+      //  headers: { 'Content-Type': 'application/json' },
+      //  body: JSON.stringify({ cupos: claseVigente.cupos - 1 })
+      //});
 
-      const tipoTexto = tipoReserva === 'eventual' ? 'eventual' : 'con abono';
-      alerta.textContent = `¡Reserva ${tipoTexto} confirmada! ${claseSeleccionada.deporte} — ${claseSeleccionada.fecha} a las ${claseSeleccionada.hora} hs.`;
-      alerta.className   = 'modal-alerta exito';
-      botones.style.display = 'none';
+      //const tipoTexto = tipoReserva === 'eventual' ? 'eventual' : 'con abono';
+      //alerta.textContent = `¡Reserva ${tipoTexto} confirmada! ${claseSeleccionada.deporte} — ${claseSeleccionada.fecha} a las ${claseSeleccionada.hora} hs.`;
+      //alerta.className   = 'modal-alerta exito';
+      //botones.style.display = 'none';
 
-      setTimeout(() => {
-        cerrarModal();
-        cargarClases(); // recarga desde el servidor para mostrar cupos actualizados
-      }, 2000);
+      //setTimeout(() => {
+      //  cerrarModal();
+      //  cargarClases(); // recarga desde el servidor para mostrar cupos actualizados
+      //}, 2000);
 
     } catch (e) {
       alerta.textContent = 'Error de conexión con el servidor.';
@@ -802,12 +896,16 @@
       tipoReserva = null;
     }
 
+    //#GODO: esto es para arreglar un error de diseño.
+    //window.abrirModal = abrirModal;
+    //window.confirmarReserva = confirmarReserva;
+    //window.cerrarModal = cerrarModal;
 
     // ── Init ───────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-  renderFiltros();
-  cargarClases();
-});
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFiltros();
+      cargarClases();
+    });
 
   </script>
 </body>

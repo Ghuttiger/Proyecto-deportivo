@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlético · Acceso</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --verde: #1a7a4a;
+      --verde-claro: #25a864;
+      --negro: #0f1410;
+      --gris-oscuro: #1c2019;
+      --gris: #3a3f35;
+      --blanco: #ffffff;
+      --acento: #c8f044;
+      --error: #ff6b6b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--negro);
+      color: var(--blanco);
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .bg-deco {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 50% 40% at 80% 20%, rgba(26,122,74,0.3) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 10% 80%, rgba(200,240,68,0.06) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.8rem; font-weight: 800;
+      color: var(--acento);
+      margin-bottom: 2rem;
+      letter-spacing: 0.02em;
+      position: relative;
+    }
+
+    .card {
+      background: var(--gris-oscuro);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      width: 100%; max-width: 400px;
+    }
+
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px; padding: 4px;
+      margin-bottom: 1.75rem;
+    }
+
+    .tab {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.95rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 10px; text-align: center;
+      border-radius: 6px; cursor: pointer;
+      color: rgba(255,255,255,0.45);
+      transition: all 0.2s;
+      border: none; background: none;
+    }
+
+    .tab.activo { background: var(--acento); color: var(--negro); }
+
+    .form { display: none; flex-direction: column; gap: 1rem; }
+    .form.visible { display: flex; }
+
+    .form-titulo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.5rem; font-weight: 800;
+      text-transform: uppercase; margin-bottom: 0.25rem;
+    }
+
+    .form-subtitulo {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 0.5rem;
+    }
+
+    .campo { display: flex; flex-direction: column; gap: 6px; }
+
+    .campo label {
+      font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .campo input {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: var(--blanco);
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      outline: none; width: 100%;
+      transition: border-color 0.2s;
+    }
+
+    .campo input:focus { border-color: var(--verde-claro); }
+    .campo input.error-input { border-color: var(--error); }
+    .campo input::placeholder { color: rgba(255,255,255,0.2); }
+
+    .mensaje-error {
+      font-size: 0.78rem; color: var(--error);
+      display: none; margin-top: 2px;
+    }
+    .mensaje-error.visible { display: block; }
+
+    .btn-submit {
+      background: var(--acento); color: var(--negro);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.05rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 14px; border-radius: 8px;
+      border: none; cursor: pointer; width: 100%;
+      margin-top: 0.25rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-submit:hover { background: #d9f55a; transform: translateY(-1px); }
+    .btn-submit:active { transform: scale(0.98); }
+
+    .alerta {
+      padding: 12px 14px; border-radius: 8px;
+      font-size: 0.85rem; display: none;
+      margin-top: 0.25rem; line-height: 1.5;
+    }
+    .alerta.exito {
+      background: rgba(37,168,100,0.15);
+      border: 1px solid rgba(37,168,100,0.3);
+      color: #5ee89a; display: block;
+    }
+    .alerta.fallo {
+      background: rgba(255,107,107,0.12);
+      border: 1px solid rgba(255,107,107,0.25);
+      color: var(--error); display: block;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      margin: 0.25rem 0;
+    }
+
+    .pie {
+      text-align: center; font-size: 0.78rem;
+      color: rgba(255,255,255,0.3); margin-top: 1.5rem;
+    }
+    .pie a { color: var(--acento); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-deco"></div>
+  <div class="logo">⚡ Atlético</div>
+
+  <div class="card">
+
+    <div class="tabs">
+      <button class="tab activo" id="tabLogin"    onclick="mostrarTab('login')">Iniciar sesión</button>
+      <button class="tab"        id="tabRegistro" onclick="mostrarTab('registro')">Registrarse</button>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════════════
+         HU: Iniciar sesión
+         · Escenario 1 → éxito: bienvenida + redirige a index
+         · Escenario 2 → mail no registrado: "Usuario no registrado"
+         · Escenario 3 → contraseña incorrecta: "Contraseña incorrecta"
+    ══════════════════════════════════════════════════════ -->
+    <div class="form visible" id="formLogin">
+      <div>
+        <h2 class="form-titulo">Bienvenido</h2>
+        <p class="form-subtitulo">Ingresá con tu cuenta para continuar.</p>
+      </div>
+      <hr class="divider" />
+
+      <div class="campo">
+        <label for="loginEmail">Correo electrónico</label>
+        <input type="email" id="loginEmail" placeholder="ejemplo@gmail.com" />
+        <span class="mensaje-error" id="loginEmailError">Ingresá un correo válido.</span>
+      </div>
+
+      <div class="campo">
+        <label for="loginPassword">Contraseña</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" />
+        <span class="mensaje-error" id="loginPassError">Ingresá tu contraseña.</span>
+      </div>
+
+      <div class="alerta" id="loginAlerta"></div>
+
+      <button class="btn-submit" id="btnLogin" onclick="login()">Iniciar sesión</button>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════════════════
+         HU: Registrar usuario
+         Reglas de negocio:
+           · El correo solo puede estar vinculado a una cuenta
+           · El DNI solo puede estar vinculado a una cuenta
+         · Escenario 1 → registro exitoso
+         · Escenario 2 → correo duplicado: "Registro fallido. El correo ingresado ya se encuentra registrado"
+         · Escenario 3 → DNI duplicado:   "Registro fallido. El DNI ingresado ya se encuentra registrado"
+    ══════════════════════════════════════════════════════ -->
+    <div class="form" id="formRegistro">
+      <div>
+        <h2 class="form-titulo">Crear cuenta</h2>
+        <p class="form-subtitulo">Completá tus datos para registrarte.</p>
+      </div>
+      <hr class="divider" />
+
+      <div class="campo">
+        <label for="regNombre">Nombre completo</label>
+        <input type="text" id="regNombre" placeholder="Ej: Juan García" />
+        <span class="mensaje-error" id="regNombreError">Ingresá tu nombre completo.</span>
+      </div>
+
+      <div class="campo">
+        <label for="regDNI">DNI</label>
+        <input type="text" id="regDNI" placeholder="Ej: 46111945" maxlength="8" inputmode="numeric" />
+        <span class="mensaje-error" id="regDNIError">Ingresá un DNI válido (7 u 8 dígitos, solo números).</span>
+      </div>
+
+      <div class="campo">
+        <label for="regEmail">Correo electrónico</label>
+        <input type="email" id="regEmail" placeholder="ejemplo@gmail.com" />
+        <span class="mensaje-error" id="regEmailError">Ingresá un correo válido.</span>
+      </div>
+
+      <div class="campo">
+        <label for="regPassword">Contraseña</label>
+        <input type="password" id="regPassword" placeholder="Mínimo 3 caracteres" />
+        <span class="mensaje-error" id="regPassError">La contraseña debe tener al menos 3 caracteres.</span>
+      </div>
+
+      <div class="alerta" id="registroAlerta"></div>
+
+      <button class="btn-submit" id="btnRegistrar" onclick="registrar()">Registrarse</button>
+    </div>
+
+  </div>
+
+  <p class="pie"><a href="index.html">← Volver al inicio</a></p>
+
+  <script src="config.js"></script>
+  <script>
+
+    // ── Helpers UI ─────────────────────────────────────────────
+
+    function mostrarTab(tab) {
+      document.getElementById('formLogin').classList.toggle('visible', tab === 'login');
+      document.getElementById('formRegistro').classList.toggle('visible', tab === 'registro');
+      document.getElementById('tabLogin').classList.toggle('activo', tab === 'login');
+      document.getElementById('tabRegistro').classList.toggle('activo', tab === 'registro');
+      limpiarTodo();
+    }
+
+    function limpiarTodo() {
+      document.querySelectorAll('.alerta').forEach(a => { a.className = 'alerta'; a.textContent = ''; });
+      document.querySelectorAll('.mensaje-error').forEach(e => e.classList.remove('visible'));
+      document.querySelectorAll('.error-input').forEach(i => i.classList.remove('error-input'));
+    }
+
+    function marcarError(inputId, errorId) {
+      document.getElementById(inputId).classList.add('error-input');
+      document.getElementById(errorId).classList.add('visible');
+    }
+
+    function mostrarAlerta(id, tipo, texto) {
+      const el = document.getElementById(id);
+      el.textContent = texto;
+      el.className = 'alerta ' + tipo;
+    }
+    function bloquearBtn(id) {
+      const btn = document.getElementById(id);
+      btn.disabled = true;
+      btn.textContent = 'Cargando...';
+    }
+ 
+    function desbloquearBtn(id, texto) {
+      const btn = document.getElementById(id);
+      btn.disabled = false;
+      btn.textContent = texto;
+    }
+
+    // ══ CREAR ADMIN POR DEFECTO ════════════════════════════════
+ 
+    async function crearAdminPorDefecto() {
+      try {
+        const res      = await fetch(`${API_URL}/usuarios?email=admin@atletico.com`);
+        const admins   = await res.json();
+        if (admins.length > 0) return; // ya existe
+ 
+        await fetch(`${API_URL}/usuarios`, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre:   'Administrador',
+            dni:      '00000000',
+            email:    'admin@atletico.com',
+            password: 'admin',
+            rol:      'admin'
+          })
+        });
+      } catch (e) {
+        console.warn('No se pudo conectar al servidor para crear admin:', e.message);
+      }
+    }
+
+    crearAdminPorDefecto();
+
+    // ══ REGISTRAR USUARIO ══════════════════════════════════════
+    async function registrar() {
+      limpiarTodo();
+ 
+      const nombre = document.getElementById('regNombre').value.trim();
+      const dni    = document.getElementById('regDNI').value.trim();
+      const email  = document.getElementById('regEmail').value.trim();
+      const pass   = document.getElementById('regPassword').value;
+ 
+      // Validación de campos
+      let valido = true;
+      if (!nombre)                          { marcarError('regNombre',   'regNombreError'); valido = false; }
+      if (!dni || !/^\d{7,8}$/.test(dni))  { marcarError('regDNI',      'regDNIError');    valido = false; }
+      if (!email || !email.includes('@'))   { marcarError('regEmail',    'regEmailError');  valido = false; }
+      if (pass.length < 3)                  { marcarError('regPassword', 'regPassError');   valido = false; }
+      if (!valido) return;
+ 
+      bloquearBtn('btnRegistrar');
+ 
+      try {
+        // Escenario 2 — verificar correo duplicado
+        const resMail = await fetch(`${API_URL}/usuarios?email=${encodeURIComponent(email)}`);
+        const porMail = await resMail.json();
+        if (porMail.length > 0) {
+          mostrarAlerta('registroAlerta', 'fallo',
+            'Registro fallido. El correo ingresado ya se encuentra registrado.');
+          desbloquearBtn('btnRegistrar', 'Registrarse');
+          return;
+        }
+ 
+        // Escenario 3 — verificar DNI duplicado
+        const resDni = await fetch(`${API_URL}/usuarios?dni=${dni}`);
+        const porDni = await resDni.json();
+        if (porDni.length > 0) {
+          mostrarAlerta('registroAlerta', 'fallo',
+            'Registro fallido. El DNI ingresado ya se encuentra registrado.');
+          desbloquearBtn('btnRegistrar', 'Registrarse');
+          return;
+        }
+ 
+        // Escenario 1 — registro exitoso
+        await fetch(`${API_URL}/usuarios`, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nombre, dni, email, password: pass, rol: 'cliente' })
+        });
+ 
+        mostrarAlerta('registroAlerta', 'exito', 'El registro fue exitoso. Redirigiendo...');
+ 
+        setTimeout(() => {
+          localStorage.setItem('sesion', JSON.stringify({ nombre, email, dni, rol: 'cliente' }));
+          window.location.href = 'index.html';
+        }, 1500);
+ 
+      } catch (e) {
+        mostrarAlerta('registroAlerta', 'fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
+        desbloquearBtn('btnRegistrar', 'Registrarse');
+      }
+    }
+
+    // ══ INICIAR SESIÓN ═════════════════════════════════════════
+ 
+    async function login() {
+      limpiarTodo();
+ 
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass  = document.getElementById('loginPassword').value;
+ 
+      let valido = true;
+      if (!email || !email.includes('@')) { marcarError('loginEmail',    'loginEmailError'); valido = false; }
+      if (!pass)                          { marcarError('loginPassword', 'loginPassError');  valido = false; }
+      if (!valido) return;
+ 
+      bloquearBtn('btnLogin');
+ 
+      try {
+        // Buscar usuario por email
+        const res      = await fetch(`${API_URL}/usuarios?email=${encodeURIComponent(email)}`);
+        const usuarios = await res.json();
+ 
+        // Escenario 2 — mail no registrado
+        if (usuarios.length === 0) {
+          mostrarAlerta('loginAlerta', 'fallo', 'Usuario no registrado.');
+          desbloquearBtn('btnLogin', 'Iniciar sesión');
+          return;
+        }
+ 
+        const usuario = usuarios[0];
+ 
+        // Escenario 3 — contraseña incorrecta
+        if (usuario.password !== pass) {
+          mostrarAlerta('loginAlerta', 'fallo', 'Contraseña incorrecta.');
+          desbloquearBtn('btnLogin', 'Iniciar sesión');
+          return;
+        }
+ 
+        // Escenario 1 — inicio exitoso
+        mostrarAlerta('loginAlerta', 'exito', `¡Bienvenido/a, ${usuario.nombre}!`);
+ 
+        setTimeout(() => {
+          localStorage.setItem('sesion', JSON.stringify({
+            nombre: usuario.nombre,
+            email:  usuario.email,
+            dni:    usuario.dni,
+            rol:    usuario.rol || 'cliente'
+          }));
+          window.location.href = 'index.html';
+        }, 1500);
+ 
+      } catch (e) {
+        mostrarAlerta('loginAlerta', 'fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
+        desbloquearBtn('btnLogin', 'Iniciar sesión');
+      }
+    }
+
+
+    // ══ CERRAR SESIÓN ══════════════════════════════════════════
+    // HU: Cerrar sesión — Escenario 1
+    // Se llama desde sesion.js al presionar "Cerrar sesión"
+
+    function cerrarSesion() {
+      localStorage.removeItem('sesion');
+      alert('Cierre de sesión exitoso.');        // mensaje requerido por HU
+      window.location.href = 'auth.html';        // redirige a pantalla de login
+    }
+
+    // Si ya hay sesión activa, ir directo al sistema
+    if (localStorage.getItem('sesion')) {
+      window.location.href = 'index.html';
+    }
+
+  </script>
+
+</body>
+</html>
