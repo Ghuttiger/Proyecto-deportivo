@@ -1,124 +1,68 @@
-const API_URL = 'http://localhost:3000';
+const API_URL = 'https://uw9yxtjdgld1.shares.zrok.io';
 
 async function verificarPago() {
-  try {
-    // Leer retorno de MP
-    const params =
-      new URLSearchParams(window.location.search);
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const paymentId = params.get('payment_id');
+        const status = params.get('status');
+        const externalReference = params.get('external_reference');
 
-    const paymentId =
-      params.get('payment_id');
+        if (!paymentId || status !== 'approved') return;
 
-    const status =
-      params.get('status');
+        // Freno instantáneo - si ya está procesando o procesado, salir
+        const procesada = localStorage.getItem('reserva_procesada');
+        if (procesada === paymentId) {
+            console.log('Ya procesada, saliendo');
+            return;
+        }
 
-    // Validar
-    if (!paymentId || status !== 'approved') {
-      document.getElementById('mensaje').textContent =
-        'No se pudo verificar el pago.';
-      return;
-    }
+        // Marcar INMEDIATAMENTE antes de cualquier fetch
+        localStorage.setItem('reserva_procesada', paymentId);
 
-    const response = await fetch(
-      `http://localhost:8080/verify-payment/${paymentId}`
-    );
-    if (!response.ok) {
-      throw new Error(
-        'No se pudo verificar el pago.'
-      );
-    }
+        // Verificar duplicado en servidor igual
+        const resDuplicado = await fetch(`${API_URL}/reservas?id=${paymentId}`);
+        const reservasDuplicadas = await resDuplicado.json();
+        console.log('duplicados encontrados:', reservasDuplicadas.length);
+        if (reservasDuplicadas.length > 0) {
+            console.log('Ya existe en servidor');
+            return;
+        }
 
-    const data =
-      await response.json();
+        const reserva = externalReference ? JSON.parse(externalReference) : null;
+        if (!reserva) return;
 
-    if (!data.approved) {
-      document.getElementById('mensaje').textContent =
-        'El pago no fue aprobado.';
-      return;
-    }
+        // Guardar reserva
+        await fetch(`${API_URL}/reservas`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id: paymentId,
+                claseId: reserva.claseId,
+                deporte: reserva.deporte,
+                cancha: reserva.cancha,
+                fecha: reserva.fecha,
+                hora: reserva.hora,
+                tipo: reserva.tipoReserva,
+                email: reserva.email,
+                nombre: reserva.nombre
+            })
+        });
 
-    const metadata =
-      data.metadata;
+        // Reducir cupo
+const resClase = await fetch(`${API_URL}/clases/${reserva.claseId}`);
+const clase = await resClase.json();
+console.log('cupos antes del PATCH:', clase.cupos);
+const resPatch = await fetch(`${API_URL}/clases/${reserva.claseId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cupos: clase.cupos - 1 })
+});
+console.log('status PATCH:', resPatch.status);
 
-    // Morstrar info
+console.log('Todo listo');
 
-    document.getElementById('deporte').textContent =
-      metadata.deporte;
-
-    document.getElementById('fecha').textContent =
-      metadata.fecha;
-
-    document.getElementById('hora').textContent =
-      metadata.hora + ' hs';
-
-    document.getElementById('tipo').textContent =
-      metadata.tipoReserva === 'eventual'
-        ? 'Reserva eventual'
-        : 'Reserva con abono';
-
-
-    // Verificar duplicados
-    const resDuplicado = await fetch(
-      `${API_URL}/reservas?id=${paymentId}`
-    );
-
-    const reservasDuplicadas =
-      await resDuplicado.json();
-
-    if (reservasDuplicadas.length > 0) {
-      document.getElementById('mensaje').textContent =
-        'La reserva ya fue registrada anteriormente.';
-      return;
-    }
-
-
-    // Guardar Reserva (Usé Id para guardar el pago)
-    await fetch(`${API_URL}/reservas`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        id: paymentId,
-        claseId: metadata.claseId,
-        deporte: metadata.deporte,
-        cancha: metadata.cancha,
-        fecha: metadata.fecha,
-        hora: metadata.hora,
-        // eventual o abono
-        tipo: metadata.tipoReserva,
-        email: metadata.email,
-        nombre: metadata.nombre
-      })
-    });
-
-    // Reducir cupos
-    const resClase = await fetch(
-      `${API_URL}/clases/${metadata.claseId}`
-    );
-
-    const clase =
-      await resClase.json();
-
-    await fetch(`${API_URL}/clases/${metadata.claseId}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        cupos: clase.cupos - 1
-      })
-    });
-
-    // Informe al usuario
-    document.getElementById('mensaje').textContent =
-      'Tu reserva fue registrada correctamente.';
-    }
-
-    catch (error) {
-        console.error(error);
-        document.getElementById('mensaje').textContent =
-            'Ocurrió un error al procesar la reserva.';
+    } catch (error) {
+        console.error('Error:', error);
     }
 }
 

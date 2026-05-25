@@ -485,9 +485,8 @@
 
     async function cargarMercadoPago() {
 
-        const response = await fetch(
-            "http://localhost:8080/public-key"
-        );
+      const response = await fetch("https://cq5gsbbsx3zw.shares.zrok.io/public-key");
+
 
         const data = await response.json();
 
@@ -557,17 +556,31 @@
     });
   }
 
-  async function cargarClases() {
+ async function cargarClases() {
     try {
-      const res = await fetch(`${API_URL}/clases`);
-      CLASES = await res.json();
+        const resClases = await fetch(`${API_URL}/clases`);
+        CLASES = await resClases.json();
+
+        // Calcular cupos reales contando reservas
+        const resReservas = await fetch(`${API_URL}/reservas`);
+        const todasReservas = await resReservas.json();
+
+        CLASES = CLASES.map(clase => {
+            const reservasDeClase = todasReservas.filter(r => 
+                r.claseId === clase.id && r.tipo !== 'espera'
+            );
+            return {
+                ...clase,
+                cupos: clase.cuposMax - reservasDeClase.length
+            };
+        });
+
     } catch (e) {
-      CLASES = [];
-      console.error('Error al cargar clases:', e);
+        CLASES = [];
+        console.error('Error al cargar clases:', e);
     }
     renderClases();
-  }
-
+}
     async function renderClases() {
     const lista     = document.getElementById('listaClases');
     const sinClases = document.getElementById('sinClases');
@@ -810,7 +823,7 @@
       }
 
       // MERCADO PAGO - Crear Preferencia (Que envia los datos en criollo)
-      const responseMP = await fetch('http://localhost:8080/create-preference',
+      const responseMP = await fetch('https://cq5gsbbsx3zw.shares.zrok.io/create-preference',
         {
           method: 'POST',
           headers: {
@@ -844,9 +857,21 @@
       const dataMP = await responseMP.json();
 
       // MERCADO PAGO - Redirección a Checkout
+      // Guardar datos de la reserva antes de redirigir
+      localStorage.setItem('reserva_pendiente', JSON.stringify({
+        claseId: claseSeleccionada.id,
+        deporte: claseSeleccionada.deporte,
+        cancha: claseSeleccionada.cancha,
+        fecha: claseSeleccionada.fecha,
+        hora: claseSeleccionada.hora,
+        tipo: tipoReserva,
+        email: sesion.email,
+        nombre: sesion.nombre,
+        cupos: claseVigente.cupos
+    }));
       window.location.href = dataMP.preference_url;
 
-      //#GODO: Esto lo dejé como comentario porque debería estar luego de la confirmación de pago. Lo dejo así para no perder el código por si acaso.
+      //#GODO: Esto lo dejé como comentario porque  estar luego de la confirmación de pago. Lo dejo así para no perder el código por si acaso.
 
       // Escenarios 1 y 2: reserva exitosa — guardar reserva y reducir cupo
       //await fetch(`${API_URL}/reservas`, {

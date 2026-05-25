@@ -40,8 +40,11 @@ FORM - Rechazado debido a un error de formulario
 
 Modificaciones en la implementación y prueba:
 
-Cuando quieran probar el servicio de MP (sea desde la página de prueba en "/Backups/2026-05-17_mercadopago" o desde la app) van a necesitar si o si ejecutar "node serverMP.js" en la carpeta de "mercadopago-node" para que el servidor inicie en el puerto 8080. (Ojo que quizás también precisen usan un programa como Postman o Bruno, y enviar la solicitud "http://localhost:8080/create-preference" para que se genere la conexión)
-Para la página de prueba solo van a necesitar eso y revisar que dentro de serverMP.js solo se encuentre disponible que se envíen los datos de: "Hola mundo", "1" y "10" (No necesariamente eso, pero que sea estatico).
+Cuando quieran probar el servicio de MP (sea desde la página de prueba en "/Backups/2026-05-17_mercadopago" o desde la app) van a necesitar si o si ejecutar "node serverMP.js"
+ en la carpeta de "mercadopago-node" para que el servidor inicie en el puerto 8080. (Ojo que quizás también precisen usan un programa como Postman o Bruno,
+  y enviar la solicitud "http://localhost:8080/create-preference" para que se genere la conexión)
+Para la página de prueba solo van a necesitar eso y revisar que dentro de serverMP.js solo se encuentre disponible que se envíen los datos de: 
+"Hola mundo", "1" y "10" (No necesariamente eso, pero que sea estatico).
 Si quieren probarlo en la app van a necesitar poner en una terminar "node serverMP.js" como ya dije y usar el puerto 3000 para la página principal.
 
 Y en caso que en algún momento alguno se pregunte donde chota están las credenciales (aunque sean las de prueba); están en ".env" dentro de "mercadopago-node". Saludos.

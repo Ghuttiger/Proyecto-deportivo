@@ -27,29 +27,29 @@
   ],
   "clases": [
     {
-      "deporte": "Tenis",
-      "cancha": "cancha2",
-      "fecha": "2026-05-23",
+      "deporte": "Fútbol",
+      "cancha": "cancha1",
+      "fecha": "2026-06-01",
       "hora": "07:00",
-      "cupos": 21,
-      "cuposMax": 21,
-      "precio": 690,
-      "canchero": "canchero@canchero.com",
-      "creadaEn": "2026-05-16T16:36:37.563Z",
-      "id": "7Tu9jjHE-8U"
+      "cupos": 20,
+      "cuposMax": 20,
+      "precio": 1,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-05-25T17:33:05.809Z",
+      "id": "Bnenugshe_8"
     }
   ],
   "reservas": [
     {
-      "claseId": null,
+      "id": "JObFkIL2HNk",
+      "claseId": "Bnenugshe_8",
       "deporte": "Fútbol",
       "cancha": "cancha1",
-      "fecha": "2026-05-23",
+      "fecha": "2026-06-01",
       "hora": "07:00",
-      "tipo": "abono",
-      "email": "cliente@cliente2.com",
-      "nombre": "goka",
-      "id": "n03Oss35-bQ"
+      "tipo": "eventual",
+      "email": "admin@atletico.com",
+      "nombre": "Administrador"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
