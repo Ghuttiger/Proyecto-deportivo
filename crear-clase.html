@@ -259,6 +259,7 @@
       background: var(--gris-oscuro);
       border: 1px solid rgba(255,255,255,0.07);
       border-radius: 12px; padding: 1.1rem;
+      margin-bottom: 1rem;
     }
 
     .clase-creada-header {
@@ -318,6 +319,21 @@
     .btn-eliminar:hover {
       background: rgba(255,107,107,0.15);
       color: var(--error);
+    }
+
+    .btn-abono {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 8px 14px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      background: transparent; color: rgba(255,255,255,0.7);
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-abono:hover {
+      border-color: var(--verde-claro);
+      color: var(--verde-claro);
     }
   </style>
 </head>
@@ -488,6 +504,67 @@
     <div id="listaMisClases"></div>
   </div>
 
+  <!-- MODAL EDITAR CLASE -->
+<div class="modal-overlay" id="modalEditar" onclick="cerrarModalEditar(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 class="modal-titulo">Modificar <span style="color:var(--acento)">clase</span></h2>
+    <p class="modal-subtitulo">Editá los datos de la clase y guardá los cambios.</p>
+
+    <div style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1rem;">
+
+      <div class="campo">
+        <label for="editCancha">Cancha</label>
+        <select id="editCancha">
+          <option value="cancha1">Cancha 1</option>
+          <option value="cancha2">Cancha 2</option>
+          <option value="cancha3">Cancha 3</option>
+          <option value="cancha4">Cancha 4</option>
+          <option value="pileta">Pileta</option>
+          <option value="salonA">Salón A</option>
+          <option value="salonB">Salón B</option>
+        </select>
+      </div>
+
+      <div class="campo-fila">
+        <div class="campo">
+          <label for="editFecha">Fecha</label>
+          <input type="date" id="editFecha" />
+        </div>
+        <div class="campo">
+          <label for="editHora">Hora</label>
+          <select id="editHora">
+            <option>07:00</option><option>08:00</option><option>09:00</option>
+            <option>10:00</option><option>11:00</option><option>12:00</option>
+            <option>14:00</option><option>15:00</option><option>16:00</option>
+            <option>17:00</option><option>18:00</option><option>19:00</option>
+            <option>20:00</option><option>21:00</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="campo-fila">
+        <div class="campo">
+          <label for="editCupo">Cupo máximo</label>
+          <input type="number" id="editCupo" min="1" max="100" />
+        </div>
+        <div class="campo">
+          <label for="editPrecio">Precio ($) <span style="color:var(--error)">*</span></label>
+          <input type="number" id="editPrecio" min="1" placeholder="Ej: 5000" />
+        </div>
+      </div>
+
+    </div>
+
+    <div class="alerta" id="editAlerta"></div>
+
+    <div class="modal-botones">
+      <button class="btn-confirmar" onclick="guardarModificacion()">Guardar cambios</button>
+      <button class="btn-cancelar-modal" onclick="cerrarModalEditar()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
   <script src="funciones.js"></script>
   <script src="config.js"></script>
   <script>
@@ -495,6 +572,7 @@
     // ── Sesión ─────────────────────────────────────────────────
     // Solo el canchero puede acceder a esta página
     limitarAccesoPorRol('canchero');
+    let CLASES_CANCHERO = [];
 
     // Burger menu ─────────────────────────────────────────────────
     const btn = document.getElementById('btnMenu');
@@ -660,25 +738,35 @@
     // ── Render: mis clases creadas ──────────────────────────────
 
   async function renderMisClases() {
-    const cont = document.getElementById('listaMisClases');
-    cont.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+  const cont = document.getElementById('listaMisClases');
+  cont.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
 
-    try {
-      const res    = await fetch(`${API_URL}/clases?canchero=${encodeURIComponent(sesion.email)}`);
-      const clases = await res.json();
+  try {
+    const resClases   = await fetch(`${API_URL}/clases?canchero=${encodeURIComponent(sesion.email)}`);
+    const clases      = await resClases.json();
+    CLASES_CANCHERO = clases;
 
-      if (clases.length === 0) {
-        cont.innerHTML = `
-          <div class="sin-clases-canchero">
-            <div class="icono">📋</div>
-            <p>Todavía no creaste ninguna clase</p>
-          </div>`;
-        return;
-      }
+    // Cargar reservas para calcular cupos reales
+    const resReservas    = await fetch(`${API_URL}/reservas`);
+    const todasReservas  = await resReservas.json();
 
-      clases.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+    if (clases.length === 0) {
+      cont.innerHTML = `
+        <div class="sin-clases-canchero">
+          <div class="icono">📋</div>
+          <p>Todavía no creaste ninguna clase</p>
+        </div>`;
+      return;
+    }
 
-      cont.innerHTML = clases.map(c => `
+    clases.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+    cont.innerHTML = clases.map(c => {
+      const reservasDeClase = todasReservas.filter(r => r.claseId === c.id && r.tipo !== 'espera');
+      const cuposOcupados   = reservasDeClase.length;
+      const cuposRestantes  = c.cuposMax - cuposOcupados;
+
+      return `
         <div class="clase-creada-card" id="card_${c.id}">
           <div class="clase-creada-header">
             <div class="clase-creada-deporte">${c.deporte}</div>
@@ -698,32 +786,157 @@
               <span class="info-valor">${c.hora} hs</span>
             </div>
             <div class="info-dato">
-              <span class="info-label">Cupo</span>
-              <span class="info-valor">${c.cupos} / ${c.cuposMax}</span>
+              <span class="info-label">Cupos</span>
+              <span class="info-valor">${cuposRestantes} / ${c.cuposMax}</span>
             </div>
           </div>
           <div class="clase-creada-footer">
             <span class="badge-cancha-libre">Cancha reservada</span>
-            <button class="btn-eliminar" onclick="eliminarClase('${c.id}')">Eliminar</button>
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn-abono" onclick="abrirModalEditar('${c.id}')">Modificar</button>
+              <button class="btn-eliminar" onclick="eliminarClase('${c.id}')">Eliminar</button>
+            </div>
           </div>
         </div>
-      `).join('');
+      `;
+    }).join('');
 
-    } catch (e) {
-      cont.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las clases.</p>';
-    }
+  } catch (e) {
+    cont.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las clases.</p>';
   }
+}
 
   async function eliminarClase(id) {
     if (!confirm('¿Estás seguro de que querés eliminar esta clase?')) return;
 
     try {
-      await fetch(`${API_URL}/clases/${id}`, { method: 'DELETE' });
-      renderMisClases();
-    } catch (e) {
-      alert('Error al eliminar la clase. Verificá la conexión.');
+    // Buscar todos los anotados en esa clase
+    const resReservas = await fetch(`${API_URL}/reservas?claseId=${id}`);
+    const reservas    = await resReservas.json();
+
+    // Buscar datos de la clase
+    const resClase = await fetch(`${API_URL}/clases/${id}`);
+    const clase    = await resClase.json();
+
+    // Crear una notificación para cada usuario anotado
+    for (const reserva of reservas) {
+      console.log('Creando notificación para:', reserva.email);
+      await fetch(`${API_URL}/notificaciones`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email:   reserva.email,
+          mensaje: `La clase de ${clase.deporte} del ${clase.fecha} a las ${clase.hora} hs fue cancelada.`,
+          leida:   false,
+          fecha:   new Date().toISOString()
+        })
+      });
     }
+
+    //se borran las reservas de esa clase
+    for (const reserva of reservas) {
+      await fetch(`${API_URL}/reservas/${reserva.id}`, { method: 'DELETE' });
+    }
+
+    // Eliminar la clase
+    await fetch(`${API_URL}/clases/${id}`, { method: 'DELETE' });
+
+    renderMisClases();
+
+  } catch (e) {
+    alert('Error al eliminar la clase.');
   }
+  }
+  //modificar clases----------------------------------------------------
+  let claseEditando = null;
+
+function abrirModalEditar(id) {
+  const clase = CLASES_CANCHERO.find(c => c.id == id);
+  if (!clase) return;
+
+  claseEditando = clase;
+
+  // Cargar datos actuales en el formulario
+  document.getElementById('editCancha').value = clase.cancha;
+  document.getElementById('editFecha').value  = clase.fecha;
+  document.getElementById('editHora').value   = clase.hora;
+  document.getElementById('editCupo').value   = clase.cuposMax;
+  document.getElementById('editPrecio').value = clase.precio;
+
+  document.getElementById('editAlerta').className = 'alerta';
+  document.getElementById('editAlerta').textContent = '';
+  document.getElementById('modalEditar').classList.add('visible');
+}
+
+function cerrarModalEditar(e) {
+  if (e && e.target !== document.getElementById('modalEditar')) return;
+  document.getElementById('modalEditar').classList.remove('visible');
+  claseEditando = null;
+}
+
+async function guardarModificacion() {
+  const cancha = document.getElementById('editCancha').value;
+  const fecha  = document.getElementById('editFecha').value;
+  const hora   = document.getElementById('editHora').value;
+  const cupo   = document.getElementById('editCupo').value.trim();
+  const precio = document.getElementById('editPrecio').value.trim();
+  const alerta = document.getElementById('editAlerta');
+
+  alerta.className  = 'alerta';
+  alerta.textContent = '';
+
+  // Escenario 3 — precio vacío
+  if (!precio || Number(precio) <= 0) {
+    alerta.textContent = 'No se puede modificar la clase. Por favor, ingresar todos los campos.';
+    alerta.className   = 'alerta fallo';
+    return;
+  }
+
+  if (!cancha || !fecha || !hora || !cupo) {
+    alerta.textContent = 'No se puede modificar la clase. Por favor, ingresar todos los campos.';
+    alerta.className   = 'alerta fallo';
+    return;
+  }
+
+  try {
+    // Escenario 2 — verificar conflicto de horario
+    // (ignorar la clase que se está editando)
+    const res      = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${hora}`);
+    const ocupadas = await res.json();
+    const conflicto = ocupadas.filter(c => c.id != claseEditando.id);
+
+    if (conflicto.length > 0) {
+      alerta.textContent = 'No se pudo modificar la clase. La cancha seleccionada se encuentra reservada para esa fecha y hora.';
+      alerta.className   = 'alerta fallo';
+      return;
+    }
+
+    // Escenario 1 — modificación exitosa
+    await fetch(`${API_URL}/clases/${claseEditando.id}`, {
+      method:  'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cancha,
+        fecha,
+        hora,
+        cuposMax: Number(cupo),
+        precio:   Number(precio)
+      })
+    });
+
+    alerta.textContent = 'Clase modificada exitosamente.';
+    alerta.className   = 'alerta exito';
+
+    setTimeout(() => {
+      cerrarModalEditar();
+      renderMisClases();
+    }, 1500);
+
+  } catch (e) {
+    alerta.textContent = 'Error de conexión con el servidor.';
+    alerta.className   = 'alerta fallo';
+  }
+}
 
   </script>
 </body>

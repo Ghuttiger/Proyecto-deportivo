@@ -215,10 +215,14 @@
     <h1 class="page-titulo">Gestión de <span>usuarios</span></h1>
     <p class="page-desc">Buscá un usuario y cambiá su rol desde acá.</p>
   </div>
-
+  <!-- ═══ TABS ═══ -->
+  <div class="tabs">
+    <button class="tab activo" id="tabUsuarios"  onclick="mostrarTab('usuarios')">Usuarios</button>
+    <button class="tab"        id="tabHistorial" onclick="mostrarTab('historial')">Historial</button>
+  </div>
 
   <!-- ═══ CONTENIDO ═══ -->
-  <div class="contenido">
+  <div class="contenido" id="panelUsuarios">
 
     <!-- Buscador -->
     <div class="buscador">
@@ -236,6 +240,20 @@
     <div class="usuarios-lista" id="listaUsuarios"></div>
 
   </div>
+
+  <!-- PANEL HISTORIAL -->
+  <div class="contenido" id="panelHistorial" style="display:none">
+  <!-- Selector de período -->
+  <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+    <button class="filtro-btn activo" id="btnSemanal"  onclick="cambiarPeriodo('semanal')">Semanal</button>
+    <button class="filtro-btn"        id="btnMensual"  onclick="cambiarPeriodo('mensual')">Mensual</button>
+    <button class="filtro-btn"        id="btnAnual"    onclick="cambiarPeriodo('anual')">Anual</button>
+  </div>
+
+  <p class="contador" id="contadorHistorial"></p>
+  <div id="listaHistorial"></div>
+
+</div>
 
   <!-- Toast de confirmación -->
   <div class="toast" id="toast"></div>
@@ -381,6 +399,86 @@
       mostrarToast('Error al cambiar el rol. Verificá la conexión.');
     }
   }
+  let periodoActivo = 'semanal';
+
+function mostrarTab(tab) {
+  document.getElementById('panelUsuarios').style.display  = tab === 'usuarios'  ? 'block' : 'none';
+  document.getElementById('panelHistorial').style.display = tab === 'historial' ? 'block' : 'none';
+  document.getElementById('tabUsuarios').classList.toggle('activo',  tab === 'usuarios');
+  document.getElementById('tabHistorial').classList.toggle('activo', tab === 'historial');
+  if (tab === 'historial') cargarHistorial();
+}
+
+function cambiarPeriodo(periodo) {
+  periodoActivo = periodo;
+  ['semanal','mensual','anual'].forEach(p => {
+    document.getElementById('btn' + p.charAt(0).toUpperCase() + p.slice(1))
+      .classList.toggle('activo', p === periodo);
+  });
+  cargarHistorial();
+}
+
+async function cargarHistorial() {
+  const lista     = document.getElementById('listaHistorial');
+  const contador  = document.getElementById('contadorHistorial');
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+
+  try {
+    const res      = await fetch(`${API_URL}/reservas`);
+    const reservas = await res.json();
+
+    // Filtrar por período
+    const ahora = new Date();
+    const filtradas = reservas.filter(r => {
+      const fechaReserva = new Date(r.fecha);
+      if (periodoActivo === 'semanal') {
+        const hace7dias = new Date();
+        hace7dias.setDate(ahora.getDate() - 7);
+        return fechaReserva >= hace7dias;
+      } else if (periodoActivo === 'mensual') {
+        return fechaReserva.getMonth()    === ahora.getMonth() &&
+               fechaReserva.getFullYear() === ahora.getFullYear();
+      } else if (periodoActivo === 'anual') {
+        return fechaReserva.getFullYear() === ahora.getFullYear();
+      }
+      return true;
+    });
+
+    contador.textContent = `${filtradas.length} reserva${filtradas.length !== 1 ? 's' : ''} en el período seleccionado`;
+
+    if (filtradas.length === 0) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">📋</div>
+          <p>No hay reservas en este período</p>
+        </div>`;
+      return;
+    }
+
+    // Ordenar por fecha más reciente
+    filtradas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+    lista.innerHTML = filtradas.map(r => `
+      <div class="usuario-card">
+        <div class="usuario-header">
+          <div class="usuario-nombre">${r.deporte || '—'}</div>
+          <span class="rol-badge-admin ${r.tipo === 'espera' ? 'admin' : r.tipo === 'abono' ? 'canchero' : 'cliente'}">
+            ${r.tipo === 'espera' ? 'Lista espera' : r.tipo === 'abono' ? 'Abono' : 'Eventual'}
+          </span>
+        </div>
+        <div class="usuario-info">
+          <div class="usuario-dato">👤 <span>${r.nombre || '—'}</span></div>
+          <div class="usuario-dato">📧 <span>${r.email || '—'}</span></div>
+          <div class="usuario-dato">📍 <span>${r.cancha || '—'}</span></div>
+          <div class="usuario-dato">📅 <span>${r.fecha || '—'} a las ${r.hora || '—'} hs</span></div>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar el historial.</p>';
+  }
+}
 
     // ══ HELPERS ═══════════════════════════════════════════════
 

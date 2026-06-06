@@ -4,5 +4,6 @@
   } 
 else{
   document.getElementById('navNombre').textContent = '👋 ' + sesion.nombre.split(' ')[0];
+  verificarNotificaciones();
 }
 

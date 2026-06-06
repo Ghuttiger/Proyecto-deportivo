@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <script src="config.js"></script>
+  <script src="funciones.js"></script>
   <script src="auth-check.js" defer></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -612,9 +614,6 @@
     <p class="footer-copy">© 2026 Centro Deportivo Atlético · La Plata, Buenos Aires</p>
   </footer>
 
-
-  <script src="funciones.js"></script>
-
   <script>
     
     // ── Menú hamburguesa ──
@@ -643,6 +642,32 @@
         }
       });
     });
+  
+  async function verificarNotificaciones() {
+    try {
+      const res  = await fetch(`${API_URL}/notificaciones?email=${encodeURIComponent(sesion.email)}&leida=false`);
+      const notis = await res.json();
+       console.log('Notificaciones encontradas:', notis);
+
+      if (notis.length === 0) return;
+
+      // Mostrar cada notificación
+      notis.forEach(async noti => {
+      alert(`🔔 ${noti.mensaje}`);
+
+      // Marcarla como leída
+      await fetch(`${API_URL}/notificaciones/${noti.id}`, {
+        method:  'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leida: true })
+      });
+      });
+
+    } catch (e) {
+      console.error('Error al cargar notificaciones:', e);
+
+    }
+}
 
     // ── Formulario de reserva ──
     function reservar() {

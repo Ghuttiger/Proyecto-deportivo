@@ -823,7 +823,7 @@
       }
 
       // MERCADO PAGO - Crear Preferencia (Que envia los datos en criollo)
-      const responseMP = await fetch('${PUERTO_8080}/create-preference',
+      const responseMP = await fetch(`${PUERTO_8080}/create-preference`,
         {
           method: 'POST',
           headers: {
