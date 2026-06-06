@@ -80,5 +80,6 @@
       "id": "gIpbnC7vAJE"
     }
   ],
+  "cancelaciones": [],
   "$schema": "./node_modules/json-server/schema.json"
 }
