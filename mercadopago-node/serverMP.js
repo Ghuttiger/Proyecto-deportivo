@@ -37,9 +37,9 @@ app.post("/create-preference", (req, res) => {
             }
             ],
             back_urls: {
-                success: "https://8s5y2aqpvgq1.shares.zrok.io/success.html",
-                failure: "https://8s5y2aqpvgq1.shares.zrok.io/failure.html",
-                pending: "https://8s5y2aqpvgq1.shares.zrok.io/pending.html"
+                success: '${PUERTO_5500}/success.html',
+                failure: '${PUERTO_5500}/failure.html',
+                pending: '${PUERTO_5500}/pending.html'
             },
             auto_return: "approved",
             metadata: req.body.metadata,

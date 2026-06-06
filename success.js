@@ -1,5 +1,3 @@
-const API_URL = 'https://uw9yxtjdgld1.shares.zrok.io';
-
 async function verificarPago() {
     try {
         const params = new URLSearchParams(window.location.search);
