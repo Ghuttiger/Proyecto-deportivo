@@ -24,6 +24,14 @@ app.get("/public-key", (req, res) => {
     });
 });
 
+let route = `gnirbt1ll4lb.shares.zrok.io`; //Puerto 3000
+
+//console.log("BODY RECIBIDO:");
+//console.log(req.body);
+
+//console.log("METADATA:");
+//console.log(req.body.metadata);
+
 app.post("/create-preference", (req, res) => {
     const preference = new Preference(client);
 
@@ -37,9 +45,9 @@ app.post("/create-preference", (req, res) => {
             }
             ],
             back_urls: {
-                    success: 'https://znli26x11rlr.shares.zrok.io/success.html',
-                    failure: 'https://znli26x11rlr.shares.zrok.io/failure.html',
-                    pending: 'https://znli26x11rlr.shares.zrok.io/pending.html'
+                    success: `https://${route}/success.html`,
+                    failure: `https://${route}/failure.html`,
+                    pending: `https://${route}/pending.html`
             },
             auto_return: "approved",
             metadata: req.body.metadata,
@@ -53,9 +61,17 @@ app.post("/create-preference", (req, res) => {
             preference_url: data.init_point,
         });
     })
-    .catch(() => {
-        res.status(500).json({ message: "Error al crear la preferencia" });
+    //.catch(() => {
+    //    res.status(500).json({ message: "Error al crear la preferencia" });
+    //});
+    .catch((error) => {
+    console.error("ERROR MP:", error);
+
+    res.status(500).json({
+        message: "Error al crear la preferencia",
+        error: error.message
     });
+});
 });
 
 app.get("/verify-payment/:paymentId", async (req, res) => {

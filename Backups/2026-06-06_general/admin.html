@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="auth-check.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlético · Panel Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { padding-bottom: 4rem; }
+
+    /* ── TABLA DE USUARIOS ── */
+    .contenido { padding: 1.25rem; }
+
+    .buscador {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .buscador input {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: var(--blanco);
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+
+    .buscador input:focus { border-color: var(--verde-claro); }
+    .buscador input::placeholder { color: rgba(255,255,255,0.25); }
+
+    .contador {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── CARDS DE USUARIO ── */
+    .usuarios-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .usuario-card {
+      background: var(--gris-oscuro);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      transition: border-color 0.2s;
+      margin-bottom: 1px;
+    }
+
+    .usuario-card:hover { border-color: rgba(255,255,255,0.15); }
+
+    .usuario-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    .usuario-nombre {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .rol-badge-admin {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 3px;
+    }
+
+    .rol-badge-admin.cliente  { background: rgba(37,168,100,0.15);  color: #5ee89a;         border: 1px solid rgba(37,168,100,0.25); }
+    .rol-badge-admin.canchero { background: rgba(200,240,68,0.12);  color: var(--acento);   border: 1px solid rgba(200,240,68,0.25); }
+    .rol-badge-admin.admin    { background: rgba(255,192,69,0.12);  color: var(--warning);  border: 1px solid rgba(255,192,69,0.25); }
+
+    .usuario-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 0.85rem;
+    }
+
+    .usuario-dato {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .usuario-dato span {
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* ── SELECTOR DE ROL ── */
+    .rol-selector {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .rol-selector-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-right: 4px;
+    }
+
+    .btn-rol {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: transparent;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .btn-rol:hover { border-color: rgba(255,255,255,0.3); color: var(--blanco); }
+
+    .btn-rol.activo.cliente  { background: rgba(37,168,100,0.15);  color: #5ee89a;        border-color: rgba(37,168,100,0.3); }
+    .btn-rol.activo.canchero { background: rgba(200,240,68,0.12);  color: var(--acento);  border-color: rgba(200,240,68,0.3); }
+    .btn-rol.activo.admin    { background: rgba(255,192,69,0.12);  color: var(--warning); border-color: rgba(255,192,69,0.3); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--gris-oscuro);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.85rem;
+      color: #5ee89a;
+      white-space: nowrap;
+      z-index: 300;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.visible { transform: translateX(-50%) translateY(0); }
+
+    /* ── SIN USUARIOS ── */
+    .sin-usuarios {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: rgba(255,255,255,0.25);
+    }
+
+    .sin-usuarios .icono { font-size: 2rem; margin-bottom: 0.75rem; }
+
+    .sin-usuarios p {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAV ═══ -->
+  <nav>
+    <a href="index.html" class="nav-logo">⚡ Atlético</a>
+    <ul class="nav-links">
+    <li><a href="index.html#actividades">Actividades</a></li>
+    <li><a href="index.html#horarios">Horarios</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+      <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
+      <li id="navAdmin" style="display:none"><a href="admin.html">Panel de control</a></li>
+    </ul>
+    <div class="nav-usuario" id="navUsuario">
+      <span class="rol-badge-admin admin">Admin</span>
+      <span id="navNombre"></span>
+      <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+    <button class="hamburger" id="btnMenu" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+    <!-- Menú mobile -->
+  <div class="menu-mobile" id="menuMobile">
+    <a href="index.html#actividades"" onclick="cerrarMenu()">Actividades</a>
+    <a href="index.html#horarios" onclick="cerrarMenu()">Horarios</a>
+    <a href="index.html#contacto" onclick="cerrarMenu()">Contacto</a>
+    <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
+    <a href="crear-clase.html" id="mobileCrearClase" style="display:none" onclick="cerrarMenu()">Crear clase</a>
+  </div>
+
+
+  <!-- ═══ HEADER ═══ -->
+  <div class="page-header">
+    <div class="page-tag">Panel administrador</div>
+    <h1 class="page-titulo">Gestión de <span>usuarios</span></h1>
+    <p class="page-desc">Buscá un usuario y cambiá su rol desde acá.</p>
+  </div>
+  <!-- ═══ TABS ═══ -->
+  <div class="tabs" style="grid-template-columns: repeat(4, 1fr);">
+    <button class="tab activo" id="tabUsuarios"      onclick="mostrarTab('usuarios')">Usuarios</button>
+    <button class="tab"        id="tabHistorial"     onclick="mostrarTab('historial')">Reservas</button>
+    <button class="tab"        id="tabCancelaciones" onclick="mostrarTab('cancelaciones')">Cancelaciones</button>
+    <button class="tab"        id="tabClases"        onclick="mostrarTab('clases')">Clases</button>
+  </div>
+
+  <!-- ═══ CONTENIDO ═══ -->
+  <div class="contenido" id="panelUsuarios">
+
+    <!-- Buscador -->
+    <div class="buscador">
+      <input
+        type="text"
+        id="inputBuscar"
+        placeholder="Buscar por nombre, email o DNI..."
+        oninput="filtrarUsuarios()"
+      />
+    </div>
+
+    <p class="contador" id="contador"></p>
+
+    <!-- Lista de usuarios -->
+    <div class="usuarios-lista" id="listaUsuarios"></div>
+
+  </div>
+
+  <!-- PANEL HISTORIAL -->
+  <div class="contenido" id="panelHistorial" style="display:none">
+  <!-- Selector de período -->
+  <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+    <button class="filtro-btn activo" id="btnSemanal"  onclick="cambiarPeriodo('semanal')">Semanal</button>
+    <button class="filtro-btn"        id="btnMensual"  onclick="cambiarPeriodo('mensual')">Mensual</button>
+    <button class="filtro-btn"        id="btnAnual"    onclick="cambiarPeriodo('anual')">Anual</button>
+  </div>
+
+  <p class="contador" id="contadorHistorial"></p>
+  <div id="listaHistorial"></div>
+
+</div>
+
+<!-- PANEL CANCELACIONES -->
+  <div class="contenido" id="panelCancelaciones" style="display:none">
+
+    <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+      <button class="filtro-btn activo" id="btnSemanalC" onclick="cambiarPeriodoC('semanal')">Semanal</button>
+      <button class="filtro-btn"        id="btnMensualC" onclick="cambiarPeriodoC('mensual')">Mensual</button>
+      <button class="filtro-btn"        id="btnAnualC"   onclick="cambiarPeriodoC('anual')">Anual</button>
+    </div>
+    <p class="contador" id="contadorCancelaciones"></p>
+    <div id="listaCancelaciones"></div>
+  </div>
+
+  <!-- PANEL HISTORIAL CLASES -->
+  <div class="contenido" id="panelClases" style="display:none">
+
+  <!-- Filtro por deporte -->
+    <div class="campo" style="margin-bottom:1rem;">
+      <label for="filtroDeporte">Deporte</label>
+      <select id="filtroDeporte" onchange="cargarHistorialClases()">
+        <option value="">Todos</option>
+        <option value="Fútbol">Fútbol</option>
+        <option value="Tenis">Tenis</option>
+        <option value="Pádel">Pádel</option>
+        <option value="Natación">Natación</option>
+        <option value="Yoga">Yoga</option>
+        <option value="Petanca">Petanca</option>
+        <option value="Básquet">Básquet</option>
+        <option value="Volley">Volley</option>
+      </select>
+    </div>
+
+  <!-- Filtro por período -->
+    <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+      <button class="filtro-btn activo" id="btnSemanalCl" onclick="cambiarPeriodoCl('semanal')">Semanal</button>
+      <button class="filtro-btn"        id="btnMensualCl" onclick="cambiarPeriodoCl('mensual')">Mensual</button>
+      <button class="filtro-btn"        id="btnAnualCl"   onclick="cambiarPeriodoCl('anual')">Anual</button>
+    </div>
+
+    <p class="contador" id="contadorClases"></p>
+    <div id="listaClasesAdmin"></div>
+  </div>
+
+  <!-- Toast de confirmación -->
+  <div class="toast" id="toast"></div>
+
+  <script src="funciones.js"></script>
+  <script src="config.js"></script>
+  <script>
+
+    // ══ PROTECCIÓN DE RUTA ════════════════════════════════════
+    // Solo admins pueden entrar a esta página
+    limitarAccesoPorRol('admin');
+    
+    // Burger menu ─────────────────────────────────────────────────
+    const btn = document.getElementById('btnMenu');
+    const menu = document.getElementById('menuMobile');
+
+    activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
+    
+    btn.addEventListener('click', () => {
+      menu.classList.toggle('abierto');
+    });
+
+    function cerrarMenu() {
+      menu.classList.remove('abierto');
+    }
+
+  // ── Estado ─────────────────────────────────────────────────
+  let textoBusqueda = '';
+  let todosLosUsuarios = [];
+
+    // ══ Cargar y filtrar usuarios ════════════════════════════════════════════════
+
+    document.addEventListener('DOMContentLoaded', cargarUsuarios);
+
+    async function cargarUsuarios() {
+    try {
+      const res = await fetch(`${API_URL}/usuarios`);
+      todosLosUsuarios = await res.json();
+    } catch (e) {
+      todosLosUsuarios = [];
+      console.error('Error al cargar usuarios:', e);
+    }
+    renderUsuarios();
+  }
+
+  function filtrarUsuarios() {
+    textoBusqueda = document.getElementById('inputBuscar').value.toLowerCase();
+
+    if (textoBusqueda.length > 0 && textoBusqueda.length < 3) {
+      document.getElementById('listaUsuarios').innerHTML = '';
+      document.getElementById('contador').textContent = 'Escribí al menos 3 caracteres para buscar...';
+      return;
+    }
+
+    renderUsuarios();
+  }
+
+  function renderUsuarios() {
+    const lista    = document.getElementById('listaUsuarios');
+    const contador = document.getElementById('contador');
+
+    const filtrados = todosLosUsuarios.filter(u =>
+      u.nombre.toLowerCase().includes(textoBusqueda) ||
+      u.email.toLowerCase().includes(textoBusqueda)  ||
+      (u.dni && u.dni.includes(textoBusqueda))
+    );
+
+    contador.textContent = `${filtrados.length} usuario${filtrados.length !== 1 ? 's' : ''} encontrado${filtrados.length !== 1 ? 's' : ''}`;
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">👤</div>
+          <p>${textoBusqueda ? 'No se encontraron usuarios' : 'No hay usuarios registrados'}</p>
+        </div>`;
+      return;
+    }
+
+    lista.innerHTML = filtrados.map(u => {
+      const rol = u.rol || 'cliente';
+      return `
+        <div class="usuario-card" id="card_${u.id}">
+          <div class="usuario-header">
+            <div class="usuario-nombre">${u.nombre}</div>
+            <span class="rol-badge-admin ${rol}" id="badge_${u.id}">${capitalizarRol(rol)}</span>
+          </div>
+          <div class="usuario-info">
+            <div class="usuario-dato">📧 <span>${u.email}</span></div>
+            <div class="usuario-dato">🪪 DNI <span>${u.dni || '—'}</span></div>
+          </div>
+          <div class="rol-selector">
+            <span class="rol-selector-label">Rol:</span>
+            ${['cliente', 'canchero', 'admin'].map(r => `
+              <button
+                class="btn-rol ${r === rol ? 'activo ' + r : ''}"
+                id="btnRol_${u.id}_${r}"
+                onclick="cambiarRol('${u.id}', '${u.nombre}', '${r}')"
+                ${u.email === sesion.email ? 'disabled title="No podés cambiar tu propio rol"' : ''}
+              >${capitalizarRol(r)}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+      // ══ CAMBIAR ROL ════════════════════════════════════════════
+
+  async function cambiarRol(id, nombre, nuevoRol) {
+    try {
+      await fetch(`${API_URL}/usuarios/${id}`, {
+        method:  'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rol: nuevoRol })
+      });
+
+      // Actualizar array local
+      const idx = todosLosUsuarios.findIndex(u => u.id == id);
+      if (idx !== -1) todosLosUsuarios[idx].rol = nuevoRol;
+
+      // Si es el usuario con sesión activa, actualizar sesión
+      const sesionActiva = JSON.parse(localStorage.getItem('atletico_sesion') || 'null');
+      if (sesionActiva && sesionActiva.id == id) {
+        sesionActiva.rol = nuevoRol;
+        localStorage.setItem('atletico_sesion', JSON.stringify(sesionActiva));
+      }
+
+      // Actualizar UI sin re-renderizar todo
+      const badge = document.getElementById('badge_' + id);
+      if (badge) {
+        badge.textContent = capitalizarRol(nuevoRol);
+        badge.className   = 'rol-badge-admin ' + nuevoRol;
+      }
+
+      ['cliente', 'canchero', 'admin'].forEach(r => {
+        const b = document.getElementById(`btnRol_${id}_${r}`);
+        if (b) b.className = 'btn-rol' + (r === nuevoRol ? ' activo ' + r : '');
+      });
+
+      mostrarToast(`✓ ${nombre} ahora es ${capitalizarRol(nuevoRol)}`);
+
+    } catch (e) {
+      mostrarToast('Error al cambiar el rol. Verificá la conexión.');
+    }
+  }
+  let periodoActivo = 'semanal';
+
+function mostrarTab(tab) {
+  document.getElementById('panelUsuarios').style.display      = tab === 'usuarios'      ? 'block' : 'none';
+  document.getElementById('panelHistorial').style.display     = tab === 'historial'     ? 'block' : 'none';
+  document.getElementById('panelCancelaciones').style.display = tab === 'cancelaciones' ? 'block' : 'none';
+  document.getElementById('panelClases').style.display        = tab === 'clases'        ? 'block' : 'none';
+
+  document.getElementById('tabUsuarios').classList.toggle('activo',      tab === 'usuarios');
+  document.getElementById('tabHistorial').classList.toggle('activo',     tab === 'historial');
+  document.getElementById('tabCancelaciones').classList.toggle('activo', tab === 'cancelaciones');
+  document.getElementById('tabClases').classList.toggle('activo',        tab === 'clases');
+
+  if (tab === 'historial')     cargarHistorial();
+  if (tab === 'cancelaciones') cargarCancelaciones();
+  if (tab === 'clases')        cargarHistorialClases();
+}
+
+function cambiarPeriodo(periodo) {
+  periodoActivo = periodo;
+  ['semanal','mensual','anual'].forEach(p => {
+    document.getElementById('btn' + p.charAt(0).toUpperCase() + p.slice(1))
+      .classList.toggle('activo', p === periodo);
+  });
+  cargarHistorial();
+}
+
+async function cargarHistorial() {
+  const lista     = document.getElementById('listaHistorial');
+  const contador  = document.getElementById('contadorHistorial');
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+
+  try {
+    const res      = await fetch(`${API_URL}/reservas`);
+    const reservas = await res.json();
+
+    // Filtrar por período
+    const ahora = new Date();
+    const filtradas = reservas.filter(r => {
+      const fechaReserva = new Date(r.fecha);
+      if (periodoActivo === 'semanal') {
+        const hace7dias = new Date();
+        hace7dias.setDate(ahora.getDate() - 7);
+        return fechaReserva >= hace7dias;
+      } else if (periodoActivo === 'mensual') {
+        return fechaReserva.getMonth()    === ahora.getMonth() &&
+               fechaReserva.getFullYear() === ahora.getFullYear();
+      } else if (periodoActivo === 'anual') {
+        return fechaReserva.getFullYear() === ahora.getFullYear();
+      }
+      return true;
+    });
+
+    contador.textContent = `${filtradas.length} reserva${filtradas.length !== 1 ? 's' : ''} en el período seleccionado`;
+
+    if (filtradas.length === 0) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">📋</div>
+          <p>No hay reservas en este período</p>
+        </div>`;
+      return;
+    }
+
+    // Ordenar por fecha más reciente
+    filtradas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+    lista.innerHTML = filtradas.map(r => `
+      <div class="usuario-card">
+        <div class="usuario-header">
+          <div class="usuario-nombre">${r.deporte || '—'}</div>
+          <span class="rol-badge-admin ${r.tipo === 'espera' ? 'admin' : r.tipo === 'abono' ? 'canchero' : 'cliente'}">
+            ${r.tipo === 'espera' ? 'Lista espera' : r.tipo === 'abono' ? 'Abono' : 'Eventual'}
+          </span>
+        </div>
+        <div class="usuario-info">
+          <div class="usuario-dato">👤 <span>${r.nombre || '—'}</span></div>
+          <div class="usuario-dato">📧 <span>${r.email || '—'}</span></div>
+          <div class="usuario-dato">📍 <span>${r.cancha || '—'}</span></div>
+          <div class="usuario-dato">📅 <span>${r.fecha || '—'} a las ${r.hora || '—'} hs</span></div>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar el historial.</p>';
+  }
+}
+
+let periodoActivoC = 'semanal';
+
+function cambiarPeriodoC(periodo) {
+  periodoActivoC = periodo;
+  ['semanal','mensual','anual'].forEach(p => {
+    document.getElementById('btn' + p.charAt(0).toUpperCase() + p.slice(1) + 'C')
+      .classList.toggle('activo', p === periodo);
+  });
+  cargarCancelaciones();
+}
+
+async function cargarCancelaciones() {
+  const lista    = document.getElementById('listaCancelaciones');
+  const contador = document.getElementById('contadorCancelaciones');
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+
+  try {
+    const res           = await fetch(`${API_URL}/cancelaciones`);
+    const cancelaciones = await res.json();
+
+    // Filtrar por período
+    const ahora    = new Date();
+    const filtradas = cancelaciones.filter(c => {
+      const fechaCancelacion = new Date(c.fechaCancelacion);
+      if (periodoActivoC === 'semanal') {
+        const hace7dias = new Date();
+        hace7dias.setDate(ahora.getDate() - 7);
+        return fechaCancelacion >= hace7dias;
+      } else if (periodoActivoC === 'mensual') {
+        return fechaCancelacion.getMonth()    === ahora.getMonth() &&
+               fechaCancelacion.getFullYear() === ahora.getFullYear();
+      } else if (periodoActivoC === 'anual') {
+        return fechaCancelacion.getFullYear() === ahora.getFullYear();
+      }
+      return true;
+    });
+
+    contador.textContent = `${filtradas.length} cancelación${filtradas.length !== 1 ? 'es' : ''} en el período seleccionado`;
+
+    if (filtradas.length === 0) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">📋</div>
+          <p>No hay cancelaciones en este período</p>
+        </div>`;
+      return;
+    }
+
+    filtradas.sort((a, b) => new Date(b.fechaCancelacion) - new Date(a.fechaCancelacion));
+
+    lista.innerHTML = filtradas.map(c => `
+      <div class="usuario-card">
+        <div class="usuario-header">
+          <div class="usuario-nombre">${c.deporte || '—'}</div>
+          <span class="rol-badge-admin ${c.tipoCliente === 'abonado' ? 'canchero' : 'cliente'}">
+            ${c.tipoCliente === 'abonado' ? 'Abonado' : 'Eventual'}
+          </span>
+        </div>
+        <div class="usuario-info">
+          <div class="usuario-dato">👤 <span>${c.nombre || '—'}</span></div>
+          <div class="usuario-dato">📧 <span>${c.email || '—'}</span></div>
+          <div class="usuario-dato">📍 <span>${c.cancha || '—'}</span></div>
+          <div class="usuario-dato">📅 <span>${c.fecha || '—'} a las ${c.hora || '—'} hs</span></div>
+          <div class="usuario-dato">🕐 <span>Cancelado el ${new Date(c.fechaCancelacion).toLocaleDateString('es-AR')}</span></div>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las cancelaciones.</p>';
+  }
+}
+
+let periodoActivoCl = 'semanal';
+
+function cambiarPeriodoCl(periodo) {
+  periodoActivoCl = periodo;
+  ['semanal','mensual','anual'].forEach(p => {
+    document.getElementById('btn' + p.charAt(0).toUpperCase() + p.slice(1) + 'Cl')
+      .classList.toggle('activo', p === periodo);
+  });
+  cargarHistorialClases();
+}
+
+async function cargarHistorialClases() {
+  const lista    = document.getElementById('listaClasesAdmin');
+  const contador = document.getElementById('contadorClases');
+  const deporte  = document.getElementById('filtroDeporte').value;
+
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+
+  try {
+    const res    = await fetch(`${API_URL}/clases`);
+    const clases = await res.json();
+
+    const DEPORTES_VALIDOS = ['Fútbol','Tenis','Pádel','Natación','Yoga','Petanca','Básquet','Volley'];
+
+    // Escenario 2 — deporte inválido
+    if (deporte && !DEPORTES_VALIDOS.includes(deporte)) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">⚠️</div>
+          <p>Deporte inválido. No existe en el sistema.</p>
+        </div>`;
+      contador.textContent = '';
+      return;
+    }
+
+    // Filtrar por deporte
+    let filtradas = deporte
+      ? clases.filter(c => c.deporte === deporte)
+      : clases;
+
+    // Filtrar por período
+    const ahora = new Date();
+    filtradas = filtradas.filter(c => {
+      const fechaClase = new Date(c.fecha);
+      if (periodoActivoCl === 'semanal') {
+        const hace7dias = new Date();
+        hace7dias.setDate(ahora.getDate() - 7);
+        return fechaClase >= hace7dias;
+      } else if (periodoActivoCl === 'mensual') {
+        return fechaClase.getMonth()    === ahora.getMonth() &&
+               fechaClase.getFullYear() === ahora.getFullYear();
+      } else if (periodoActivoCl === 'anual') {
+        return fechaClase.getFullYear() === ahora.getFullYear();
+      }
+      return true;
+    });
+
+    contador.textContent = `${filtradas.length} clase${filtradas.length !== 1 ? 's' : ''} encontrada${filtradas.length !== 1 ? 's' : ''}`;
+
+    // Escenario 1 — sin resultados
+    if (filtradas.length === 0) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">📋</div>
+          <p>No hay clases en este período${deporte ? ` para ${deporte}` : ''}</p>
+        </div>`;
+      return;
+    }
+
+    filtradas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+    lista.innerHTML = filtradas.map(c => `
+      <div class="usuario-card">
+        <div class="usuario-header">
+          <div class="usuario-nombre">${c.deporte}</div>
+          <span class="rol-badge-admin canchero">$${Number(c.precio).toLocaleString('es-AR')}</span>
+        </div>
+        <div class="usuario-info">
+          <div class="usuario-dato">📍 <span>${c.cancha || '—'}</span></div>
+          <div class="usuario-dato">📅 <span>${c.fecha} a las ${c.hora} hs</span></div>
+          <div class="usuario-dato">👥 <span>Cupos: ${c.cupos} / ${c.cuposMax}</span></div>
+          <div class="usuario-dato">👤 <span>Canchero: ${c.canchero || '—'}</span></div>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las clases.</p>';
+  }
+}
+
+    // ══ HELPERS ═══════════════════════════════════════════════
+
+    function capitalizarRol(rol) {
+      const nombres = { cliente: 'Cliente', canchero: 'Canchero', admin: 'Admin' };
+      return nombres[rol] || rol;
+    }
+
+    function mostrarToast(mensaje) {
+      const toast = document.getElementById('toast');
+      toast.textContent = mensaje;
+      toast.classList.add('visible');
+      setTimeout(() => toast.classList.remove('visible'), 2500);
+    }
+
+    // ══ INIT ══════════════════════════════════════════════════
+    renderUsuarios();
+
+  </script>
+</body>
+</html>

@@ -402,6 +402,7 @@
     <li><a href="index.html#contacto">Contacto</a></li>
     <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
     <li id="navAdmin" style="display:none"><a href="admin.html">Panel de control</a></li>
+    <li id="navReservas" style="display:none"><a href="reservas.html">Mis reservas</a></li>
   </ul>
   <div class="nav-usuario" id="navUsuario">
     <span id="navNombre"></span>
@@ -426,6 +427,7 @@
     <a href="#contacto" onclick="cerrarMenu()">Contacto</a>
     <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
     <a href="crear-clase.html" id="mobileCrearClase" style="display:none" onclick="cerrarMenu()">Crear clase</a>
+    <a href="reservas.html" id="mobileReservas" style="display:none" onclick="cerrarMenu()">Mis reservas</a>
   </div>
 
   <!-- ═══ FILTRO POR DEPORTE ═══
@@ -784,16 +786,47 @@
 
       // Lista de espera
       if (tipoReserva === 'espera') {
-        await fetch(`${API_URL}/reservas`, {
+        // Generar ID de reserva: claseId-email-fecha-hora
+        const ahora = new Date();
+
+        const año = ahora.getFullYear();
+        const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+        const dia = String(ahora.getDate()).padStart(2, '0');
+        const hora = ahora.getHours();
+        const minutos = String(ahora.getMinutes()).padStart(2, '0');
+
+        const fechaHora = `${año}-${mes}-${dia}-${hora}:${minutos}`;
+
+        const idReserva = `${claseSeleccionada.id}-${sesion.email}-${fechaHora}`;
+        
+        const resReservaEspera = await fetch(`${API_URL}/reservas`, {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            id: idReserva,
             claseId: claseSeleccionada.id,
-            email:   sesion.email,
-            nombre:  sesion.nombre,
-            tipo:    'espera',
+            deporte: claseSeleccionada.deporte,
+            cancha: claseSeleccionada.cancha,
+            fecha: claseSeleccionada.fecha,
+            hora: claseSeleccionada.hora,
+            precioClase: claseSeleccionada.precio,
+            cantidadClases: 1,
+            totalPagado: 0,
+            email: sesion.email,
+            nombre: sesion.nombre,
+            tipo: 'espera',
+            idPago1: null,
+            idPago2: null,
+            estadoPago: 'Pendiente'
           })
         });
+        
+        if (!resReservaEspera.ok) {
+          alerta.textContent = 'Error al guardar la reserva.';
+          alerta.className   = 'modal-alerta fallo';
+          return;
+        }
+
         alerta.textContent = `Te anotaste en la lista de espera para ${claseSeleccionada.deporte} del ${claseSeleccionada.fecha} a las ${claseSeleccionada.hora} hs.`;
         alerta.className   = 'modal-alerta info';
         botones.style.display = 'none';
@@ -808,18 +841,19 @@
       }
 
       // MERCADO PAGO - Inicialización
-      let cantidad = 1;
+      let cantidad = 4;
       let precio   = claseSeleccionada.precio;
 
+      // MOD: #GODO dejo como que eventual reserva las 4 clases porque me hice un lio con lo que dice la HU)
       if (tipoReserva === 'eventual') {
         precio =
           claseSeleccionada.precio / 2;
-        cantidad = 1;
+      //  cantidad = 1;
       }
       else if (tipoReserva === 'abono') {
         precio =
           claseSeleccionada.precio;
-        cantidad = 4;
+      //  cantidad = 4;
       }
 
       // MERCADO PAGO - Crear Preferencia (Que envia los datos en criollo)
@@ -840,8 +874,12 @@
               fecha: claseSeleccionada.fecha,
               hora: claseSeleccionada.hora,
               tipoReserva: tipoReserva,
+              dni: String(sesion.dni || '').trim(),
               email: sesion.email,
-              nombre: sesion.nombre
+              nombre: sesion.nombre,
+              precioClase: claseSeleccionada.precio,
+              cantidadClases: cantidad,
+              totalPagado: precio * cantidad
             }
           })
         }
@@ -867,7 +905,7 @@
         tipo: tipoReserva,
         email: sesion.email,
         nombre: sesion.nombre,
-        cupos: claseVigente.cupos
+        precio: claseSeleccionada.precio
     }));
       window.location.href = dataMP.preference_url;
 

@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mercadopago": "^2.12.1",
+    "uuid": "^14.0.0"
+  },
+  "name": "mercadopago-node",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "serverMP.js",
+  "scripts": {
+    "start": "node serverMP.js"
+  }
+}

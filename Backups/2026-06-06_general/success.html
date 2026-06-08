@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"content="width=device-width, initial-scale=1.0">
+  <title>Atlético · Pago aprobado</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --verde: #1a7a4a;
+      --verde-claro: #25a864;
+      --negro: #0f1410;
+      --gris-oscuro: #1c2019;
+      --gris: #2e342a;
+      --gris-medio: #3a3f35;
+      --blanco: #ffffff;
+      --acento: #c8f044;
+      --error: #ff6b6b;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--negro);
+      color: var(--blanco);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      background: rgba(15,20,16,0.96);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--acento);
+      text-decoration: none;
+      letter-spacing: .04em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .nav-link {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: .95rem;
+      transition: .2s;
+    }
+    .nav-link:hover {
+      color: var(--blanco);
+    }
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: auto;
+      padding: 3rem 1.5rem;
+    }
+    .card {
+      background: var(--gris-oscuro);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow:
+        0 10px 30px rgba(0,0,0,0.35);
+    }
+    .icono {
+      width: 90px;
+      height: 90px;
+      margin: auto auto 1.5rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      background:
+        rgba(37,168,100,0.12);
+      border:
+        1px solid rgba(37,168,100,0.25);
+    }
+    .tag {
+      color: var(--verde-claro);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: .75rem;
+      text-align: center;
+      margin-bottom: .5rem;
+    }
+    h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      text-transform: uppercase;
+      text-align: center;
+      font-size: clamp(2.2rem, 7vw, 4rem);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+    h1 span {
+      color: var(--acento);
+    }
+    .mensaje {
+      text-align: center;
+      color: rgba(255,255,255,0.72);
+      line-height: 1.7;
+      font-size: 1rem;
+      margin-bottom: 2rem;
+    }
+    .info {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .dato {
+      background: rgba(255,255,255,0.03);
+      border-radius: 14px;
+      padding: 1rem;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .dato-label {
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: .35rem;
+    }
+    .dato-valor {
+      font-size: .98rem;
+      color: var(--blanco);
+      line-height: 1.4;
+    }
+    .acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      justify-content: center;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 22px;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      transition: .2s;
+    }
+    .btn-principal {
+      background: var(--acento);
+      color: var(--negro);
+    }
+    .btn-principal:hover {
+      transform: translateY(-2px);
+    }
+    .btn-secundario {
+      background: var(--gris);
+      color: var(--blanco);
+    }
+    .btn-secundario:hover {
+      background: var(--gris-medio);
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: rgba(255,255,255,0.35);
+      font-size: .85rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">⚡ Atlético</a>
+  </nav>
+  <main class="container">
+    <section class="card">
+      <div class="icono">✅</div>
+      <div class="tag">Mercado Pago</div>
+      <h1>Pago <span>aprobado</span></h1>
+      <div class="acciones">
+        <a href="clases.html" class="btn btn-principal">Volver a clases</a>
+        <a href="perfil.html" class="btn btn-secundario">Ver mis reservas</a>
+      </div>
+    </section>
+  </main>
+  <footer> © 2026 Centro Deportivo Atlético · La Plata, Buenos Aires
+  </footer>
+  <script src="config.js"></script>
+  <script type="module" src="success.js"></script>
+</body>
+</html>

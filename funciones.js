@@ -4,14 +4,21 @@
       window.location.href = 'auth.html';
     }
     function activarFuncionesPorRol() {
-        const sesion = JSON.parse(localStorage.getItem('sesion'));
-        if (sesion.rol === 'admin') {   
+        const sesion = JSON.parse(localStorage.getItem('sesion') || 'null');
+        if (!sesion) return;
+        if (sesion.rol === 'admin') {
             document.getElementById('navAdmin').style.display   = 'list-item';
             document.getElementById('mobileAdmin').style.display = 'block';
         }
         if (sesion.rol === 'canchero' || sesion.rol === 'admin' ) {
             document.getElementById('navCrearClase').style.display   = 'list-item';
             document.getElementById('mobileCrearClase').style.display = 'block';
+        }
+        if (sesion.rol === 'cliente') {
+            const el = document.getElementById('navReservas');
+            const elm = document.getElementById('mobileReservas');
+            if (el) el.style.display = 'list-item';
+            if (elm) elm.style.display = 'block';
         }
     }
     function limitarAccesoPorRol(rolNecesario) {
