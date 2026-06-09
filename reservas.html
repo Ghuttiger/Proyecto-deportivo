@@ -189,23 +189,20 @@
     }
 
     async function actualizarCreditos(creditito) {
-      try {
-        const response = await fetch(`${API_URL}/creditos/${creditito.id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+      console.log("ANTES");
+
+    const response = await fetch(`${API_URL}/creditos/${creditito.id}`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
             creditos: Number(creditito.creditos || 0) + 1
-          })
-        });
+        })
+    });
 
-        if (!response.ok) {
-          throw new Error('Error al actualizar créditos');
-        }
-
-        console.log('Créditos actualizados correctamente');
-      } catch (error) {
-        console.error('Hubo un problema:', error);
-      }
+    console.log("DESPUES");
+    console.log(response);
     }
 
 
@@ -246,8 +243,6 @@
 
         if (reservaCancelando.tipo === 'abono') {
           
-
-          const dni = (sesion?.dni || '').trim();
           const deporte = (reservaCancelando.deporte || '').trim();
 
           // =====================================================
@@ -296,7 +291,7 @@
           // =====================================================
           // CANCELACIONES
           // =====================================================
-
+          console.log("Procesando cancelación para reserva con abono...");
           console.log("Cancelaciones");
           const idCancelacion = `${deporte}-${dni}`;
 
@@ -312,50 +307,40 @@
           console.log(cancelacion);
           console.log("idCancelacion: ", idCancelacion);
 
-          if (cancelacion.length > 0) {
+          console.log(`envio: -${idCancelacion}-`);
 
-            const cancelacionCita = cancelacion[0];
+          await fetch(`${API_URL}/cancelaciones`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              idUD: idCancelacion,
+              dni: dni,
+              deporte: deporte,
+              fechaCancelacion: new Date().toISOString()
+            })
+          });
+          console.log("Cancelación registrada");
 
-            const nuevasCancelaciones = cancelacionCita.cancelaciones + 1;
+          const resCancelaciones = await fetch(
+            `${API_URL}/cancelaciones?idUD=${encodeURIComponent(idCancelacion)}`
+          );
 
-            await fetch(
-              `${API_URL}/cancelaciones/${cancelacionCita.id}`,
-              {
-                method: 'PATCH',
-                headers: {
-                  'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                  cantidad: nuevasCancelaciones
-                })
-              }
-            );
-            console.log(`cancelaciones actualizadas: -${nuevasCancelaciones}-`);
+          const cancelacionesUsuario = await resCancelaciones.json();
+          const ahora = new Date();
+          const cancelacionesMes = cancelacionesUsuario.filter(c => {
+            const fecha = new Date(c.fechaCancelacion);
+            return fecha.getMonth() === ahora.getMonth() &&
+            fecha.getFullYear() === ahora.getFullYear();
+          }).length;
 
-            // 🔥 lógica de penalización (igual idea, pero corregida variable)
-            if (nuevasCancelaciones === 3) {
-              const mesActual = String(new Date().getMonth() + 1).padStart(2, '0');
+          console.log(`Cancelaciones este mes: ${cancelacionesMes}`);
 
-              console.log(`envio penalizacion: -${idCancelacion}-`);
+          if (cancelacionesMes === 3) {
+            const mesActual = String(ahora.getMonth() + 1).padStart(2, '0');
 
-              await fetch(`${API_URL}/penalizaciones`, {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                  idUD: idCancelacion,
-                  dni: dni,
-                  mes: mesActual
-                })
-              });
-            }
-
-          } else {
-
-            console.log(`envio: -${idCancelacion}-`);
-
-            await fetch(`${API_URL}/cancelaciones`, {
+            await fetch(`${API_URL}/penalizaciones`, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json'
@@ -363,12 +348,10 @@
               body: JSON.stringify({
                 idUD: idCancelacion,
                 dni: dni,
-                deporte: deporte,
-                cancelaciones: cantCancelaciones
+                mes: mesActual
               })
             });
           }
-              
         }
                 
              
@@ -383,24 +366,23 @@
         console.log("ID");
         console.log(reservaCancelando.id);
         console.log(reservaCancelando.id);
+        console.log("D1 - antes DELETE reserva");
+
         const deleteRes = await fetch(`${API_URL}/reservas/${encodeURIComponent(reservaCancelando.id)}`, {
           method: 'DELETE'
         });
+        console.log("D2 - después DELETE reserva");
+
         if (!deleteRes.ok) {
           alerta.textContent = 'Error al eliminar la reserva.';
           alerta.className = 'modal-alerta fallo';
           return;
         }
 
-        await fetch(`${API_URL}/clases/${encodeURIComponent(reservaCancelando.claseId)}`, {
-          method: 'PATCH',
-          headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({ cupos: clase.cupos + 1 })
-        });
-
         alerta.textContent = mensaje;
         alerta.className = 'modal-alerta exito';
         btnConfirmar.disabled = true;
+        console.log("final feliz");
         cargarReservas();
       } catch (e) {
         alerta.textContent = 'Error al procesar la cancelación.';

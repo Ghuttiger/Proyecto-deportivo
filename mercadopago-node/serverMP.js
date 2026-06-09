@@ -24,7 +24,7 @@ app.get("/public-key", (req, res) => {
     });
 });
 
-let route = `gnirbt1ll4lb.shares.zrok.io`; //Puerto 3000
+let route = `2vafcbtwyy24.shares.zrok.io`; //Puerto 5500
 
 //console.log("BODY RECIBIDO:");
 //console.log(req.body);

@@ -29,6 +29,18 @@
     {
       "deporte": "Fútbol",
       "cancha": "cancha2",
+      "fecha": "2026-06-09",
+      "hora": "14:00",
+      "cupos": 20,
+      "cuposMax": 20,
+      "precio": 0.01,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-06T21:29:49.579Z",
+      "id": "1yq_xadef3k"
+    },
+    {
+      "deporte": "Fútbol",
+      "cancha": "cancha2",
       "fecha": "2026-06-13",
       "hora": "07:00",
       "cupos": 20,
@@ -65,19 +77,19 @@
   ],
   "reservas": [
     {
-      "id": "Rs6i10hEJGs-cliente@cliente2.com-2026-05-28-9:37",
-      "claseId": "Rs6i10hEJGs",
+      "id": "O1s30Z85P8Y",
+      "claseId": "1yq_xadef3k",
       "deporte": "Fútbol",
-      "cancha": "cancha1",
-      "fecha": "2026-06-13",
-      "hora": "07:00",
+      "cancha": "cancha2",
+      "fecha": "2026-06-09",
+      "hora": "14:00",
       "tipo": "abono",
       "email": "cliente@cliente2.com",
       "nombre": "goka",
-      "precioClase": 0.001,
+      "precioClase": 0.01,
       "cantidadClases": 4,
-      "totalPagado": 0.004,
-      "idPago1": "222222222",
+      "totalPagado": 0.04,
+      "idPago1": "163304733344",
       "idPago2": null,
       "estadoPago": "Pagado"
     }
@@ -98,17 +110,96 @@
       "id": "gIpbnC7vAJE"
     }
   ],
-  "cancelaciones": [],
+  "cancelaciones": [
+    {
+      "idUD": "Fútbol-14223669",
+      "dni": "14223669",
+      "deporte": "Fútbol",
+      "cancelaciones": 1,
+      "id": "eEvpXy_p9ao"
+    },
+    {
+      "idUD": "Fútbol-14223669",
+      "dni": "14223669",
+      "deporte": "Fútbol",
+      "fechaCancelacion": "2026-06-09T17:11:34.516Z",
+      "id": "2hcKXnt_fos"
+    },
+    {
+      "idUD": "Fútbol-14223669",
+      "dni": "14223669",
+      "deporte": "Fútbol",
+      "fechaCancelacion": "2026-06-09T17:13:49.473Z",
+      "id": "7wkx_SqBeKc"
+    }
+  ],
   "creditos": [
     {
       "idUD": "Fútbol-14223669",
       "dni": "14223669",
       "deporte": "Fútbol",
-      "creditos": 1,
+      "creditos": 35,
       "id": "VSjUPgW9ufI"
     }
   ],
   "penalizaciones": [],
-  "pagos": [],
+  "pagos": [
+    {
+      "idPago": "162491141931",
+      "dni": "14223669",
+      "totalPagado": 0.02,
+      "idClase": "PFIEJFkfs",
+      "idReserva": "PFIEJFkfs-cliente@cliente2.com-2026-06-09-13:08",
+      "id": "ABAoub4JRxU"
+    },
+    {
+      "idPago": "163296444818",
+      "dni": "14223669",
+      "totalPagado": 0.02,
+      "idClase": "1yq_xadef3k",
+      "idReserva": "1yq_xadef3k-cliente@cliente2.com-2026-06-09-13:17",
+      "id": "og-ydikVGmA"
+    },
+    {
+      "idPago": "162493851269",
+      "dni": "14223669",
+      "totalPagado": 0.02,
+      "idClase": "1yq_xadef3k",
+      "idReserva": "1yq_xadef3k-cliente@cliente2.com-2026-06-09-13:22",
+      "id": "6LxZfgCbQng"
+    },
+    {
+      "idPago": "163298205142",
+      "dni": "14223669",
+      "totalPagado": 0.02,
+      "idClase": "1yq_xadef3k",
+      "idReserva": "1yq_xadef3k-cliente@cliente2.com-2026-06-09-13:28",
+      "id": "tPxXcrtV_-c"
+    },
+    {
+      "idPago": "163304071872",
+      "dni": "14223669",
+      "totalPagado": 0.02,
+      "idClase": "1yq_xadef3k",
+      "idReserva": "1yq_xadef3k-cliente@cliente2.com-2026-06-09-14:06",
+      "id": "nS0GnPqFlzU"
+    },
+    {
+      "idPago": "163304502572",
+      "dni": "14223669",
+      "totalPagado": 0.02,
+      "idClase": "1yq_xadef3k",
+      "idReserva": "1yq_xadef3k-cliente@cliente2.com-2026-06-09-14:08",
+      "id": "DfZUbnIcJyw"
+    },
+    {
+      "idPago": "163304733344",
+      "dni": "14223669",
+      "totalPagado": 0.04,
+      "idClase": "1yq_xadef3k",
+      "idReserva": "1yq_xadef3k-cliente@cliente2.com-2026-06-09-14:11",
+      "id": "HQRfciOAfrg"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }
