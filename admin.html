@@ -217,11 +217,12 @@
     <p class="page-desc">Buscá un usuario y cambiá su rol desde acá.</p>
   </div>
   <!-- ═══ TABS ═══ -->
-  <div class="tabs" style="grid-template-columns: repeat(4, 1fr);">
+  <div class="tabs">
     <button class="tab activo" id="tabUsuarios"      onclick="mostrarTab('usuarios')">Usuarios</button>
     <button class="tab"        id="tabHistorial"     onclick="mostrarTab('historial')">Reservas</button>
     <button class="tab"        id="tabCancelaciones" onclick="mostrarTab('cancelaciones')">Cancelaciones</button>
     <button class="tab"        id="tabClases"        onclick="mostrarTab('clases')">Clases</button>
+    <button class="tab"        id="tabDeportes"      onclick="mostrarTab('deportes')">Deportes</button>
   </div>
 
   <!-- ═══ CONTENIDO ═══ -->
@@ -274,20 +275,12 @@
   <div class="contenido" id="panelClases" style="display:none">
 
   <!-- Filtro por deporte -->
-    <div class="campo" style="margin-bottom:1rem;">
-      <label for="filtroDeporte">Deporte</label>
-      <select id="filtroDeporte" onchange="cargarHistorialClases()">
-        <option value="">Todos</option>
-        <option value="Fútbol">Fútbol</option>
-        <option value="Tenis">Tenis</option>
-        <option value="Pádel">Pádel</option>
-        <option value="Natación">Natación</option>
-        <option value="Yoga">Yoga</option>
-        <option value="Petanca">Petanca</option>
-        <option value="Básquet">Básquet</option>
-        <option value="Volley">Volley</option>
-      </select>
-    </div>
+  <div class="campo" style="margin-bottom:1rem;">
+    <label for="filtroDeporte">Deporte</label>
+    <select id="filtroDeporte" onchange="cargarHistorialClases()">
+      <option value="">Todos</option>
+    </select>
+  </div>
 
   <!-- Filtro por período -->
     <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
@@ -299,6 +292,21 @@
     <p class="contador" id="contadorClases"></p>
     <div id="listaClasesAdmin"></div>
   </div>
+
+  <!-- PANEL DEPORTES -->
+  <div class="contenido" id="panelDeportes" style="display:none">
+    <div class="alerta" id="alertaDeporte"></div>
+      <div class="campo">
+        <label for="inputDeporte">Nombre del deporte <span class="requerido">✱</span></label>
+        <input type="text" id="inputDeporte" placeholder="Ej: Pádel, Natación..." maxlength="40" oninput="limpiarErrorDeporte()"/>
+        <span class="mensaje-error" id="errorDeporte"></span>
+      </div>
+    <button class="btn-primario" onclick="agregarDeporte()">Agregar deporte</button>
+    <hr style="border:none; border-top:1px solid rgba(255,255,255,0.06); margin:1.5rem 0;"/>
+    <p style="font-family:'Barlow Condensed',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.75rem;">Deportes registrados</p>
+    <p class="contador" id="contadorDeportes"></p>
+    <div id="listaDeportes"></div>
+</div>
 
   <!-- Toast de confirmación -->
   <div class="toast" id="toast"></div>
@@ -316,7 +324,7 @@
     const menu = document.getElementById('menuMobile');
 
     activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
-    
+    cargarDeportesFiltro(); 
     btn.addEventListener('click', () => {
       menu.classList.toggle('abierto');
     });
@@ -451,12 +459,15 @@ function mostrarTab(tab) {
   document.getElementById('panelHistorial').style.display     = tab === 'historial'     ? 'block' : 'none';
   document.getElementById('panelCancelaciones').style.display = tab === 'cancelaciones' ? 'block' : 'none';
   document.getElementById('panelClases').style.display        = tab === 'clases'        ? 'block' : 'none';
+  document.getElementById('panelDeportes').style.display = tab === 'deportes' ? 'block' : 'none';
 
   document.getElementById('tabUsuarios').classList.toggle('activo',      tab === 'usuarios');
   document.getElementById('tabHistorial').classList.toggle('activo',     tab === 'historial');
   document.getElementById('tabCancelaciones').classList.toggle('activo', tab === 'cancelaciones');
   document.getElementById('tabClases').classList.toggle('activo',        tab === 'clases');
+  document.getElementById('tabDeportes').classList.toggle('activo', tab === 'deportes');
 
+  if (tab === 'deportes') cargarDeportes();
   if (tab === 'historial')     cargarHistorial();
   if (tab === 'cancelaciones') cargarCancelaciones();
   if (tab === 'clases')        cargarHistorialClases();
@@ -628,14 +639,17 @@ async function cargarHistorialClases() {
     const res    = await fetch(`${API_URL}/clases`);
     const clases = await res.json();
 
-    const DEPORTES_VALIDOS = ['Fútbol','Tenis','Pádel','Natación','Yoga','Petanca','Básquet','Volley'];
+    const resDeportes = await fetch(`${API_URL}/deportes`);
+    const deportes = await resDeportes.json();
+
+    const DEPORTES_VALIDOS = deportes.map(d => d.nombre);
 
     // Escenario 2 — deporte inválido
     if (deporte && !DEPORTES_VALIDOS.includes(deporte)) {
       lista.innerHTML = `
         <div class="sin-usuarios">
           <div class="icono">⚠️</div>
-          <p>Deporte inválido. No existe en el sistema.</p>
+          <p>No existen clases para el deporte seleccionado.</p>
         </div>`;
       contador.textContent = '';
       return;
@@ -694,6 +708,120 @@ async function cargarHistorialClases() {
 
   } catch (e) {
     lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las clases.</p>';
+  }
+}
+async function cargarDeportes() {
+  const lista    = document.getElementById('listaDeportes');
+  const contador = document.getElementById('contadorDeportes');
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+  try {
+    const res      = await fetch(`${API_URL}/deportes`);
+    const deportes = await res.json();
+    contador.textContent = `${deportes.length} deporte${deportes.length !== 1 ? 's' : ''} registrado${deportes.length !== 1 ? 's' : ''}`;
+    lista.innerHTML = deportes.map(d => `
+      <div class="usuario-card" style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="usuario-nombre">${d.nombre}</span>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <span class="badge badge-disponible">Activo</span>
+          <button class="btn-salir" onclick="eliminarDeporte('${d.id}', '${d.nombre}')">Eliminar</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar los deportes.</p>';
+  }
+}
+
+async function agregarDeporte() {
+  const input  = document.getElementById('inputDeporte');
+  const valor  = input.value.trim();
+  const alerta = document.getElementById('alertaDeporte');
+  const error  = document.getElementById('errorDeporte');
+
+  alerta.className  = 'alerta';
+  error.classList.remove('visible');
+  input.classList.remove('error-input');
+
+  if (!valor) {
+    input.classList.add('error-input');
+    error.textContent = 'El nombre del deporte es requerido.';
+    error.classList.add('visible');
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/deportes`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ nombre: valor })
+    });
+
+    if (res.status === 409) {
+      input.classList.add('error-input');
+      error.textContent = `"${valor}" ya está registrado en el sistema.`;
+      error.classList.add('visible');
+      alerta.textContent = `El deporte "${valor}" ya existe. No se puede registrar dos veces.`;
+      alerta.className = 'alerta fallo';
+      return;
+    }
+
+    input.value = '';
+    alerta.textContent = `✓ El deporte "${valor}" fue registrado exitosamente.`;
+    alerta.className = 'alerta exito';
+    cargarDeportes();
+    setTimeout(() => { alerta.className = 'alerta'; }, 3500);
+
+  } catch(e) {
+    alerta.textContent = 'Error al conectar con el servidor.';
+    alerta.className = 'alerta fallo';
+  }
+}
+
+async function eliminarDeporte(id, nombre) {
+  console.log(`Intentando eliminar deporte con id ${id} y nombre "${nombre}"`);
+  if (!confirm(`¿Seguro que querés eliminar "${nombre}"?`)) return;
+
+  try {
+    const res = await fetch(`${API_URL}/deportes/${id}`, { method: 'DELETE' });
+
+    if (!res.ok) {
+      mostrarToast('Error al eliminar el deporte.');
+      return;
+    }
+
+    mostrarToast(`✓ "${nombre}" eliminado correctamente.`);
+    cargarDeportes();
+
+  } catch(e) {
+    mostrarToast('Error al conectar con el servidor.');
+  }
+}
+
+function limpiarErrorDeporte() {
+  document.getElementById('inputDeporte').classList.remove('error-input');
+  document.getElementById('errorDeporte').classList.remove('visible');
+  document.getElementById('alertaDeporte').className = 'alerta';
+}
+
+async function cargarDeportesFiltro() {
+  try {
+    const res = await fetch(`${API_URL}/deportes`);
+    const deportes = await res.json();
+
+    const select = document.getElementById('filtroDeporte');
+
+    deportes.forEach(d => {
+      const option = document.createElement('option');
+
+      // Ajustá el nombre de la propiedad según tu BD
+      option.value = d.nombre;
+      option.textContent = d.nombre;
+
+      select.appendChild(option);
+    });
+
+  } catch (e) {
+    console.error("Error cargando deportes:", e);
   }
 }
 

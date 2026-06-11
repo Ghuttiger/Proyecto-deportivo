@@ -415,19 +415,10 @@
            · Fecha debe ser posterior a los 7 días siguientes
     ══════════════════════════════════════════════════════════ -->
     <div class="form-crear">
-
       <div class="campo">
         <label for="deporte">Deporte <span class="requerido">*</span></label>
         <select id="deporte">
           <option value="">Seleccioná un deporte</option>
-          <option value="Fútbol">Fútbol</option>
-          <option value="Tenis">Tenis</option>
-          <option value="Pádel">Pádel</option>
-          <option value="Natación">Natación</option>
-          <option value="Yoga">Yoga</option>
-          <option value="Petanca">Petanca</option>
-          <option value="Básquet">Básquet</option>
-          <option value="Volley">Volley</option>
         </select>
         <span class="mensaje-error" id="errorDeporte">Seleccioná un deporte.</span>
       </div>
@@ -579,7 +570,7 @@
     const menu = document.getElementById('menuMobile');
 
     activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
-    
+    cargarDeportes();
     btn.addEventListener('click', () => {
       menu.classList.toggle('abierto');
     });
@@ -847,6 +838,27 @@
     alert('Error al eliminar la clase.');
   }
   }
+
+  async function cargarDeportes() {
+  try {
+    const res = await fetch(`${API_URL}/deportes`);
+    const deportes = await res.json();
+
+    const select = document.getElementById('deporte');
+
+    deportes.forEach(deporte => {
+      const option = document.createElement('option');
+
+      option.value = deporte.nombre;
+      option.textContent = deporte.nombre;
+
+      select.appendChild(option);
+    });
+
+  } catch (error) {
+    console.error('Error cargando deportes:', error);
+  }
+}
   //modificar clases----------------------------------------------------
   let claseEditando = null;
 
