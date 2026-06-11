@@ -55,7 +55,7 @@
       border-radius: 12px;
       padding: 1rem 1.25rem;
       transition: border-color 0.2s;
-      margin-bottom: 1px;
+      margin-bottom: 0.25rem;
     }
 
     .usuario-card:hover { border-color: rgba(255,255,255,0.15); }
@@ -223,6 +223,7 @@
     <button class="tab"        id="tabCancelaciones" onclick="mostrarTab('cancelaciones')">Cancelaciones</button>
     <button class="tab"        id="tabClases"        onclick="mostrarTab('clases')">Clases</button>
     <button class="tab"        id="tabDeportes"      onclick="mostrarTab('deportes')">Deportes</button>
+    <button class="tab"        id="tabCanchas"       onclick="mostrarTab('canchas')">Canchas</button>
   </div>
 
   <!-- ═══ CONTENIDO ═══ -->
@@ -297,7 +298,7 @@
   <div class="contenido" id="panelDeportes" style="display:none">
     <div class="alerta" id="alertaDeporte"></div>
       <div class="campo">
-        <label for="inputDeporte">Nombre del deporte <span class="requerido">✱</span></label>
+        <label for="inputDeporte">Nombre del deporte</label>
         <input type="text" id="inputDeporte" placeholder="Ej: Pádel, Natación..." maxlength="40" oninput="limpiarErrorDeporte()"/>
         <span class="mensaje-error" id="errorDeporte"></span>
       </div>
@@ -307,6 +308,56 @@
     <p class="contador" id="contadorDeportes"></p>
     <div id="listaDeportes"></div>
 </div>
+
+<!-- PANEL CANCHAS -->
+<div class="contenido" id="panelCanchas" style="display:none">
+  <div class="alerta" id="alertaCancha"></div>
+  <div class="campo">
+    <label for="inputNombreCancha">Nombre de la cancha</span></label>
+    <input type="text" id="inputNombreCancha" placeholder="Ej: Cancha 1, Pista de tenis..." maxlength="40" oninput="limpiarErrorCancha()"/>
+    <span class="mensaje-error" id="errorNombreCancha"></span>
+  </div>
+  <div class="campo">
+    <label for="selectEstadoCancha">Estado operativo</span></label>
+    <select id="selectEstadoCancha">
+      <option value="operativa">Operativa</option>
+      <option value="mantenimiento">En mantenimiento</option>
+      <option value="inhabilitada">Inhabilitada</option>
+    </select>
+  </div>
+  <button class="btn-primario" onclick="agregarCancha()">Agregar cancha</button>
+  <hr style="border:none; border-top:1px solid rgba(255,255,255,0.06); margin:1.5rem 0;"/>
+  <p style="font-family:'Barlow Condensed',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.75rem;">Canchas registradas</p>
+  <p class="contador" id="contadorCanchas"></p>
+  <div id="listaCanchas"></div>
+</div>
+
+  <!---EDICION DE CANCHAS-->
+  <div class="modal-overlay" id="modalEditarCancha">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-titulo">Editar cancha</div>
+      <p class="modal-subtitulo" id="modalCanchaSubtitulo"></p>
+      <div class="alerta" id="alertaModalCancha" style="margin-bottom:1rem;"></div>
+      <div class="campo" style="margin-bottom:1rem;">
+        <label for="modalInputNombre">Nombre</span></label>
+        <input type="text" id="modalInputNombre" maxlength="40" oninput="limpiarErrorModal()"/>
+        <span class="mensaje-error" id="errorModalNombre"></span>
+      </div>
+      <div class="campo" style="margin-bottom:1.25rem;">
+        <label for="modalSelectEstado">Estado operativo</label>
+        <select id="modalSelectEstado">
+          <option value="operativa">Operativa</option>
+          <option value="mantenimiento">En mantenimiento</option>
+          <option value="inhabilitada">Inhabilitada</option>
+        </select>
+      </div>
+      <div class="modal-botones">
+        <button class="btn-confirmar" onclick="confirmarEdicionCancha()">Confirmar</button>
+        <button class="btn-cancelar-modal" onclick="cerrarModalCancha()">Cancelar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast de confirmación -->
   <div class="toast" id="toast"></div>
@@ -459,18 +510,21 @@ function mostrarTab(tab) {
   document.getElementById('panelHistorial').style.display     = tab === 'historial'     ? 'block' : 'none';
   document.getElementById('panelCancelaciones').style.display = tab === 'cancelaciones' ? 'block' : 'none';
   document.getElementById('panelClases').style.display        = tab === 'clases'        ? 'block' : 'none';
-  document.getElementById('panelDeportes').style.display = tab === 'deportes' ? 'block' : 'none';
+  document.getElementById('panelDeportes').style.display      = tab === 'deportes'      ? 'block' : 'none';
+  document.getElementById('panelCanchas').style.display       = tab === 'canchas'       ? 'block' : 'none';
 
   document.getElementById('tabUsuarios').classList.toggle('activo',      tab === 'usuarios');
   document.getElementById('tabHistorial').classList.toggle('activo',     tab === 'historial');
   document.getElementById('tabCancelaciones').classList.toggle('activo', tab === 'cancelaciones');
   document.getElementById('tabClases').classList.toggle('activo',        tab === 'clases');
   document.getElementById('tabDeportes').classList.toggle('activo', tab === 'deportes');
+  document.getElementById('tabCanchas').classList.toggle('activo',       tab === 'canchas');
 
-  if (tab === 'deportes') cargarDeportes();
+  if (tab === 'deportes')      cargarDeportes();
   if (tab === 'historial')     cargarHistorial();
   if (tab === 'cancelaciones') cargarCancelaciones();
   if (tab === 'clases')        cargarHistorialClases();
+  if (tab === 'canchas')       cargarCanchas();
 }
 
 function cambiarPeriodo(periodo) {
@@ -823,6 +877,191 @@ async function cargarDeportesFiltro() {
   } catch (e) {
     console.error("Error cargando deportes:", e);
   }
+}
+
+//CANCHAS================================================================
+let canchaEditandoId = null;
+
+async function cargarCanchas() {
+  const lista    = document.getElementById('listaCanchas');
+  const contador = document.getElementById('contadorCanchas');
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+  try {
+    const res     = await fetch(`${API_URL}/canchas`);
+    const canchas = await res.json();
+    contador.textContent = `${canchas.length} cancha${canchas.length !== 1 ? 's' : ''} registrada${canchas.length !== 1 ? 's' : ''}`;
+
+    if (canchas.length === 0) {
+      lista.innerHTML = `<div class="sin-usuarios"><div class="icono">🏟️</div><p>No hay canchas registradas</p></div>`;
+      return;
+    }
+
+    lista.innerHTML = canchas.map(c => `
+      <div class="usuario-card">
+        <div class="usuario-header">
+          <span class="usuario-nombre">${c.nombre}</span>
+          <span class="badge ${badgeEstado(c.estado)}">${labelEstado(c.estado)}</span>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+          <button class="btn-secundario" style="padding:8px 16px; font-size:0.85rem;" onclick="abrirModalCancha('${c.id}', '${c.nombre}', '${c.estado}')">Editar</button>
+          <button class="btn-salir" onclick="eliminarCancha('${c.id}', '${c.nombre}')">Eliminar</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las canchas.</p>';
+  }
+}
+
+async function agregarCancha() {
+  const nombre = document.getElementById('inputNombreCancha').value.trim();
+  const estado = document.getElementById('selectEstadoCancha').value;
+  const alerta = document.getElementById('alertaCancha');
+  const error  = document.getElementById('errorNombreCancha');
+  const input  = document.getElementById('inputNombreCancha');
+
+  alerta.className = 'alerta';
+  error.classList.remove('visible');
+  input.classList.remove('error-input');
+
+  if (!nombre) {
+    input.classList.add('error-input');
+    error.textContent = 'El nombre de la cancha es requerido.';
+    error.classList.add('visible');
+    return;
+  }
+
+try {
+  // Verificar duplicado antes de enviar
+  const verificacion = await fetch(`${API_URL}/canchas`);
+const existentes   = await verificacion.json();
+const duplicado    = existentes.find(c => c.nombre.toLowerCase() === nombre.toLowerCase());
+
+if (duplicado) {
+  input.classList.add('error-input');
+  error.textContent = `"${nombre}" ya está en uso.`;
+  error.classList.add('visible');
+  alerta.textContent = `La cancha "${nombre}" ya existe. No se puede registrar dos veces.`;
+  alerta.className = 'alerta fallo';
+  return;
+}
+
+const res = await fetch(`${API_URL}/canchas`, {
+  method:  'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body:    JSON.stringify({ nombre, estado })
+});
+
+input.value = '';
+alerta.textContent = `✓ La cancha "${nombre}" fue registrada exitosamente.`;
+alerta.className = 'alerta exito';
+cargarCanchas();
+setTimeout(() => { alerta.className = 'alerta'; }, 3500);
+
+} catch(e) {
+  alerta.textContent = 'Error al conectar con el servidor.';
+  alerta.className = 'alerta fallo';
+}
+}
+
+function abrirModalCancha(id, nombre, estado) {
+  canchaEditandoId = id;
+  document.getElementById('modalCanchaSubtitulo').textContent = `Editando: ${nombre}`;
+  document.getElementById('modalInputNombre').value = nombre;
+  document.getElementById('modalSelectEstado').value = estado;
+  document.getElementById('alertaModalCancha').className = 'alerta';
+  document.getElementById('errorModalNombre').classList.remove('visible');
+  document.getElementById('modalInputNombre').classList.remove('error-input');
+  document.getElementById('modalEditarCancha').classList.add('visible');
+}
+
+function cerrarModalCancha() {
+  document.getElementById('modalEditarCancha').classList.remove('visible');
+  canchaEditandoId = null;
+}
+
+async function confirmarEdicionCancha() {
+  const nombre = document.getElementById('modalInputNombre').value.trim();
+  const estado = document.getElementById('modalSelectEstado').value;
+  const alerta = document.getElementById('alertaModalCancha');
+  const error  = document.getElementById('errorModalNombre');
+  const input  = document.getElementById('modalInputNombre');
+
+  alerta.className = 'alerta';
+  error.classList.remove('visible');
+  input.classList.remove('error-input');
+
+  if (!nombre) {
+    input.classList.add('error-input');
+    error.textContent = 'El nombre no puede estar vacío.';
+    error.classList.add('visible');
+    return;
+  }
+
+  try {
+    const verificacion = await fetch(`${API_URL}/canchas`);
+  const existentes   = await verificacion.json();
+  const duplicado    = existentes.find(c => c.nombre.toLowerCase() === nombre.toLowerCase() && c.id !== canchaEditandoId);
+
+  if (duplicado) {
+    input.classList.add('error-input');
+    error.textContent = `"${nombre}" ya está asociado a otra cancha.`;
+    error.classList.add('visible');
+    alerta.textContent = `El nombre "${nombre}" ya está en uso. Elegí otro.`;
+    alerta.className = 'alerta fallo';
+    return;
+  }
+
+  await fetch(`${API_URL}/canchas/${canchaEditandoId}`, {
+    method:  'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ nombre, estado })
+  });
+
+  cerrarModalCancha();
+  mostrarToast(`✓ Cancha actualizada correctamente.`);
+  cargarCanchas();
+
+  } catch(e) {
+    alerta.textContent = 'Error al conectar con el servidor.';
+    alerta.className = 'alerta fallo';
+  }
+}
+
+async function eliminarCancha(id, nombre) {
+  if (!confirm(`¿Seguro que querés eliminar "${nombre}"?`)) return;
+  try {
+    const res = await fetch(`${API_URL}/canchas/${id}`, { method: 'DELETE' });
+    if (!res.ok) { mostrarToast('Error al eliminar la cancha.'); return; }
+    mostrarToast(`✓ "${nombre}" eliminada correctamente.`);
+    cargarCanchas();
+  } catch(e) {
+    mostrarToast('Error al conectar con el servidor.');
+  }
+}
+
+function limpiarErrorCancha() {
+  document.getElementById('inputNombreCancha').classList.remove('error-input');
+  document.getElementById('errorNombreCancha').classList.remove('visible');
+  document.getElementById('alertaCancha').className = 'alerta';
+}
+
+function limpiarErrorModal() {
+  document.getElementById('modalInputNombre').classList.remove('error-input');
+  document.getElementById('errorModalNombre').classList.remove('visible');
+  document.getElementById('alertaModalCancha').className = 'alerta';
+}
+
+function badgeEstado(estado) {
+  if (estado === 'operativa')    return 'badge badge-disponible';
+  if (estado === 'mantenimiento') return 'badge badge-warning';
+  return 'badge badge-sin-cupo';
+}
+
+function labelEstado(estado) {
+  if (estado === 'operativa')    return 'Operativa';
+  if (estado === 'mantenimiento') return 'En mantenimiento';
+  return 'Inhabilitada';
 }
 
     // ══ HELPERS ═══════════════════════════════════════════════

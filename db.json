@@ -177,5 +177,17 @@
       "id": "axUk8Prdgdc"
     }
   ],
+  "canchas": [
+    {
+      "nombre": "hola2",
+      "estado": "operativa",
+      "id": "Bvs0Ru56yoA"
+    },
+    {
+      "nombre": "hoLa1",
+      "estado": "operativa",
+      "id": "S2Vv_5UM_U8"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }
