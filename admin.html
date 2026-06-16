@@ -358,6 +358,45 @@
       </div>
     </div>
   </div>
+  <!-- MODAL ASIGNAR CANCHA -->
+<div class="modal-overlay" id="modalAsignarCancha">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-titulo">Asignar <span style="color:var(--acento)">cancha</span></div>
+    <p class="modal-subtitulo" id="asignarSubtitulo"></p>
+    <div class="alerta" id="alertaAsignar" style="margin-bottom:1rem;"></div>
+
+    <div class="campo" style="margin-bottom:1rem;">
+      <label for="asignarCancha">Cancha</label>
+      <select id="asignarCancha">
+        <option value="">Seleccioná una cancha</option>
+      </select>
+    </div>
+
+    <div class="campo-fila" style="margin-bottom:1.25rem;">
+      <div class="campo">
+        <label for="asignarFecha">Fecha</label>
+        <input type="date" id="asignarFecha" />
+      </div>
+      <div class="campo">
+        <label for="asignarHora">Hora</label>
+        <select id="asignarHora">
+          <option value="">--:--</option>
+          <option>07:00</option><option>08:00</option><option>09:00</option>
+          <option>10:00</option><option>11:00</option><option>12:00</option>
+          <option>14:00</option><option>15:00</option><option>16:00</option>
+          <option>17:00</option><option>18:00</option><option>19:00</option>
+          <option>20:00</option><option>21:00</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-botones">
+      <button class="btn-confirmar" onclick="confirmarAsignacion()">Asignar cancha</button>
+      <button class="btn-cancelar-modal" onclick="cerrarModalAsignar()">Cancelar</button>
+    </div>
+  </div>
+</div>
 
   <!-- Toast de confirmación -->
   <div class="toast" id="toast"></div>
@@ -681,7 +720,32 @@ function cambiarPeriodoCl(periodo) {
   });
   cargarHistorialClases();
 }
+async function cargarClases() {
+    try {
+        const resClases = await fetch(`${API_URL}/clases`);
+        CLASES = await resClases.json();
 
+        const resReservas = await fetch(`${API_URL}/reservas`);
+        const todasReservas = await resReservas.json();
+
+        CLASES = CLASES.map(clase => {
+            const reservasDeClase = todasReservas.filter(r => 
+                r.claseId === clase.id && r.tipo !== 'espera'
+            );
+            return {
+                ...clase,
+                cupos: clase.cuposMax - reservasDeClase.length
+            };
+        });
+
+        return CLASES;
+
+    } catch (e) {
+        CLASES = [];
+        console.error('Error al cargar clases:', e);
+        return CLASES;
+    }
+}
 async function cargarHistorialClases() {
   const lista    = document.getElementById('listaClasesAdmin');
   const contador = document.getElementById('contadorClases');
@@ -698,7 +762,6 @@ async function cargarHistorialClases() {
 
     const DEPORTES_VALIDOS = deportes.map(d => d.nombre);
 
-    // Escenario 2 — deporte inválido
     if (deporte && !DEPORTES_VALIDOS.includes(deporte)) {
       lista.innerHTML = `
         <div class="sin-usuarios">
@@ -709,12 +772,21 @@ async function cargarHistorialClases() {
       return;
     }
 
-    // Filtrar por deporte
+    const resReservas   = await fetch(`${API_URL}/reservas`);
+    const todasReservas = await resReservas.json();
+
+    // Resolver nombre real de la cancha a partir del id guardado en la clase
+    const resCanchas = await fetch(`${API_URL}/canchas`);
+    const canchas    = await resCanchas.json();
+    const nombreCancha = (id) => {
+      const c = canchas.find(c => c.id == id);
+      return c ? c.nombre : (id || '—');
+    };
+
     let filtradas = deporte
       ? clases.filter(c => c.deporte === deporte)
       : clases;
 
-    // Filtrar por período
     const ahora = new Date();
     filtradas = filtradas.filter(c => {
       const fechaClase = new Date(c.fecha);
@@ -733,7 +805,6 @@ async function cargarHistorialClases() {
 
     contador.textContent = `${filtradas.length} clase${filtradas.length !== 1 ? 's' : ''} encontrada${filtradas.length !== 1 ? 's' : ''}`;
 
-    // Escenario 1 — sin resultados
     if (filtradas.length === 0) {
       lista.innerHTML = `
         <div class="sin-usuarios">
@@ -745,25 +816,185 @@ async function cargarHistorialClases() {
 
     filtradas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
 
-    lista.innerHTML = filtradas.map(c => `
-      <div class="usuario-card">
-        <div class="usuario-header">
-          <div class="usuario-nombre">${c.deporte}</div>
-          <span class="rol-badge-admin canchero">$${Number(c.precio).toLocaleString('es-AR')}</span>
+    lista.innerHTML = filtradas.map(c => {
+      const reservasDeClase  = todasReservas.filter(r => r.claseId === c.id && r.tipo !== 'espera');
+      const cuposDisponibles = c.cuposMax - reservasDeClase.length;
+      const nombreCanchaActual = nombreCancha(c.cancha);
+
+      return `
+        <div class="usuario-card">
+          <div class="usuario-header">
+            <div class="usuario-nombre">${c.deporte}</div>
+            <span class="rol-badge-admin canchero">$${Number(c.precio).toLocaleString('es-AR')}</span>
+          </div>
+          <div class="usuario-info">
+            <div class="usuario-dato">📍 <span>${nombreCanchaActual}</span></div>
+            <div class="usuario-dato">📅 <span>${c.fecha} a las ${c.hora} hs</span></div>
+            <div class="usuario-dato">👥 <span>Cupos: ${cuposDisponibles} / ${c.cuposMax}</span></div>
+            <div class="usuario-dato">👤 <span>Canchero: ${c.canchero || '—'}</span></div>
+          </div>
+          <div style="margin-top:0.75rem;">
+            <button class="btn-secundario" style="padding:8px 16px; font-size:0.85rem;"
+              onclick="abrirModalAsignar('${c.id}', '${c.cancha}', '${c.fecha}', '${c.hora}', '${c.deporte}', '${nombreCanchaActual}')">
+              Asignar cancha
+            </button>
+          </div>
         </div>
-        <div class="usuario-info">
-          <div class="usuario-dato">📍 <span>${c.cancha || '—'}</span></div>
-          <div class="usuario-dato">📅 <span>${c.fecha} a las ${c.hora} hs</span></div>
-          <div class="usuario-dato">👥 <span>Cupos: ${c.cupos} / ${c.cuposMax}</span></div>
-          <div class="usuario-dato">👤 <span>Canchero: ${c.canchero || '—'}</span></div>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
 
   } catch (e) {
     lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las clases.</p>';
   }
 }
+
+// ══ ASIGNAR CANCHA (admin) ══════════════════════════════════
+// Escenario 1 → asignación exitosa: actualiza cancha/fecha/hora y confirma
+// Escenario 2 → conflicto de disponibilidad: misma cancha+fecha+hora ya ocupada por otra clase
+// Notifica a los anotados solo si efectivamente cambió cancha, fecha u hora
+
+let claseAsignando = null;
+
+async function abrirModalAsignar(id, canchaId, fecha, hora, deporte, nombreCanchaActual) {
+  claseAsignando = {
+    id,
+    deporte,
+    canchaOriginal: canchaId,
+    fechaOriginal:  fecha,
+    horaOriginal:   hora
+  };
+
+  document.getElementById('asignarSubtitulo').textContent =
+    `${deporte} — actualmente en ${nombreCanchaActual} el ${fecha} a las ${hora} hs`;
+
+  await poblarSelectCanchasAsignar(canchaId, nombreCanchaActual);
+  document.getElementById('asignarCancha').value = canchaId;
+  document.getElementById('asignarFecha').value  = fecha;
+  document.getElementById('asignarHora').value   = hora;
+
+  document.getElementById('alertaAsignar').className   = 'alerta';
+  document.getElementById('alertaAsignar').textContent = '';
+  document.getElementById('modalAsignarCancha').classList.add('visible');
+}
+
+function cerrarModalAsignar() {
+  document.getElementById('modalAsignarCancha').classList.remove('visible');
+  claseAsignando = null;
+}
+
+async function poblarSelectCanchasAsignar(canchaActualId, nombreCanchaActual) {
+  const select = document.getElementById('asignarCancha');
+  select.innerHTML = '<option value="">Seleccioná una cancha</option>';
+
+  try {
+    const res     = await fetch(`${API_URL}/canchas`);
+    const canchas = await res.json();
+    const operativas = canchas.filter(c => c.estado === 'operativa');
+
+    operativas.forEach(c => {
+      const option = document.createElement('option');
+      option.value = c.id;
+      option.textContent = c.nombre;
+      select.appendChild(option);
+    });
+
+    if (canchaActualId && !operativas.some(c => c.id == canchaActualId)) {
+      const option = document.createElement('option');
+      option.value = canchaActualId;
+      option.textContent = `${nombreCanchaActual} (no operativa)`;
+      option.disabled = true;
+      select.appendChild(option);
+    }
+  } catch (e) {
+    console.error('Error cargando canchas para asignar:', e);
+  }
+}
+
+async function confirmarAsignacion() {
+  const cancha = document.getElementById('asignarCancha').value;
+  const fecha  = document.getElementById('asignarFecha').value;
+  const hora   = document.getElementById('asignarHora').value;
+  const alerta = document.getElementById('alertaAsignar');
+
+  alerta.className   = 'alerta';
+  alerta.textContent = '';
+
+  if (!cancha || !fecha || !hora) {
+    alerta.textContent = 'No se puede asignar la cancha. Por favor, ingresar todos los campos.';
+    alerta.className   = 'alerta fallo';
+    return;
+  }
+
+  try {
+    const res       = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${encodeURIComponent(hora)}`);
+    const ocupadas  = await res.json();
+    const conflicto = ocupadas.filter(c => c.id != claseAsignando.id);
+
+    if (conflicto.length > 0) {
+      alerta.textContent = 'No se pudo asignar la cancha. La cancha seleccionada se encuentra reservada para esa fecha y hora.';
+      alerta.className   = 'alerta fallo';
+      return;
+    }
+
+    await fetch(`${API_URL}/clases/${claseAsignando.id}`, {
+      method:  'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cancha, fecha, hora })
+    });
+
+    const huboCambios =
+      cancha != claseAsignando.canchaOriginal ||
+      fecha  !== claseAsignando.fechaOriginal ||
+      hora   !== claseAsignando.horaOriginal;
+
+    if (huboCambios) {
+      await notificarCambioClase(claseAsignando.id, claseAsignando.deporte, cancha, fecha, hora);
+    }
+
+    alerta.textContent = 'Cancha asignada correctamente. La reserva quedó registrada para el día y hora elegidos.';
+    alerta.className   = 'alerta exito';
+
+    setTimeout(() => {
+      cerrarModalAsignar();
+      cargarHistorialClases();
+    }, 1500);
+
+  } catch (e) {
+    alerta.textContent = 'Error de conexión con el servidor.';
+    alerta.className   = 'alerta fallo';
+  }
+}
+
+// Crea una notificación para cada usuario anotado en la clase, avisando el cambio
+async function notificarCambioClase(claseId, deporte, canchaId, fecha, hora) {
+  try {
+    const resReservas = await fetch(`${API_URL}/reservas?claseId=${claseId}`);
+    const reservas     = await resReservas.json();
+
+    const resCanchas = await fetch(`${API_URL}/canchas`);
+    const canchas    = await resCanchas.json();
+    const cancha     = canchas.find(c => c.id == canchaId);
+    const nombreCancha = cancha ? cancha.nombre : canchaId;
+
+    const mensaje = `La clase de ${deporte} fue modificada. Nuevo horario: ${nombreCancha}, ${fecha} a las ${hora} hs.`;
+
+    for (const reserva of reservas) {
+      await fetch(`${API_URL}/notificaciones`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email:   reserva.email,
+          mensaje,
+          leida:   false,
+          fecha:   new Date().toISOString()
+        })
+      });
+    }
+  } catch (e) {
+    console.error('Error al notificar el cambio de clase:', e);
+  }
+}
+
 async function cargarDeportes() {
   const lista    = document.getElementById('listaDeportes');
   const contador = document.getElementById('contadorDeportes');

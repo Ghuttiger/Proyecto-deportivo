@@ -51,3 +51,28 @@
         document.body.insertAdjacentHTML('beforeend', menu);
 
     } //proyecto futuro: refactorizar para no tener que cargar el menú desde JS, sino solo mostrar/ocultar opciones según rol
+
+    async function cargarClases() {
+    try {
+        const resClases = await fetch(`${API_URL}/clases`);
+        CLASES = await resClases.json();
+
+        // Calcular cupos reales contando reservas
+        const resReservas = await fetch(`${API_URL}/reservas`);
+        const todasReservas = await resReservas.json();
+
+        CLASES = CLASES.map(clase => {
+            const reservasDeClase = todasReservas.filter(r => 
+                r.claseId === clase.id && r.tipo !== 'espera'
+            );
+            return {
+                ...clase,
+                cupos: clase.cuposMax - reservasDeClase.length
+            };
+        });
+
+    } catch (e) {
+        CLASES = [];
+        console.error('Error al cargar clases:', e);
+    }
+}
