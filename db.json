@@ -28,7 +28,7 @@
   "clases": [
     {
       "deporte": "Fútbol",
-      "cancha": "cancha2",
+      "cancha": "Bvs0Ru56yoA",
       "fecha": "2026-06-09",
       "hora": "14:00",
       "cupos": 20,
@@ -85,6 +85,18 @@
       "canchero": "admin@atletico.com",
       "creadaEn": "2026-06-11T19:25:15.235Z",
       "id": "BY_aoq7Fyec"
+    },
+    {
+      "deporte": "natacion",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-06-23",
+      "hora": "07:00",
+      "cupos": 40,
+      "cuposMax": 40,
+      "precio": 0.01,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-16T21:54:20.568Z",
+      "id": "LLMrwJY3RGs"
     }
   ],
   "reservas": [

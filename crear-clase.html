@@ -427,13 +427,6 @@
         <label for="cancha">Cancha <span class="requerido">*</span></label>
         <select id="cancha">
           <option value="">Seleccioná una cancha</option>
-          <option value="cancha1">Cancha 1</option>
-          <option value="cancha2">Cancha 2</option>
-          <option value="cancha3">Cancha 3</option>
-          <option value="cancha4">Cancha 4</option>
-          <option value="pileta">Pileta</option>
-          <option value="salonA">Salón A</option>
-          <option value="salonB">Salón B</option>
         </select>
         <span class="mensaje-error" id="errorCancha">Seleccioná una cancha.</span>
       </div>
@@ -507,13 +500,7 @@
       <div class="campo">
         <label for="editCancha">Cancha</label>
         <select id="editCancha">
-          <option value="cancha1">Cancha 1</option>
-          <option value="cancha2">Cancha 2</option>
-          <option value="cancha3">Cancha 3</option>
-          <option value="cancha4">Cancha 4</option>
-          <option value="pileta">Pileta</option>
-          <option value="salonA">Salón A</option>
-          <option value="salonB">Salón B</option>
+          <option value="">Seleccioná una cancha</option>
         </select>
       </div>
 
@@ -571,6 +558,8 @@
 
     activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
     cargarDeportes();
+    cargarCanchas();
+
     btn.addEventListener('click', () => {
       menu.classList.toggle('abierto');
     });
@@ -709,16 +698,6 @@
     }
   }
     // ── Helpers de formato ─────────────────────────────────────
-
-    const NOMBRES_CANCHA = {
-      cancha1: 'Cancha 1', cancha2: 'Cancha 2',
-      cancha3: 'Cancha 3', cancha4: 'Cancha 4',
-      pileta: 'Pileta', salonA: 'Salón A', salonB: 'Salón B',
-    };
-
-    function formatearCancha(id) {
-      return NOMBRES_CANCHA[id] || id;
-    }
 
     function formatearFecha(fechaISO) {
       const [y, m, d] = fechaISO.split('-');
@@ -859,6 +838,49 @@
     console.error('Error cargando deportes:', error);
   }
 }
+ // Cargar canchas para tener toda la info en memoria y facilitar validaciones y renderizados
+let CANCHAS = []; // todas las canchas, sin importar el estado
+
+async function cargarCanchas() {
+  try {
+    const res = await fetch(`${API_URL}/canchas`);
+    CANCHAS = await res.json();
+    console.log('Canchas cargadas:', CANCHAS);
+    poblarSelectCanchas('cancha');
+  } catch (error) {
+    console.error('Error cargando canchas:', error);
+  }
+}
+
+function poblarSelectCanchas(selectId, canchaActualId = null) {
+  const select = document.getElementById(selectId);
+  select.innerHTML = '<option value="">Seleccioná una cancha</option>';
+
+  const operativas = CANCHAS.filter(c => c.estado === 'operativa');
+
+  operativas.forEach(c => {
+    const option = document.createElement('option');
+    option.value = c.id;
+    option.textContent = c.nombre;
+    select.appendChild(option);
+  });
+
+  if (canchaActualId && !operativas.some(c => c.id == canchaActualId)) {
+    const canchaActual = CANCHAS.find(c => c.id == canchaActualId);
+    if (canchaActual) {
+      const option = document.createElement('option');
+      option.value = canchaActual.id;
+      option.textContent = `${canchaActual.nombre} (${canchaActual.estado})`;
+      option.disabled = true;
+      select.appendChild(option);
+    }
+  }
+}
+
+function formatearCancha(id) {
+  const cancha = CANCHAS.find(c => c.id == id);
+  return cancha ? cancha.nombre : id;
+}
   //modificar clases----------------------------------------------------
   let claseEditando = null;
 
@@ -867,6 +889,9 @@ function abrirModalEditar(id) {
   if (!clase) return;
 
   claseEditando = clase;
+
+  poblarSelectCanchas('editCancha', clase.cancha);
+
 
   // Cargar datos actuales en el formulario
   document.getElementById('editCancha').value = clase.cancha;
