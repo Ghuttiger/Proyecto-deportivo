@@ -236,6 +236,18 @@
       </div>
 
       <div class="campo">
+        <label for="regDireccion">Dirección</label>
+        <input type="text" id="regDireccion" placeholder="Ej: Calle 45 285" />
+        <span class="mensaje-error" id="regDireccionError">Ingresá tu dirección.</span>
+      </div>
+
+      <div class="campo">
+        <label for="regTelefono">Teléfono</label>
+        <input type="tel" id="regTelefono" placeholder="Ej: 1180006000" inputmode="numeric" />
+        <span class="mensaje-error" id="regTelefonoError">Ingresá tu teléfono.</span>
+      </div>
+
+      <div class="campo">
         <label for="regEmail">Correo electrónico</label>
         <input type="email" id="regEmail" placeholder="ejemplo@gmail.com" />
         <span class="mensaje-error" id="regEmailError">Ingresá un correo válido.</span>
@@ -311,6 +323,8 @@
           body: JSON.stringify({
             nombre:   'Administrador',
             dni:      '00000000',
+            direccion: 'Sede Central',
+            telefono: '0000000000',
             email:    'admin@atletico.com',
             password: 'admin',
             rol:      'admin'
@@ -325,63 +339,67 @@
 
     // ══ REGISTRAR USUARIO ══════════════════════════════════════
     async function registrar() {
-      limpiarTodo();
- 
-      const nombre = document.getElementById('regNombre').value.trim();
-      const dni    = document.getElementById('regDNI').value.trim();
-      const email  = document.getElementById('regEmail').value.trim();
-      const pass   = document.getElementById('regPassword').value;
- 
-      // Validación de campos
-      let valido = true;
-      if (!nombre)                          { marcarError('regNombre',   'regNombreError'); valido = false; }
-      if (!dni || !/^\d{7,8}$/.test(dni))  { marcarError('regDNI',      'regDNIError');    valido = false; }
-      if (!email || !email.includes('@'))   { marcarError('regEmail',    'regEmailError');  valido = false; }
-      if (pass.length < 3)                  { marcarError('regPassword', 'regPassError');   valido = false; }
-      if (!valido) return;
- 
-      bloquearBtn('btnRegistrar');
- 
-      try {
-        // Escenario 2 — verificar correo duplicado
-        const resMail = await fetch(`${API_URL}/usuarios?email=${encodeURIComponent(email)}`);
-        const porMail = await resMail.json();
-        if (porMail.length > 0) {
-          mostrarAlerta('registroAlerta', 'fallo',
-            'Registro fallido. El correo ingresado ya se encuentra registrado.');
-          desbloquearBtn('btnRegistrar', 'Registrarse');
-          return;
-        }
- 
-        // Escenario 3 — verificar DNI duplicado
-        const resDni = await fetch(`${API_URL}/usuarios?dni=${dni}`);
-        const porDni = await resDni.json();
-        if (porDni.length > 0) {
-          mostrarAlerta('registroAlerta', 'fallo',
-            'Registro fallido. El DNI ingresado ya se encuentra registrado.');
-          desbloquearBtn('btnRegistrar', 'Registrarse');
-          return;
-        }
- 
-        // Escenario 1 — registro exitoso
-        await fetch(`${API_URL}/usuarios`, {
-          method:  'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nombre, dni, email, password: pass, rol: 'cliente' })
-        });
- 
-        mostrarAlerta('registroAlerta', 'exito', 'El registro fue exitoso. Redirigiendo...');
- 
-        setTimeout(() => {
-          localStorage.setItem('sesion', JSON.stringify({ nombre, email, dni, rol: 'cliente' }));
-          window.location.href = 'index.html';
-        }, 1500);
- 
-      } catch (e) {
-        mostrarAlerta('registroAlerta', 'fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
-        desbloquearBtn('btnRegistrar', 'Registrarse');
-      }
+  limpiarTodo();
+
+  const nombre    = document.getElementById('regNombre').value.trim();
+  const dni       = document.getElementById('regDNI').value.trim();
+  const direccion = document.getElementById('regDireccion').value.trim();
+  const telefono  = document.getElementById('regTelefono').value.trim();
+  const email     = document.getElementById('regEmail').value.trim();
+  const pass      = document.getElementById('regPassword').value;
+
+  // Validación de campos
+  let valido = true;
+  if (!nombre)                                      { marcarError('regNombre',    'regNombreError');    valido = false; }
+  if (!dni || !/^\d{7,8}$/.test(dni))               { marcarError('regDNI',       'regDNIError');       valido = false; }
+  if (!direccion)                                   { marcarError('regDireccion', 'regDireccionError'); valido = false; }
+  if (telefono.length < 8 || telefono.length > 15)  { marcarError('regTelefono',  'regTelefonoError');  valido = false; }
+  if (!email || !email.includes('@'))               { marcarError('regEmail',     'regEmailError');     valido = false; }
+  if (pass.length < 3)                              { marcarError('regPassword',  'regPassError');      valido = false; }
+  if (!valido) return;
+
+  bloquearBtn('btnRegistrar');
+
+  try {
+    // Escenario 2 — verificar correo duplicado
+    const resMail = await fetch(`${API_URL}/usuarios?email=${encodeURIComponent(email)}`);
+    const porMail = await resMail.json();
+    if (porMail.length > 0) {
+      mostrarAlerta('registroAlerta', 'fallo',
+        'Registro fallido. El correo ingresado ya se encuentra registrado.');
+      desbloquearBtn('btnRegistrar', 'Registrarse');
+      return;
     }
+
+    // Escenario 3 — verificar DNI duplicado
+    const resDni = await fetch(`${API_URL}/usuarios?dni=${dni}`);
+    const porDni = await resDni.json();
+    if (porDni.length > 0) {
+      mostrarAlerta('registroAlerta', 'fallo',
+        'Registro fallido. El DNI ingresado ya se encuentra registrado.');
+      desbloquearBtn('btnRegistrar', 'Registrarse');
+      return;
+    }
+
+    // Escenario 1 — registro exitoso
+    await fetch(`${API_URL}/usuarios`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre, dni, direccion, telefono, email, password: pass, rol: 'cliente' })
+    });
+
+    mostrarAlerta('registroAlerta', 'exito', 'El registro fue exitoso. Redirigiendo...');
+
+    setTimeout(() => {
+      localStorage.setItem('sesion', JSON.stringify({ nombre, email, dni, direccion, telefono, rol: 'cliente' }));
+      window.location.href = 'index.html';
+    }, 1500);
+
+  } catch (e) {
+    mostrarAlerta('registroAlerta', 'fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
+    desbloquearBtn('btnRegistrar', 'Registrarse');
+  }
+}
 
     // ══ INICIAR SESIÓN ═════════════════════════════════════════
  
@@ -427,6 +445,8 @@
             nombre: usuario.nombre,
             email:  usuario.email,
             dni:    usuario.dni,
+            direccion: usuario.direccion,
+            telefono: usuario.telefono,
             rol:    usuario.rol || 'cliente'
           }));
           window.location.href = 'index.html';

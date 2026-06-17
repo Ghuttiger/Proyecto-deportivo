@@ -1,6 +1,6 @@
-const zrok_3000 = "9qdh470vkhks.shares.zrok.io";
-const zrok_8080 = "apert2v04o7r.shares.zrok.io";
-const zrok_5500 = "lf2lyhr90a5w.shares.zrok.io";
+const zrok_3000 = "sbl57omtokfa.shares.zrok.io";
+const zrok_8080 = "dx1pyn13pzpj.shares.zrok.io";
+const zrok_5500 = "ml00ks011bgq.shares.zrok.io";
 
 const API_URL    = `https://${zrok_3000}`; //puerto 3000 
 const PUERTO_8080 = `https://${zrok_8080}`; //puerto 8080

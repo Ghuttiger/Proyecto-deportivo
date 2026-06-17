@@ -9,20 +9,22 @@
       "id": "sBPKLvyeoxM"
     },
     {
-      "nombre": "Administrador",
-      "dni": "00000000",
-      "email": "admin@atletico.com",
-      "password": "admin",
-      "rol": "admin",
-      "id": "6j79ZSNNKUA"
-    },
-    {
       "nombre": "Juan",
       "dni": "1234688",
       "email": "canchero@canchero.com",
       "password": "canchero",
       "rol": "canchero",
       "id": "IFF9REoXHrY"
+    },
+    {
+      "nombre": "Administrador",
+      "dni": "00000000",
+      "direccion": "Sede Central",
+      "telefono": "0000000000",
+      "email": "admin@atletico.com",
+      "password": "admin",
+      "rol": "admin",
+      "id": "UrzTV1dhMlA"
     }
   ],
   "clases": [

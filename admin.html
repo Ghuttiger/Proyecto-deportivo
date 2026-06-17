@@ -398,6 +398,38 @@
   </div>
 </div>
 
+<!-- MODAL EDITAR USUARIO -->
+<div class="modal-overlay" id="modalEditarUsuario">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-titulo">Editar <span style="color:var(--acento)">usuario</span></div>
+    <p class="modal-subtitulo" id="editUsuarioSubtitulo"></p>
+    <div class="alerta" id="alertaEditarUsuario" style="margin-bottom:1rem;"></div>
+
+    <div class="campo" style="margin-bottom:1rem;">
+      <label for="editUsuarioEmail">Correo electrónico</label>
+      <input type="email" id="editUsuarioEmail" />
+    </div>
+    <div class="campo" style="margin-bottom:1rem;">
+      <label for="editUsuarioDni">DNI</label>
+      <input type="text" id="editUsuarioDni" />
+    </div>
+    <div class="campo" style="margin-bottom:1rem;">
+      <label for="editUsuarioDireccion">Dirección</label>
+      <input type="text" id="editUsuarioDireccion" />
+    </div>
+    <div class="campo" style="margin-bottom:1.25rem;">
+      <label for="editUsuarioTelefono">Teléfono</label>
+      <input type="text" id="editUsuarioTelefono" />
+    </div>
+
+    <div class="modal-botones">
+      <button class="btn-confirmar" onclick="confirmarEdicionUsuario()">Actualizar</button>
+      <button class="btn-cancelar-modal" onclick="cerrarModalEditarUsuario()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
   <!-- Toast de confirmación -->
   <div class="toast" id="toast"></div>
 
@@ -475,33 +507,172 @@
       return;
     }
 
-    lista.innerHTML = filtrados.map(u => {
-      const rol = u.rol || 'cliente';
-      return `
-        <div class="usuario-card" id="card_${u.id}">
-          <div class="usuario-header">
-            <div class="usuario-nombre">${u.nombre}</div>
-            <span class="rol-badge-admin ${rol}" id="badge_${u.id}">${capitalizarRol(rol)}</span>
-          </div>
-          <div class="usuario-info">
-            <div class="usuario-dato">📧 <span>${u.email}</span></div>
-            <div class="usuario-dato">🪪 DNI <span>${u.dni || '—'}</span></div>
-          </div>
-          <div class="rol-selector">
-            <span class="rol-selector-label">Rol:</span>
-            ${['cliente', 'canchero', 'admin'].map(r => `
-              <button
-                class="btn-rol ${r === rol ? 'activo ' + r : ''}"
-                id="btnRol_${u.id}_${r}"
-                onclick="cambiarRol('${u.id}', '${u.nombre}', '${r}')"
-                ${u.email === sesion.email ? 'disabled title="No podés cambiar tu propio rol"' : ''}
-              >${capitalizarRol(r)}</button>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }).join('');
+   lista.innerHTML = filtrados.map(u => {
+  const rol = u.rol || 'cliente';
+  return `
+    <div class="usuario-card" id="card_${u.id}">
+      <div class="usuario-header">
+        <div class="usuario-nombre">${u.nombre}</div>
+        <span class="rol-badge-admin ${rol}" id="badge_${u.id}">${capitalizarRol(rol)}</span>
+      </div>
+      <div class="usuario-info">
+        <div class="usuario-dato">📧 <span>${u.email}</span></div>
+        <div class="usuario-dato">🪪 DNI <span>${u.dni || '—'}</span></div>
+        <div class="usuario-dato">📍 <span>${u.direccion || '—'}</span></div>
+        <div class="usuario-dato">📞 <span>${u.telefono || '—'}</span></div>
+      </div>
+      <div class="rol-selector">
+        <span class="rol-selector-label">Rol:</span>
+        ${['cliente', 'canchero', 'admin'].map(r => `
+          <button
+            class="btn-rol ${r === rol ? 'activo ' + r : ''}"
+            id="btnRol_${u.id}_${r}"
+            onclick="cambiarRol('${u.id}', '${u.nombre}', '${r}')"
+            ${u.email === sesion.email ? 'disabled title="No podés cambiar tu propio rol"' : ''}
+          >${capitalizarRol(r)}</button>
+        `).join('')}
+      </div>
+      <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+        <button class="btn-secundario" style="padding:8px 16px; font-size:0.85rem;" onclick="abrirModalEditarUsuario('${u.id}')">Editar</button>
+        <button class="btn-eliminar" onclick="eliminarUsuario('${u.id}', '${u.nombre}')"
+          ${u.email === sesion.email ? 'disabled title="No podés eliminar tu propia cuenta"' : ''}>
+          Eliminar
+        </button>
+      </div>
+    </div>
+  `;
+}).join('');
+}
+// ══ MODIFICAR USUARIO (admin) ════════════════════════════════
+// Escenario 1 → modificación exitosa
+// Escenario 2 → correo duplicado
+// Escenario 3 → DNI duplicado
+// Escenario 4 → campos vacíos o solo espacios en blanco
+// Escenario 5 → el usuario ya no existe (pudo haber sido eliminado/modificado en el medio)
+
+let usuarioEditandoId = null;
+
+function abrirModalEditarUsuario(id) {
+  const usuario = todosLosUsuarios.find(u => u.id == id);
+  if (!usuario) return;
+
+  usuarioEditandoId = id;
+
+  document.getElementById('editUsuarioSubtitulo').textContent = `Editando a: ${usuario.nombre}`;
+  document.getElementById('editUsuarioEmail').value     = usuario.email;
+  document.getElementById('editUsuarioDni').value       = usuario.dni;
+  document.getElementById('editUsuarioDireccion').value = usuario.direccion;
+  document.getElementById('editUsuarioTelefono').value  = usuario.telefono;
+
+  document.getElementById('alertaEditarUsuario').className   = 'alerta';
+  document.getElementById('alertaEditarUsuario').textContent = '';
+  document.getElementById('modalEditarUsuario').classList.add('visible');
+}
+
+function cerrarModalEditarUsuario() {
+  document.getElementById('modalEditarUsuario').classList.remove('visible');
+  usuarioEditandoId = null;
+}
+
+async function confirmarEdicionUsuario() {
+  const id     = usuarioEditandoId;
+  const alerta = document.getElementById('alertaEditarUsuario');
+  alerta.className   = 'alerta';
+  alerta.textContent = '';
+
+  const email     = document.getElementById('editUsuarioEmail').value.trim();
+  const dni       = document.getElementById('editUsuarioDni').value.trim();
+  const direccion = document.getElementById('editUsuarioDireccion').value.trim();
+  const telefono  = document.getElementById('editUsuarioTelefono').value.trim();
+
+  // Escenario 4 — campos vacíos o solo espacios en blanco
+  if (!email || !dni || !direccion || !telefono) {
+    alerta.textContent = 'Cambio denegado. Por favor completar todos los campos.';
+    alerta.className   = 'alerta fallo';
+    return;
   }
+
+  try {
+    // Escenario 5 — el usuario ya no existe (se revalida contra el servidor, no contra la caché)
+    const resUsuario = await fetch(`${API_URL}/usuarios/${id}`);
+    if (!resUsuario.ok) {
+      alerta.textContent = 'Cambio denegado. El usuario a modificar no ha sido encontrado.';
+      alerta.className   = 'alerta fallo';
+      return;
+    }
+
+    // Traer todos los usuarios frescos del servidor para chequear duplicados
+    const resTodos = await fetch(`${API_URL}/usuarios`);
+    const todos     = await resTodos.json();
+
+    // Escenario 2 — correo duplicado
+    const emailDuplicado = todos.find(u => u.id !== id && u.email.toLowerCase() === email.toLowerCase());
+    if (emailDuplicado) {
+      alerta.textContent = `Cambio denegado. El correo "${email}" se encuentra en uso.`;
+      alerta.className   = 'alerta fallo';
+      return;
+    }
+
+    // Escenario 3 — DNI duplicado
+    const dniDuplicado = todos.find(u => u.id !== id && u.dni === dni);
+    if (dniDuplicado) {
+      alerta.textContent = `Cambio denegado. El DNI "${dni}" se encuentra en uso.`;
+      alerta.className   = 'alerta fallo';
+      return;
+    }
+
+    // Escenario 1 — modificación exitosa
+    await fetch(`${API_URL}/usuarios/${id}`, {
+      method:  'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, dni, direccion, telefono })
+    });
+
+    alerta.textContent = 'Usuario actualizado correctamente.';
+    alerta.className   = 'alerta exito';
+
+    setTimeout(() => {
+      cerrarModalEditarUsuario();
+      cargarUsuarios();
+    }, 1200);
+
+  } catch (e) {
+    alerta.textContent = 'Error de conexión con el servidor.';
+    alerta.className   = 'alerta fallo';
+  }
+}
+
+// ══ ELIMINAR USUARIO (admin) ═════════════════════════════════
+// Escenario 1 → eliminación exitosa
+// Escenario 2 → eliminación cancelada (no se ejecuta ninguna modificación)
+
+async function eliminarUsuario(id, nombre) {
+  if (!confirm(`¿Estás seguro de que querés eliminar a "${nombre}"? Esta acción no se puede deshacer.`)) {
+    return; // Escenario 2 — cancelado, no se hace ningún cambio
+  }
+
+  try {
+    // Revalidar contra el servidor por si el usuario ya no existe (ej: eliminado en otra sesión)
+    const resUsuario = await fetch(`${API_URL}/usuarios/${id}`);
+    if (!resUsuario.ok) {
+      mostrarToast('El usuario ya no existe en el sistema.');
+      cargarUsuarios();
+      return;
+    }
+
+    const res = await fetch(`${API_URL}/usuarios/${id}`, { method: 'DELETE' });
+    if (!res.ok) {
+      mostrarToast('Error al eliminar el usuario.');
+      return;
+    }
+
+    mostrarToast(`✓ "${nombre}" eliminado correctamente.`);
+    cargarUsuarios();
+
+  } catch (e) {
+    mostrarToast('Error al conectar con el servidor.');
+  }
+}
 
       // ══ CAMBIAR ROL ════════════════════════════════════════════
 
@@ -1008,7 +1179,7 @@ async function cargarDeportes() {
         <span class="usuario-nombre">${d.nombre}</span>
         <div style="display:flex; align-items:center; gap:0.75rem;">
           <span class="badge badge-disponible">Activo</span>
-          <button class="btn-salir" onclick="eliminarDeporte('${d.id}', '${d.nombre}')">Eliminar</button>
+          <button class="btn-eliminar" onclick="eliminarDeporte('${d.id}', '${d.nombre}')">Eliminar</button>
         </div>
       </div>
     `).join('');
@@ -1135,7 +1306,7 @@ async function cargarCanchas() {
         </div>
         <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
           <button class="btn-secundario" style="padding:8px 16px; font-size:0.85rem;" onclick="abrirModalCancha('${c.id}', '${c.nombre}', '${c.estado}')">Editar</button>
-          <button class="btn-salir" onclick="eliminarCancha('${c.id}', '${c.nombre}')">Eliminar</button>
+          <button class="btn-eliminar" onclick="eliminarCancha('${c.id}', '${c.nombre}')">Eliminar</button>
         </div>
       </div>
     `).join('');
