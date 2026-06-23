@@ -201,6 +201,11 @@
       "nombre": "hoLa1",
       "estado": "operativa",
       "id": "S2Vv_5UM_U8"
+    },
+    {
+      "nombre": "prueba",
+      "estado": "mantenimiento",
+      "id": "xkwinlkmD08"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
