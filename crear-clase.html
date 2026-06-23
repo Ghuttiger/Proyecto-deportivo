@@ -421,45 +421,45 @@
       </div>
 
       <!-- REEMPLAZA el campo-fila de fecha/hora por esto: -->
-<div class="campo-fila">
-  <div class="campo">
-    <label for="fechaDesde">Desde <span class="requerido">*</span></label>
-    <input type="date" id="fechaDesde" />
-    <span class="mensaje-error" id="errorFechaDesde">Ingresá una fecha válida (mínimo 7 días desde hoy).</span>
-  </div>
-  <div class="campo">
-    <label for="fechaHasta">Hasta <span class="requerido">*</span></label>
-    <input type="date" id="fechaHasta" />
-    <span class="mensaje-error" id="errorFechaHasta">La fecha de fin debe ser igual o posterior al inicio.</span>
-  </div>
-</div>
+    <div class="campo-fila">
+      <div class="campo">
+        <label for="fechaDesde">Desde <span class="requerido">*</span></label>
+        <input type="date" id="fechaDesde" />
+        <span class="mensaje-error" id="errorFechaDesde">Ingresá una fecha válida (mínimo 7 días desde hoy).</span>
+      </div>
+      <div class="campo">
+        <label for="fechaHasta">Hasta <span class="requerido">*</span></label>
+        <input type="date" id="fechaHasta" />
+        <span class="mensaje-error" id="errorFechaHasta">La fecha de fin debe ser igual o posterior al inicio.</span>
+      </div>
+    </div>
 
 <!-- Preview de fechas generadas -->
-<div id="previewRango" style="display:none; background:rgba(200,240,68,0.05); border:1px solid rgba(200,240,68,0.15); border-radius:10px; padding:1rem; margin-top:-0.25rem;">
-  <div style="font-family:'Barlow Condensed',sans-serif; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(200,240,68,0.6); margin-bottom:0.5rem;">Clases a generar</div>
-  <div id="previewDiaBadge" style="display:inline-block; font-family:'Barlow Condensed',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:rgba(200,240,68,0.12); color:var(--acento); padding:3px 10px; border-radius:4px; margin-bottom:0.5rem;"></div>
-  <div id="previewFechasLista" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div>
-</div>
+    <div id="previewRango" style="display:none; background:rgba(200,240,68,0.05); border:1px solid rgba(200,240,68,0.15); border-radius:10px; padding:1rem; margin-top:-0.25rem;">
+      <div style="font-family:'Barlow Condensed',sans-serif; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(200,240,68,0.6); margin-bottom:0.5rem;">Clases a generar</div>
+      <div id="previewDiaBadge" style="display:inline-block; font-family:'Barlow Condensed',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:rgba(200,240,68,0.12); color:var(--acento); padding:3px 10px; border-radius:4px; margin-bottom:0.5rem;"></div>
+      <div id="previewFechasLista" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div>
+    </div>
 
-<div class="campo-fila">
-  <div class="campo">
-    <label for="hora">Hora <span class="requerido">*</span></label>
-    <select id="hora">
-      <option value="">--:--</option>
-      <option>07:00</option><option>08:00</option><option>09:00</option>
-      <option>10:00</option><option>11:00</option><option>12:00</option>
-      <option>14:00</option><option>15:00</option><option>16:00</option>
-      <option>17:00</option><option>18:00</option><option>19:00</option>
-      <option>20:00</option><option>21:00</option>
-    </select>
-    <span class="mensaje-error" id="errorHora">Seleccioná un horario.</span>
-  </div>
-  <div class="campo">
-    <label for="cupo">Cupo máximo <span class="requerido">*</span></label>
-    <input type="number" id="cupo" placeholder="Ej: 20" min="1" max="100" />
-    <span class="mensaje-error" id="errorCupo">Ingresá un cupo válido.</span>
-  </div>
-</div>
+    <div class="campo-fila">
+      <div class="campo">
+        <label for="hora">Hora <span class="requerido">*</span></label>
+        <select id="hora">
+          <option value="">--:--</option>
+          <option>07:00</option><option>08:00</option><option>09:00</option>
+          <option>10:00</option><option>11:00</option><option>12:00</option>
+          <option>14:00</option><option>15:00</option><option>16:00</option>
+          <option>17:00</option><option>18:00</option><option>19:00</option>
+          <option>20:00</option><option>21:00</option>
+        </select>
+        <span class="mensaje-error" id="errorHora">Seleccioná un horario.</span>
+      </div>
+      <div class="campo">
+        <label for="cupo">Cupo máximo <span class="requerido">*</span></label>
+        <input type="number" id="cupo" placeholder="Ej: 20" min="1" max="100" />
+        <span class="mensaje-error" id="errorCupo">Ingresá un cupo válido.</span>
+      </div>
+    </div>
 
       <div class="campo-fila">
         <div class="campo">
@@ -603,57 +603,57 @@
     // ── Fecha mínima: hoy + 7 días ─────────────────────────────
     // Regla de negocio: las fechas anteriores o próximas a los 7 días no pueden seleccionarse
     // ── Fecha mínima: hoy + 7 días ─────────────────────────────
-const DIAS_SEMANA = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    const DIAS_SEMANA = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 
-function getFechaMinima() {
-  const hoy = new Date();
-  hoy.setDate(hoy.getDate() + 7);
-  return hoy.toISOString().split('T')[0];
-}
+    function getFechaMinima() {
+      const hoy = new Date();
+      hoy.setDate(hoy.getDate() + 7);
+      return hoy.toISOString().split('T')[0];
+    }
 
-document.getElementById('fechaDesde').min = getFechaMinima();
-document.getElementById('fechaHasta').min = getFechaMinima();
+    document.getElementById('fechaDesde').min = getFechaMinima();
+    document.getElementById('fechaHasta').min = getFechaMinima();
 
 // Actualizar mínimo de "hasta" y preview cuando cambia "desde"
-document.getElementById('fechaDesde').addEventListener('change', () => {
-  const desde = document.getElementById('fechaDesde').value;
-  if (desde) document.getElementById('fechaHasta').min = desde;
-  actualizarPreviewRango();
-});
-document.getElementById('fechaHasta').addEventListener('change', actualizarPreviewRango);
+    document.getElementById('fechaDesde').addEventListener('change', () => {
+        const desde = document.getElementById('fechaDesde').value;
+        if (desde) document.getElementById('fechaHasta').min = desde;
+        actualizarPreviewRango();
+      });
+    document.getElementById('fechaHasta').addEventListener('change', actualizarPreviewRango);
 
-function generarFechasRango(desde, hasta) {
-  const dDesde = new Date(desde + 'T12:00:00');
-  const dHasta = new Date(hasta + 'T12:00:00');
-  const diaSemana = dDesde.getDay();
-  const fechas = [];
-  let cur = new Date(dDesde);
-  while (cur <= dHasta) {
-    fechas.push(cur.toISOString().split('T')[0]);
-    cur.setDate(cur.getDate() + 7);
-  }
-  return { fechas, diaSemana };
-}
+    function generarFechasRango(desde, hasta) {
+      const dDesde = new Date(desde + 'T12:00:00');
+      const dHasta = new Date(hasta + 'T12:00:00');
+      const diaSemana = dDesde.getDay();
+      const fechas = [];
+      let cur = new Date(dDesde);
+      while (cur <= dHasta) {
+        fechas.push(cur.toISOString().split('T')[0]);
+        cur.setDate(cur.getDate() + 7);
+      }
+      return { fechas, diaSemana };
+    }
 
-function actualizarPreviewRango() {
-  const desde = document.getElementById('fechaDesde').value;
-  const hasta = document.getElementById('fechaHasta').value;
-  const preview = document.getElementById('previewRango');
+    function actualizarPreviewRango() {
+      const desde = document.getElementById('fechaDesde').value;
+      const hasta = document.getElementById('fechaHasta').value;
+      const preview = document.getElementById('previewRango');
 
-  if (!desde || !hasta || hasta < desde) {
-    preview.style.display = 'none';
-    return;
-  }
+      if (!desde || !hasta || hasta < desde) {
+        preview.style.display = 'none';
+        return;
+      }
 
-  const { fechas, diaSemana } = generarFechasRango(desde, hasta);
-  document.getElementById('previewDiaBadge').textContent =
-    `Cada ${DIAS_SEMANA[diaSemana]} · ${fechas.length} clase${fechas.length !== 1 ? 's' : ''}`;
-  document.getElementById('previewFechasLista').innerHTML = fechas.map(f => {
-    const [y, m, d] = f.split('-');
-    return `<span style="font-size:0.75rem; padding:3px 9px; border-radius:20px; background:rgba(200,240,68,0.1); color:var(--acento); border:1px solid rgba(200,240,68,0.2);">${d}/${m}/${y}</span>`;
-  }).join('');
-  preview.style.display = 'block';
-}
+      const { fechas, diaSemana } = generarFechasRango(desde, hasta);
+      document.getElementById('previewDiaBadge').textContent =
+        `Cada ${DIAS_SEMANA[diaSemana]} · ${fechas.length} clase${fechas.length !== 1 ? 's' : ''}`;
+      document.getElementById('previewFechasLista').innerHTML = fechas.map(f => {
+        const [y, m, d] = f.split('-');
+        return `<span style="font-size:0.75rem; padding:3px 9px; border-radius:20px; background:rgba(200,240,68,0.1); color:var(--acento); border:1px solid rgba(200,240,68,0.2);">${d}/${m}/${y}</span>`;
+      }).join('');
+      preview.style.display = 'block';
+    }
 
 // ══════════════════════════════════════════════════════════════
 // HU: CREAR CLASE (con rango de fechas)
@@ -662,109 +662,109 @@ function actualizarPreviewRango() {
 // Escenario 3 → campo faltante: "No se puede crear la clase. Por favor, ingresar todos los campos"
 // ══════════════════════════════════════════════════════════════
 
-async function crearClase() {
-  limpiarTodo();
+    async function crearClase() {
+      limpiarTodo();
 
-  const deporte    = document.getElementById('deporte').value;
-  const cancha     = document.getElementById('cancha').value;
-  const fechaDesde = document.getElementById('fechaDesde').value;
-  const fechaHasta = document.getElementById('fechaHasta').value;
-  const hora       = document.getElementById('hora').value;
-  const cupo       = document.getElementById('cupo').value.trim();
-  const precio     = document.getElementById('precio').value.trim();
+      const deporte    = document.getElementById('deporte').value;
+      const cancha     = document.getElementById('cancha').value;
+      const fechaDesde = document.getElementById('fechaDesde').value;
+      const fechaHasta = document.getElementById('fechaHasta').value;
+      const hora       = document.getElementById('hora').value;
+      const cupo       = document.getElementById('cupo').value.trim();
+      const precio     = document.getElementById('precio').value.trim();
 
   // Escenario 3 — validación de campos obligatorios
-  let valido = true;
-  if (!deporte) { marcarError('deporte', 'errorDeporte'); valido = false; }
-  if (!cancha)  { marcarError('cancha',  'errorCancha');  valido = false; }
+      let valido = true;
+      if (!deporte) { marcarError('deporte', 'errorDeporte'); valido = false; }
+      if (!cancha)  { marcarError('cancha',  'errorCancha');  valido = false; }
 
-  if (!fechaDesde) {
-    marcarError('fechaDesde', 'errorFechaDesde'); valido = false;
-  } else {
-    const dDesde = new Date(fechaDesde + 'T12:00:00');
-    const minima = new Date(); minima.setDate(minima.getDate() + 7); minima.setHours(0,0,0,0);
-    if (dDesde < minima) { marcarError('fechaDesde', 'errorFechaDesde'); valido = false; }
-  }
-
-  if (!fechaHasta || fechaHasta < fechaDesde) {
-    marcarError('fechaHasta', 'errorFechaHasta'); valido = false;
-  }
-
-  if (!hora)                                              { marcarError('hora',   'errorHora');   valido = false; }
-  if (!cupo || cupo < 1)                                  { marcarError('cupo',   'errorCupo');   valido = false; }
-  if (!precio || precio.trim() === '' || Number(precio) <= 0) { marcarError('precio', 'errorPrecio'); valido = false; }
-
-  if (!valido) {
-    mostrarAlerta('fallo', 'No se puede crear la clase. Por favor, ingresar todos los campos.');
-    return;
-  }
-
-  // Generar todas las fechas del mismo día de la semana en el rango
-  const { fechas, diaSemana } = generarFechasRango(fechaDesde, fechaHasta);
-
-  let creadasOk = [];
-  let saltadas  = [];
-
-  try {
-    for (const fecha of fechas) {
-      // Escenario 2 — verificar cancha ocupada para esta fecha
-      const res      = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${hora}`);
-      const ocupadas = await res.json();
-
-      if (ocupadas.length > 0) {
-        saltadas.push(fecha);
-        continue; // saltear esta fecha, seguir con las demás
+      if (!fechaDesde) {
+        marcarError('fechaDesde', 'errorFechaDesde'); valido = false;
+      } else {
+        const dDesde = new Date(fechaDesde + 'T12:00:00');
+        const minima = new Date(); minima.setDate(minima.getDate() + 7); minima.setHours(0,0,0,0);
+        if (dDesde < minima) { marcarError('fechaDesde', 'errorFechaDesde'); valido = false; }
       }
 
-      // Escenario 1 — crear la clase para esta fecha
-      await fetch(`${API_URL}/clases`, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          deporte,
-          cancha,
-          fecha,
-          hora,
-          cupos:    Number(cupo),
-          cuposMax: Number(cupo),
-          precio:   Number(precio),
-          canchero: sesion.email,
-          creadaEn: new Date().toISOString(),
-        })
-      });
+      if (!fechaHasta || fechaHasta < fechaDesde) {
+        marcarError('fechaHasta', 'errorFechaHasta'); valido = false;
+      }
 
-      creadasOk.push(fecha);
-    }
+      if (!hora)                                              { marcarError('hora',   'errorHora');   valido = false; }
+      if (!cupo || cupo < 1)                                  { marcarError('cupo',   'errorCupo');   valido = false; }
+      if (!precio || precio.trim() === '' || Number(precio) <= 0) { marcarError('precio', 'errorPrecio'); valido = false; }
+
+      if (!valido) {
+        mostrarAlerta('fallo', 'No se puede crear la clase. Por favor, ingresar todos los campos.');
+        return;
+      }
+
+  // Generar todas las fechas del mismo día de la semana en el rango
+      const { fechas, diaSemana } = generarFechasRango(fechaDesde, fechaHasta);
+
+      let creadasOk = [];
+      let saltadas  = [];
+
+      try {
+        for (const fecha of fechas) {
+      // Escenario 2 — verificar cancha ocupada para esta fecha
+          const res      = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${hora}`);
+          const ocupadas = await res.json();
+
+          if (ocupadas.length > 0) {
+            saltadas.push(fecha);
+            continue; // saltear esta fecha, seguir con las demás
+          }
+
+      // Escenario 1 — crear la clase para esta fecha
+          await fetch(`${API_URL}/clases`, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              deporte,
+              cancha,
+              fecha,
+              hora,
+              cupos:    Number(cupo),
+              cuposMax: Number(cupo),
+              precio:   Number(precio),
+              canchero: sesion.email,
+              creadaEn: new Date().toISOString(),
+            })
+          });
+
+          creadasOk.push(fecha);
+        }
 
     // Armar mensaje de resultado
-    if (creadasOk.length === 0 && saltadas.length > 0) {
+        if (creadasOk.length === 0 && saltadas.length > 0) {
       // Todas las fechas tenían la cancha ocupada
-      document.getElementById('cancha').classList.add('error-input');
-      mostrarAlerta('fallo',
-        `No se pudo crear ninguna clase. La cancha ${formatearCancha(cancha)} está ocupada en todos los ${DIAS_SEMANA[diaSemana]}s del rango a las ${hora} hs.`);
-      return;
-    }
+          document.getElementById('cancha').classList.add('error-input');
+          mostrarAlerta('fallo',
+            `No se pudo crear ninguna clase. La cancha ${formatearCancha(cancha)} está ocupada en todos los ${DIAS_SEMANA[diaSemana]}s del rango a las ${hora} hs.`);
+          return;
+        }
 
-    let mensaje = `Se crearon ${creadasOk.length} clase${creadasOk.length !== 1 ? 's' : ''} de ${deporte} — cada ${DIAS_SEMANA[diaSemana]} a las ${hora} hs.`;
+        let mensaje = `Se crearon ${creadasOk.length} clase${creadasOk.length !== 1 ? 's' : ''} de ${deporte} — cada ${DIAS_SEMANA[diaSemana]} a las ${hora} hs.`;
 
-    if (saltadas.length > 0) {
-      const saltadasFormateadas = saltadas.map(f => { const [y,m,d]=f.split('-'); return `${d}/${m}/${y}`; }).join(', ');
-      mensaje += ` ⚠️ Se saltaron ${saltadas.length} fecha${saltadas.length !== 1 ? 's' : ''} por cancha ocupada: ${saltadasFormateadas}.`;
-      mostrarAlerta('warning', mensaje);
-    } else {
-      mostrarAlerta('exito', mensaje);
-    }
+        if (saltadas.length > 0) {
+          const saltadasFormateadas = saltadas.map(f => { const [y,m,d]=f.split('-'); return `${d}/${m}/${y}`; }).join(', ');
+          mensaje += ` ⚠️ Se saltaron ${saltadas.length} fecha${saltadas.length !== 1 ? 's' : ''} por cancha ocupada: ${saltadasFormateadas}.`;
+          mostrarAlerta('warning', mensaje);
+        } else {
+          mostrarAlerta('exito', mensaje);
+        }
 
     // Limpiar formulario
-    ['deporte','cancha','fechaDesde','fechaHasta','hora','cupo','precio'].forEach(id => {
-      document.getElementById(id).value = '';
-    });
-    document.getElementById('previewRango').style.display = 'none';
+        ['deporte','cancha','fechaDesde','fechaHasta','hora','cupo','precio'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        document.getElementById('previewRango').style.display = 'none';
 
-  } catch (e) {
-    mostrarAlerta('fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
-  }
-}
+      } catch (e) {
+        mostrarAlerta('fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
+      }
+    }
     // ── Helpers de formato ─────────────────────────────────────
 
     function formatearFecha(fechaISO) {
@@ -1005,8 +1005,8 @@ async function guardarModificacion() {
   try {
     // ── Chequeo 1: reservas activas ────────────────────────────
     const resReservas  = await fetch(`${API_URL}/reservas?claseId=${claseEditando.id}`);
-const reservas     = await resReservas.json();
-const cantReservas = reservas.filter(r => r.tipo !== 'espera').length;
+    const reservas     = await resReservas.json();
+    const cantReservas = reservas.filter(r => r.tipo !== 'espera').length;
 
     if (cantReservas > 0) {
       alerta.textContent = `No se puede modificar la clase porque tiene ${cantReservas} reserva${cantReservas !== 1 ? 's' : ''} activa${cantReservas !== 1 ? 's' : ''}.`;
