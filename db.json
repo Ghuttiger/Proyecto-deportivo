@@ -31,154 +31,99 @@
     {
       "deporte": "Fútbol",
       "cancha": "Bvs0Ru56yoA",
-      "fecha": "2026-06-09",
-      "hora": "14:00",
-      "cupos": 20,
-      "cuposMax": 20,
-      "precio": 0.01,
+      "fecha": "2026-07-01",
+      "hora": "07:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.05,
       "canchero": "admin@atletico.com",
-      "creadaEn": "2026-06-06T21:29:49.579Z",
-      "id": "1yq_xadef3k"
+      "creadaEn": "2026-06-24T17:17:08.787Z",
+      "id": "uJBwdGlVR28"
     },
     {
       "deporte": "Fútbol",
-      "cancha": "cancha2",
-      "fecha": "2026-06-13",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-02",
       "hora": "07:00",
-      "cupos": 20,
-      "cuposMax": 20,
+      "cupos": 1,
+      "cuposMax": 1,
       "precio": 0.01,
       "canchero": "admin@atletico.com",
-      "creadaEn": "2026-06-06T21:29:49.579Z",
-      "id": "1yq_xlri60k"
+      "creadaEn": "2026-06-24T22:12:30.537Z",
+      "id": "JT1ic7errjs"
     },
     {
       "deporte": "Fútbol",
-      "cancha": "cancha1",
-      "fecha": "2026-06-13",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-09",
       "hora": "07:00",
-      "cupos": 20,
-      "cuposMax": 20,
+      "cupos": 1,
+      "cuposMax": 1,
       "precio": 0.01,
       "canchero": "admin@atletico.com",
-      "creadaEn": "2026-06-06T21:41:10.286Z",
-      "id": "Rs6i10hEJGs"
-    },
-    {
-      "deporte": "Yoga",
-      "cancha": "cancha3",
-      "fecha": "2026-06-14",
-      "hora": "09:00",
-      "cupos": 20,
-      "cuposMax": 20,
-      "precio": 0.01,
-      "canchero": "admin@atletico.com",
-      "creadaEn": "2026-06-06T21:41:10.286Z",
-      "id": "PFIEJFkfs"
+      "creadaEn": "2026-06-24T22:12:31.937Z",
+      "id": "pdPs1yEu0yw"
     },
     {
       "deporte": "Fútbol",
-      "cancha": "cancha1",
-      "fecha": "2026-06-18",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-16",
       "hora": "07:00",
-      "cupos": 20,
-      "cuposMax": 20,
+      "cupos": 1,
+      "cuposMax": 1,
       "precio": 0.01,
       "canchero": "admin@atletico.com",
-      "creadaEn": "2026-06-11T19:25:15.235Z",
-      "id": "BY_aoq7Fyec"
-    },
-    {
-      "deporte": "natacion",
-      "cancha": "S2Vv_5UM_U8",
-      "fecha": "2026-06-23",
-      "hora": "07:00",
-      "cupos": 40,
-      "cuposMax": 40,
-      "precio": 0.01,
-      "canchero": "admin@atletico.com",
-      "creadaEn": "2026-06-16T21:54:20.568Z",
-      "id": "LLMrwJY3RGs"
+      "creadaEn": "2026-06-24T22:12:32.918Z",
+      "id": "-S5Uigh8QGI"
     }
   ],
   "reservas": [
     {
-      "id": "1mta3bwoSSs",
-      "claseId": "1yq_xadef3k",
+      "id": "Hm2Am2fj2JY",
+      "claseId": "uJBwdGlVR28",
       "deporte": "Fútbol",
-      "cancha": "cancha2",
-      "fecha": "2026-06-13",
-      "hora": "14:00",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-01",
+      "hora": "07:00",
       "tipo": "eventual",
       "email": "cliente@cliente2.com",
       "nombre": "goka",
-      "precioClase": 0.01,
+      "precioClase": 0.05,
       "cantidadClases": 4,
-      "totalPagado": 0.02,
-      "idPago1": "163298205142",
+      "totalPagado": 0.1,
+      "idPago1": "165673505122",
       "idPago2": null,
       "estadoPago": "Señado"
     }
   ],
-  "notificaciones": [
+  "lista-espera": [
     {
-      "email": "cliente@cliente2.com",
-      "mensaje": "La clase de Fútbol del 2026-06-13 a las 08:00 hs fue cancelada.",
-      "leida": true,
-      "fecha": "2026-06-06T20:25:29.469Z",
-      "id": "AtHbBDHHiZs"
-    },
-    {
-      "email": "cliente@cliente2.com",
-      "mensaje": "La clase de Fútbol del 2026-06-13 a las 07:00 hs fue cancelada.",
-      "leida": true,
-      "fecha": "2026-06-06T21:14:06.534Z",
-      "id": "gIpbnC7vAJE"
-    }
-  ],
-  "cancelaciones": [],
-  "creditos": [
-    {
-      "idUD": "Fútbol-14223669",
-      "dni": "14223669",
+      "id": "zVto8c8Gklk",
+      "claseId": "uJBwdGlVR28",
       "deporte": "Fútbol",
-      "creditos": 35,
-      "id": "VSjUPgW9ufI"
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-01",
+      "hora": "07:00",
+      "email": "admin@atletico.com",
+      "nombre": "Administrador",
+      "posicion": 1,
+      "fechaInscripcion": "2026-06-25T00:02:39.102Z",
+      "estadoVacante": null,
+      "tsNotificacion": null
     }
   ],
+  "notificaciones": [],
+  "cancelaciones": [],
+  "creditos": [],
   "penalizaciones": [],
   "pagos": [
     {
-      "idPago": "162491141931",
+      "idPago": "165673505122",
       "dni": "14223669",
-      "totalPagado": 0.02,
-      "idClase": "PFIEJFkfs",
-      "idReserva": "PFIEJFkfs-cliente@cliente2.com-2026-06-09-13:08",
-      "id": "ABAoub4JRxU"
-    },
-    {
-      "idPago": "163296444818",
-      "dni": "14223669",
-      "totalPagado": 0.02,
-      "idClase": "1yq_xadef3k",
-      "idReserva": "1yq_xadef3k-cliente@cliente2.com-2026-06-09-13:17",
-      "id": "og-ydikVGmA"
-    },
-    {
-      "idPago": "162493851269",
-      "dni": "14223669",
-      "totalPagado": 0.02,
-      "idClase": "1yq_xadef3k",
-      "idReserva": "1yq_xadef3k-cliente@cliente2.com-2026-06-09-13:22",
-      "id": "6LxZfgCbQng"
-    },
-    {
-      "idPago": "163298205142",
-      "dni": "14223669",
-      "totalPagado": 0.02,
-      "idClase": "1yq_xadef3k",
-      "idReserva": "1yq_xadef3k-cliente@cliente2.com-2026-06-09-13:28",
-      "id": "tPxXcrtV_-c"
+      "totalPagado": 0.1,
+      "idClase": "uJBwdGlVR28",
+      "idReserva": "uJBwdGlVR28-cliente@cliente2.com-2026-06-24-20:14",
+      "id": "6wK4Vcd1YJk"
     }
   ],
   "deportes": [

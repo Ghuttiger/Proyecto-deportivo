@@ -370,57 +370,45 @@
 
 
   <!-- ═══ PANEL: CREAR CLASE ═══ -->
-  <div class="contenido" id="panelCrear">
+<div class="contenido" id="panelCrear" style="display:block">
 
-    <!-- Reglas de negocio visibles para el usuario -->
-    <div class="reglas-box" style="margin-bottom: 1.25rem;">
-      <div class="reglas-titulo">📋 Reglas para crear clases en rango</div>
-      <div class="regla-item">
-        <span class="regla-icono">🔁</span>
-        <span>Seleccioná un rango de fechas. Se crean clases para el mismo día de la semana (ej: todos los martes) dentro del rango.</span>
-      </div>
-      <div class="regla-item">
-        <span class="regla-icono">🏟️</span>
-        <span>Cada fecha se verifica individualmente. Si la cancha está ocupada ese día, esa clase se saltea y se avisa al final.</span>
-      </div>
-      <div class="regla-item">
-        <span class="regla-icono">💰</span>
-        <span>El precio es obligatorio. No puede dejarse vacío.</span>
-      </div>
-      <div class="regla-item">
-        <span class="regla-icono">📅</span>
-        <span>Solo se pueden crear clases con más de 7 días de anticipación desde hoy.</span>
-      </div>
+  <div class="reglas-box" style="margin-bottom: 1.25rem;">
+    <div class="reglas-titulo">📋 Reglas para crear clases en rango</div>
+    <div class="regla-item">
+      <span class="regla-icono">🔁</span>
+      <span>Seleccioná un rango de fechas. Se crean clases para el mismo día de la semana (ej: todos los martes) dentro del rango.</span>
+    </div>
+    <div class="regla-item">
+      <span class="regla-icono">🏟️</span>
+      <span>Cada fecha se verifica individualmente. Si la cancha está ocupada ese día, esa clase se saltea y se avisa al final.</span>
+    </div>
+    <div class="regla-item">
+      <span class="regla-icono">💰</span>
+      <span>El precio es obligatorio. No puede dejarse vacío.</span>
+    </div>
+    <div class="regla-item">
+      <span class="regla-icono">📅</span>
+      <span>Solo se pueden crear clases con más de 7 días de anticipación desde hoy.</span>
+    </div>
+  </div>
+
+  <div class="form-crear">
+    <div class="campo">
+      <label for="deporte">Deporte <span class="requerido">*</span></label>
+      <select id="deporte">
+        <option value="">Seleccioná un deporte</option>
+      </select>
+      <span class="mensaje-error" id="errorDeporte">Seleccioná un deporte.</span>
     </div>
 
-    <!-- ══════════════════════════════════════════════════════════
-         HU: Crear clase
-         Escenario 1 → creación exitosa
-         Escenario 2 → cancha ocupada en esa fecha y hora
-         Escenario 3 → campo precio vacío (o cualquier campo faltante)
-         Reglas:
-           · La cancha no puede estar ocupada
-           · Toda clase debe tener precio
-           · Fecha debe ser posterior a los 7 días siguientes
-    ══════════════════════════════════════════════════════════ -->
-    <div class="form-crear">
-      <div class="campo">
-        <label for="deporte">Deporte <span class="requerido">*</span></label>
-        <select id="deporte">
-          <option value="">Seleccioná un deporte</option>
-        </select>
-        <span class="mensaje-error" id="errorDeporte">Seleccioná un deporte.</span>
-      </div>
+    <div class="campo">
+      <label for="cancha">Cancha <span class="requerido">*</span></label>
+      <select id="cancha">
+        <option value="">Seleccioná una cancha</option>
+      </select>
+      <span class="mensaje-error" id="errorCancha">Seleccioná una cancha.</span>
+    </div>
 
-      <div class="campo">
-        <label for="cancha">Cancha <span class="requerido">*</span></label>
-        <select id="cancha">
-          <option value="">Seleccioná una cancha</option>
-        </select>
-        <span class="mensaje-error" id="errorCancha">Seleccioná una cancha.</span>
-      </div>
-
-      <!-- REEMPLAZA el campo-fila de fecha/hora por esto: -->
     <div class="campo-fila">
       <div class="campo">
         <label for="fechaDesde">Desde <span class="requerido">*</span></label>
@@ -434,7 +422,6 @@
       </div>
     </div>
 
-<!-- Preview de fechas generadas -->
     <div id="previewRango" style="display:none; background:rgba(200,240,68,0.05); border:1px solid rgba(200,240,68,0.15); border-radius:10px; padding:1rem; margin-top:-0.25rem;">
       <div style="font-family:'Barlow Condensed',sans-serif; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(200,240,68,0.6); margin-bottom:0.5rem;">Clases a generar</div>
       <div id="previewDiaBadge" style="display:inline-block; font-family:'Barlow Condensed',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; background:rgba(200,240,68,0.12); color:var(--acento); padding:3px 10px; border-radius:4px; margin-bottom:0.5rem;"></div>
@@ -461,33 +448,27 @@
       </div>
     </div>
 
-      <div class="campo-fila">
-        <div class="campo">
-          <label for="cupo">Cupo máximo <span class="requerido">*</span></label>
-          <input type="number" id="cupo" placeholder="Ej: 20" min="1" max="100" />
-          <span class="mensaje-error" id="errorCupo">Ingresá un cupo válido.</span>
-        </div>
-        <div class="campo">
-          <!-- Regla de negocio: precio obligatorio -->
-          <label for="precio">Precio ($) <span class="requerido">*</span></label>
-          <input type="number" id="precio" placeholder="Ej: 5000" min="1" />
-          <span class="precio-hint">No puede dejarse vacío.</span>
-          <span class="mensaje-error" id="errorPrecio">El precio es obligatorio.</span>
-        </div>
-      </div>
-
-      <div class="alerta" id="alertaCrear"></div>
-
-      <button class="btn-crear" onclick="crearClase()">Crear clase</button>
-
+    <div class="campo">
+      <label for="precio">Precio ($) <span class="requerido">*</span></label>
+      <input type="number" id="precio" placeholder="Ej: 5000" min="1" />
+      <span class="precio-hint">No puede dejarse vacío.</span>
+      <span class="mensaje-error" id="errorPrecio">El precio es obligatorio.</span>
     </div>
-  </div>
+
+    <div class="alerta" id="alertaCrear"></div>
+
+    <button class="btn-crear" onclick="crearClase()">Crear clase</button>
+
+  </div><!-- cierra form-crear -->
+
+</div><!-- cierra #panelCrear -->
 
 
   <!-- ═══ PANEL: MIS CLASES ═══ -->
   <div class="contenido" id="panelMisClases" style="display:none">
     <div id="listaMisClases"></div>
   </div>
+</div>
 
   <!-- MODAL EDITAR CLASE -->
 <div class="modal-overlay" id="modalEditar" onclick="cerrarModalEditar(event)">
@@ -548,22 +529,20 @@
   <script src="config.js"></script>
   <script>
 
-    // ── Sesión ─────────────────────────────────────────────────
-    // Solo el canchero puede acceder a esta página
-    limitarAccesoPorRol('canchero');
-    let CLASES_CANCHERO = [];
+    document.addEventListener('DOMContentLoaded', () => {
+  limitarAccesoPorRol('canchero');
+  
+  const btn = document.getElementById('btnMenu');
+  const menu = document.getElementById('menuMobile');
 
-    // Burger menu ─────────────────────────────────────────────────
-    const btn = document.getElementById('btnMenu');
-    const menu = document.getElementById('menuMobile');
+  activarFuncionesPorRol();
+  cargarDeportes();
+  cargarCanchas();
+  btn.addEventListener('click', () => {
+    menu.classList.toggle('abierto');
+  });
+});
 
-    activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
-    cargarDeportes();
-    cargarCanchas();
-
-    btn.addEventListener('click', () => {
-      menu.classList.toggle('abierto');
-    });
 
     function cerrarMenu() {
       menu.classList.remove('abierto');
@@ -723,6 +702,7 @@
             body: JSON.stringify({
               deporte,
               cancha,
+              canchaName: formatearCancha(cancha),  // nombre, para mostrar
               fecha,
               hora,
               cupos:    Number(cupo),
@@ -780,13 +760,12 @@
   cont.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
 
   try {
-    const resClases   = await fetch(`${API_URL}/clases?canchero=${encodeURIComponent(sesion.email)}`);
-    const clases      = await resClases.json();
-    CLASES_CANCHERO = clases;
+    const resClases     = await fetch(`${API_URL}/clases?canchero=${encodeURIComponent(sesion.email)}`);
+    const clases        = await resClases.json();
+    CLASES_CANCHERO     = clases;
 
-    // Cargar reservas para calcular cupos reales
-    const resReservas    = await fetch(`${API_URL}/reservas`);
-    const todasReservas  = await resReservas.json();
+    const resReservas   = await fetch(`${API_URL}/reservas`);
+    const todasReservas = await resReservas.json();
 
     if (clases.length === 0) {
       cont.innerHTML = `
@@ -800,7 +779,7 @@
     clases.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
 
     cont.innerHTML = clases.map(c => {
-      const reservasDeClase = todasReservas.filter(r => r.claseId === c.id && r.tipo !== 'espera');
+      const reservasDeClase = todasReservas.filter(r => String(r.claseId) === String(c.id) && r.tipo !== 'espera');
       const cuposOcupados   = reservasDeClase.length;
       const cuposRestantes  = c.cuposMax - cuposOcupados;
 
