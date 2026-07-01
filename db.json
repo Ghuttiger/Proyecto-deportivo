@@ -27,13 +27,71 @@
       "id": "UrzTV1dhMlA"
     }
   ],
+  "clasesMadres": [
+    {
+      "id": "uJBwdGlVR284543",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "dia": "Jueves",
+      "hora": "07:00",
+      "canchero": "admin@atletico.com"
+    },
+    {
+      "id": "uJBwdGlVR2ghj8",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "dia": "Miércoles",
+      "hora": "07:00",
+      "canchero": "admin@atletico.com"
+    }
+  ],
   "clases": [
     {
+      "claseMadreId": "uJBwdGlVR2ghj8",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-06-24",
+      "hora": "07:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.05,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-24T17:17:08.787Z",
+      "id": "hfhgfhf"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR2ghj8",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-08",
+      "hora": "07:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.05,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-24T17:17:08.787Z",
+      "id": "fghfghgfh"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR2ghj8",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-15",
+      "hora": "07:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.05,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-24T17:17:08.787Z",
+      "id": "vnbvnvbnv"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR2ghj8",
       "deporte": "Fútbol",
       "cancha": "Bvs0Ru56yoA",
       "fecha": "2026-07-01",
       "hora": "07:00",
-      "cupos": 1,
+      "cupos": 2,
       "cuposMax": 1,
       "precio": 0.05,
       "canchero": "admin@atletico.com",
@@ -41,37 +99,79 @@
       "id": "uJBwdGlVR28"
     },
     {
+      "claseMadreId": "uJBwdGlVR284543",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-06-04",
+      "hora": "07:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.02,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-24T22:12:30.537Z",
+      "id": "JT1ic7errjsdsf"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR284543",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-09",
+      "hora": "07:00",
+      "cupos": 0,
+      "cuposMax": 1,
+      "precio": 0.02,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-24T22:12:30.537Z",
+      "id": "fghfghgfhfgh"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR284543",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-06-11",
+      "hora": "07:00",
+      "cupos": 6,
+      "cuposMax": 1,
+      "precio": 0.02,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-24T22:12:30.537Z",
+      "id": "JT1ic7errjsdsf2"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR284543",
       "deporte": "Fútbol",
       "cancha": "Bvs0Ru56yoA",
       "fecha": "2026-07-02",
       "hora": "07:00",
-      "cupos": 1,
+      "cupos": 3,
       "cuposMax": 1,
-      "precio": 0.01,
+      "precio": 0.02,
       "canchero": "admin@atletico.com",
       "creadaEn": "2026-06-24T22:12:30.537Z",
       "id": "JT1ic7errjs"
     },
     {
+      "claseMadreId": "uJBwdGlVR284543",
       "deporte": "Fútbol",
       "cancha": "Bvs0Ru56yoA",
       "fecha": "2026-07-09",
       "hora": "07:00",
-      "cupos": 1,
+      "cupos": 4,
       "cuposMax": 1,
-      "precio": 0.01,
+      "precio": 0.02,
       "canchero": "admin@atletico.com",
       "creadaEn": "2026-06-24T22:12:31.937Z",
       "id": "pdPs1yEu0yw"
     },
     {
+      "claseMadreId": "uJBwdGlVR284543",
       "deporte": "Fútbol",
       "cancha": "Bvs0Ru56yoA",
       "fecha": "2026-07-16",
       "hora": "07:00",
-      "cupos": 1,
+      "cupos": 8,
       "cuposMax": 1,
-      "precio": 0.01,
+      "precio": 0.02,
       "canchero": "admin@atletico.com",
       "creadaEn": "2026-06-24T22:12:32.918Z",
       "id": "-S5Uigh8QGI"
@@ -79,21 +179,68 @@
   ],
   "reservas": [
     {
-      "id": "Hm2Am2fj2JY",
-      "claseId": "uJBwdGlVR28",
+      "id": "1T-oXZOr3Bw",
+      "claseId": "hfhgfhf",
       "deporte": "Fútbol",
       "cancha": "Bvs0Ru56yoA",
-      "fecha": "2026-07-01",
+      "fecha": "2026-06-24",
       "hora": "07:00",
       "tipo": "eventual",
       "email": "cliente@cliente2.com",
       "nombre": "goka",
       "precioClase": 0.05,
-      "cantidadClases": 4,
-      "totalPagado": 0.1,
-      "idPago1": "165673505122",
+      "totalPagado": 0,
+      "idPago1": null,
       "idPago2": null,
-      "estadoPago": "Señado"
+      "estadoPago": "Pagado"
+    },
+    {
+      "claseId": "JT1ic7errjsdsf2",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-06-11",
+      "hora": "07:00",
+      "email": "cliente@cliente2.com",
+      "enombre": "goka",
+      "tipo": "eventual",
+      "precioClase": 0.02,
+      "totalPagado": 0,
+      "idPago1": null,
+      "idPago2": null,
+      "estadoPago": "Pagado",
+      "id": "JnRQbY8is6Y"
+    },
+    {
+      "claseId": "JT1ic7errjsdsf",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-06-04",
+      "hora": "07:00",
+      "email": "cliente@cliente2.com",
+      "enombre": "goka",
+      "tipo": "eventual",
+      "precioClase": 0.02,
+      "totalPagado": 0,
+      "idPago1": null,
+      "idPago2": null,
+      "estadoPago": "Pagado",
+      "id": "1zSyzMNJnZ8"
+    },
+    {
+      "id": "H-aagaFbOuQ",
+      "claseId": "fghfghgfhfgh",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-09",
+      "hora": "07:00",
+      "tipo": "eventual",
+      "email": "cliente@cliente2.com",
+      "nombre": "goka",
+      "precioClase": 0.02,
+      "totalPagado": 0.02,
+      "idPago1": "165757407289",
+      "idPago2": "165775042429",
+      "estadoPago": "Pagado"
     }
   ],
   "lista-espera": [
@@ -113,9 +260,89 @@
     }
   ],
   "notificaciones": [],
-  "cancelaciones": [],
-  "creditos": [],
-  "penalizaciones": [],
+  "cancelaciones": [
+    {
+      "deporte": "Fútbol",
+      "tipo": "eventual",
+      "nombre": "goka",
+      "email": "cliente@cliente2.com",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-06-04",
+      "hora": "07:00",
+      "fechaCancelacion": "2026-07-01T10:54:32.109Z",
+      "id": "IPa2FMTN8QQ"
+    }
+  ],
+  "asistencias": [
+    {
+      "claseId": "hfhgfhf",
+      "alumnos": [
+        "cliente@cliente2.com"
+      ],
+      "asistencias": [
+        "P"
+      ],
+      "codigo": "46503",
+      "id": "lGzBGmticWk"
+    },
+    {
+      "claseId": "uJBwdGlVR28",
+      "alumnos": [],
+      "asistencias": [],
+      "codigo": "25189",
+      "id": "1wpbOrSkM-Y"
+    },
+    {
+      "claseId": "JT1ic7errjsdsf",
+      "alumnos": [
+        "cliente@cliente2.com"
+      ],
+      "asistencias": [
+        "P"
+      ],
+      "codigo": "40954",
+      "id": "lxWU2dwC4s0"
+    },
+    {
+      "claseId": "JT1ic7errjsdsf2",
+      "alumnos": [
+        "cliente@cliente2.com"
+      ],
+      "asistencias": [
+        "A"
+      ],
+      "codigo": "30354",
+      "id": "23ex2S-CpPQ"
+    }
+  ],
+  "clasesAFavor": [
+    {
+      "claseMadreId": "uJBwdGlVR2ghj8",
+      "dni": "14223669",
+      "contador": 3,
+      "id": "B5nauB1reZc"
+    }
+  ],
+  "penalizaciones": [
+    {
+      "claseMadreId": "uJBwdGlVR284543",
+      "dni": "14223669",
+      "contador": 1,
+      "id": "3d0GZaKkRX4"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR284543",
+      "dni": "14223669",
+      "contador": 1,
+      "id": "LEfA9jiHXjo"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR284543",
+      "dni": "14223669",
+      "contador": 1,
+      "id": "A4-lAc4GIwk"
+    }
+  ],
   "pagos": [
     {
       "idPago": "165673505122",
@@ -124,6 +351,39 @@
       "idClase": "uJBwdGlVR28",
       "idReserva": "uJBwdGlVR28-cliente@cliente2.com-2026-06-24-20:14",
       "id": "6wK4Vcd1YJk"
+    },
+    {
+      "idPago": "166262643548",
+      "dni": "14223669",
+      "totalPagado": 0.01,
+      "reservas": [
+        "JT1ic7errjs-cliente@cliente2.com"
+      ],
+      "cantidadReservas": 1,
+      "tipoPago": "reserva",
+      "id": "BNRc9UObp4w"
+    },
+    {
+      "idPago": "166506300676",
+      "dni": "14223669",
+      "totalPagado": 0.01,
+      "reservas": [
+        "pdPs1yEu0yw-cliente@cliente2.com"
+      ],
+      "cantidadReservas": 1,
+      "tipoPago": "reserva",
+      "id": "xGA1UAzx23o"
+    },
+    {
+      "idPago": "165775042429",
+      "dni": "14223669",
+      "totalPagado": 0.01,
+      "reservas": [
+        "H-aagaFbOuQ"
+      ],
+      "cantidadReservas": 1,
+      "tipoPago": "pagoTotal",
+      "id": "u24I44T7pIM"
     }
   ],
   "deportes": [

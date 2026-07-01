@@ -1,0 +1,4 @@
+que datos se necesitan de las canchas, cantidad maxima? deporte para la que se utiliza? o solo nombre
+que pasa con los usuarios que estaban en una clase y se cancela la clase
+que pasa si una clase tiene una cancha reservada para el dia y se pone en otro estado distinto de valida
+si se modifica una clase, que pasa con los clientes anotados, por ejemplo, el precio, si tiene otra clase esa fecha,etc

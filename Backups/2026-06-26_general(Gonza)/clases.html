@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="auth-check.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlético · Clases</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --verde: #1a7a4a;
+      --verde-claro: #25a864;
+      --negro: #0f1410;
+      --gris-oscuro: #1c2019;
+      --gris: #2e342a;
+      --gris-medio: #3a3f35;
+      --blanco: #ffffff;
+      --acento: #c8f044;
+      --error: #ff6b6b;
+      --warning: #ffc045;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--negro);
+      color: var(--blanco);
+      min-height: 100svh;
+      padding-bottom: 3rem;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15,20,16,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 0 1.25rem; height: 56px;
+    }
+
+    .nav-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem; font-weight: 800;
+      color: var(--acento); text-decoration: none;
+    }
+
+    .nav-usuario {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.82rem; color: rgba(255,255,255,0.55);
+    }
+
+    .btn-salir {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.55);
+      font-size: 0.75rem; padding: 5px 10px;
+      border-radius: 4px; cursor: pointer;
+      font-family: inherit; transition: all 0.2s;
+    }
+    .btn-salir:hover { background: rgba(255,255,255,0.12); color: var(--blanco); }
+
+    /* ── HEADER ── */
+    .page-header {
+      padding: 2rem 1.25rem 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .page-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--verde-claro); margin-bottom: 0.4rem;
+    }
+
+    .page-titulo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(1.8rem, 7vw, 2.5rem);
+      font-weight: 800; text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .page-titulo span { color: var(--acento); }
+
+    /* ── FILTRO DEPORTES ── */
+    .filtros {
+      padding: 1.25rem;
+      display: flex; gap: 0.5rem;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .filtros::-webkit-scrollbar { display: none; }
+
+    .filtro-btn {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 8px 16px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: transparent; color: rgba(255,255,255,0.5);
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .filtro-btn:hover {
+      border-color: rgba(255,255,255,0.3);
+      color: var(--blanco);
+    }
+
+    .filtro-btn.activo {
+      background: var(--acento);
+      border-color: var(--acento);
+      color: var(--negro);
+    }
+
+    /* ── LISTA DE CLASES ── */
+    .lista-container { padding: 0 1.25rem; }
+
+    .sin-clases {
+      display: none;
+      flex-direction: column; align-items: center;
+      text-align: center; padding: 3rem 1.5rem;
+      gap: 0.75rem;
+    }
+
+    .sin-clases.visible { display: flex; }
+
+    .sin-clases-icono { font-size: 2.5rem; opacity: 0.4; }
+
+    .sin-clases-texto {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.1rem; font-weight: 700;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .lista-clases {
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+
+    /* ── CARD DE CLASE ── */
+    .clase-card {
+      background: var(--gris-oscuro);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 1.25rem;
+      transition: border-color 0.2s;
+    }
+
+    .clase-card:hover { border-color: rgba(200,240,68,0.2); }
+
+    .clase-card-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; margin-bottom: 0.75rem;
+    }
+
+    .clase-deporte {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.2rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.02em;
+    }
+
+    .clase-precio {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem; font-weight: 800;
+      color: var(--acento);
+    }
+
+    .clase-info {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0.5rem; margin-bottom: 1rem;
+    }
+
+    .clase-dato {
+      display: flex; flex-direction: column; gap: 2px;
+    }
+
+    .clase-dato-label {
+      font-size: 0.65rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .clase-dato-valor {
+      font-size: 0.88rem; color: rgba(255,255,255,0.8);
+    }
+
+    .clase-card-footer {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .badge-cupos {
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 4px;
+    }
+
+    .badge-cupos.disponible {
+      background: rgba(37,168,100,0.15);
+      color: #5ee89a;
+      border: 1px solid rgba(37,168,100,0.25);
+    }
+
+    .badge-cupos.sin-cupo {
+      background: rgba(255,107,107,0.12);
+      color: var(--error);
+      border: 1px solid rgba(255,107,107,0.2);
+    }
+
+    /* ── BOTONES DE RESERVA ── */
+    .btns-reserva {
+      display: flex; gap: 0.5rem; flex-wrap: wrap;
+    }
+
+    .btn-eventual {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 8px 14px; border-radius: 6px;
+      border: none; cursor: pointer;
+      background: var(--acento); color: var(--negro);
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn-eventual:hover { background: #d9f55a; transform: translateY(-1px); }
+
+    .btn-abono {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 8px 14px; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      background: transparent; color: rgba(255,255,255,0.7);
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-abono:hover {
+      border-color: var(--verde-claro);
+      color: var(--verde-claro);
+    }
+
+    .btn-espera {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 8px 14px; border-radius: 6px;
+      border: 1px solid rgba(255,192,69,0.3);
+      cursor: pointer;
+      background: rgba(255,192,69,0.08);
+      color: var(--warning);
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-espera:hover { background: rgba(255,192,69,0.15); }
+
+    /* ── BOTÓN DARSE DE BAJA ── */
+    .btn-baja-espera {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 8px 14px; border-radius: 6px;
+      border: 1px solid rgba(255,107,107,0.3);
+      cursor: pointer;
+      background: rgba(255,107,107,0.08);
+      color: var(--error);
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-baja-espera:hover { background: rgba(255,107,107,0.18); }
+
+    /* ── BADGE POSICIÓN ESPERA ── */
+    .badge-espera-pos {
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 4px;
+      background: rgba(255,192,69,0.1);
+      color: var(--warning);
+      border: 1px solid rgba(255,192,69,0.25);
+      white-space: nowrap;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.75);
+      align-items: flex-end; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.visible { display: flex; }
+
+    .modal {
+      background: var(--gris-oscuro);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px 16px 0 0;
+      padding: 1.5rem;
+      width: 100%; max-width: 480px;
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    .modal-handle {
+      width: 36px; height: 3px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px; margin: 0 auto 1.25rem;
+    }
+
+    .modal-titulo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem; font-weight: 800;
+      text-transform: uppercase; margin-bottom: 0.3rem;
+    }
+
+    .modal-subtitulo {
+      font-size: 0.82rem; color: rgba(255,255,255,0.45);
+      margin-bottom: 1.25rem; line-height: 1.5;
+    }
+
+    .modal-resumen {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px; padding: 1rem;
+      margin-bottom: 1.25rem;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .modal-dato-label {
+      font-size: 0.65rem; letter-spacing: 0.08em;
+      text-transform: uppercase; color: rgba(255,255,255,0.35);
+      margin-bottom: 2px;
+    }
+
+    .modal-dato-valor {
+      font-size: 0.9rem; font-weight: 500;
+    }
+
+    .modal-monto {
+      background: rgba(200,240,68,0.08);
+      border: 1px solid rgba(200,240,68,0.2);
+      border-radius: 10px; padding: 1rem;
+      text-align: center; margin-bottom: 1.25rem;
+    }
+
+    .modal-monto-label {
+      font-size: 0.7rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(200,240,68,0.6);
+      margin-bottom: 4px;
+    }
+
+    .modal-monto-valor {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem; font-weight: 800; color: var(--acento);
+    }
+
+    .modal-monto-detalle {
+      font-size: 0.75rem; color: rgba(255,255,255,0.35);
+      margin-top: 4px;
+    }
+
+    .modal-alerta {
+      padding: 10px 14px; border-radius: 8px;
+      font-size: 0.82rem; line-height: 1.5;
+      margin-bottom: 1rem; display: none;
+    }
+    .modal-alerta.exito {
+      background: rgba(37,168,100,0.15);
+      border: 1px solid rgba(37,168,100,0.3);
+      color: #5ee89a; display: block;
+    }
+    .modal-alerta.fallo {
+      background: rgba(255,107,107,0.12);
+      border: 1px solid rgba(255,107,107,0.25);
+      color: var(--error); display: block;
+    }
+    .modal-alerta.info {
+      background: rgba(255,192,69,0.08);
+      border: 1px solid rgba(255,192,69,0.25);
+      color: var(--warning); display: block;
+    }
+
+    .modal-botones {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+    }
+
+    .btn-confirmar {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 13px; border-radius: 8px;
+      border: none; cursor: pointer;
+      background: var(--acento); color: var(--negro);
+      transition: background 0.2s;
+    }
+    .btn-confirmar:hover { background: #d9f55a; }
+
+    .btn-cancelar-modal {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 13px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+      cursor: pointer;
+      background: transparent; color: rgba(255,255,255,0.6);
+      transition: all 0.2s;
+    }
+    .btn-cancelar-modal:hover {
+      border-color: rgba(255,255,255,0.35);
+      color: var(--blanco);
+    }
+
+    /* ── BOTÓN RECHAZAR (modal vacante) ── */
+    .btn-rechazar {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 13px; border-radius: 8px;
+      border: 1px solid rgba(255,107,107,0.3);
+      cursor: pointer;
+      background: rgba(255,107,107,0.08);
+      color: var(--error);
+      transition: all 0.2s;
+    }
+    .btn-rechazar:hover { background: rgba(255,107,107,0.18); }
+
+    /* ── COUNTDOWN VACANTE ── */
+    .vacante-countdown {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.6rem; font-weight: 800;
+      color: var(--warning); text-align: center;
+      letter-spacing: 0.04em;
+      padding: 0.5rem 0 0.25rem;
+    }
+    .vacante-countdown.urgente { color: var(--error); }
+    .vacante-countdown-label {
+      font-size: 0.65rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(255,255,255,0.35);
+      text-align: center; margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAV ═══ -->
+  <nav>
+  <a href="index.html" class="nav-logo">⚡ Atlético</a>
+  <ul class="nav-links">
+    <li><a href="index.html#actividades">Actividades</a></li>
+    <li><a href="index.html#horarios">Horarios</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+    <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
+    <li id="navAdmin" style="display:none"><a href="admin.html">Panel de control</a></li>
+    <li id="navReservas" style="display:none"><a href="reservas.html">Mis reservas</a></li>
+  </ul>
+  <div class="nav-usuario" id="navUsuario">
+    <span id="navNombre"></span>
+    <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+  </div>
+  <button class="hamburger" id="btnMenu" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+  </button>
+  </nav>
+
+  <!-- ═══ HEADER ═══ -->
+  <div class="page-header">
+    <div class="page-tag">Actividades</div>
+    <h1 class="page-titulo">Clases <span>disponibles</span></h1>
+  </div>
+
+  <!-- Menú mobile -->
+  <div class="menu-mobile" id="menuMobile">
+    <a href="#actividades" onclick="cerrarMenu()">Actividades</a>
+    <a href="#horarios" onclick="cerrarMenu()">Horarios</a>
+    <a href="#contacto" onclick="cerrarMenu()">Contacto</a>
+    <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
+    <a href="crear-clase.html" id="mobileCrearClase" style="display:none" onclick="cerrarMenu()">Crear clase</a>
+    <a href="reservas.html" id="mobileReservas" style="display:none" onclick="cerrarMenu()">Mis reservas</a>
+  </div>
+
+  <!-- ═══ FILTRO POR DEPORTE ═══ -->
+  <div class="filtros" id="filtros"></div>
+
+  <!-- ═══ LISTA DE CLASES ═══ -->
+  <div class="lista-container">
+    <div class="sin-clases" id="sinClases">
+      <div class="sin-clases-icono">🏷️</div>
+      <div class="sin-clases-texto" id="sinClasesTexto">No hay clases disponibles</div>
+    </div>
+    <div class="lista-clases" id="listaClases"></div>
+  </div>
+
+  <!-- ═══ MODAL DE RESERVA / ESPERA / VACANTE ═══ -->
+  <div class="modal-overlay" id="modalOverlay" onclick="cerrarModal(event)">
+    <div class="modal" id="modal">
+      <div class="modal-handle"></div>
+      <h2 class="modal-titulo" id="modalTitulo">Confirmar reserva</h2>
+      <p class="modal-subtitulo" id="modalSubtitulo"></p>
+
+      <!-- Countdown para vacante (HU2) -->
+      <div id="vacanteCdSection" style="display:none">
+        <div class="vacante-countdown" id="vacanteCountdown">30:00</div>
+        <div class="vacante-countdown-label">Tiempo para confirmar</div>
+      </div>
+
+      <div class="modal-resumen" id="modalResumen"></div>
+
+      <div class="modal-monto" id="modalMonto" style="display:none">
+        <div class="modal-monto-label" id="modalMontoLabel">Total a pagar</div>
+        <div class="modal-monto-valor" id="modalMontoValor"></div>
+        <div class="modal-monto-detalle" id="modalMontoDetalle"></div>
+      </div>
+
+      <div class="modal-alerta" id="modalAlerta"></div>
+
+      <div class="modal-botones" id="modalBotones">
+        <button class="btn-confirmar" id="btnConfirmar" onclick="confirmarReserva()">Confirmar</button>
+        <button class="btn-cancelar-modal" id="btnCancelarModal" onclick="cerrarModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="funciones.js"></script>
+  <script src="config.js"></script>
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+
+  <script>
+
+    // ── Mercado Pago ─────────────────────────────────────────────────
+
+    let mp;
+
+    async function cargarMercadoPago() {
+      const response = await fetch(`${PUERTO_8080}/public-key`);
+      const data = await response.json();
+      mp = new MercadoPago(data.publicKey, { locale: "es-AR" });
+    }
+
+
+    // ── Estado ─────────────────────────────────────────────────
+
+    const DEPORTES = ['Todos', 'Fútbol', 'Tenis', 'Pádel', 'Natación', 'Yoga', 'Volley'];
+    let CLASES            = [];
+    let deporteActivo     = 'Todos';
+    let claseSeleccionada = null;
+    let tipoReserva       = null;
+
+    // Para el modal de vacante (HU2)
+    let vacanteReservaId  = null;   // id de la reserva tipo 'espera' que recibió la vacante
+    let vacanteTimer      = null;   // referencia al setInterval del countdown
+    let vacanteExpira     = null;   // timestamp de expiración
+
+    // ── Burger ─────────────────────────────────────────────────
+
+    const btn  = document.getElementById('btnMenu');
+    const menu = document.getElementById('menuMobile');
+
+    activarFuncionesPorRol();
+
+    btn.addEventListener('click', () => menu.classList.toggle('abierto'));
+
+    function cerrarMenu() { menu.classList.remove('abierto'); }
+
+    // ── Sesión ─────────────────────────────────────────────────
+
+    function getReservas()          { return JSON.parse(localStorage.getItem('atletico_reservas') || '[]'); }
+    function guardarReservas(lista) { localStorage.setItem('atletico_reservas', JSON.stringify(lista)); }
+
+    // ════════════════════════════════════════════════════════════
+    // HU: VISUALIZAR CLASES DISPONIBLES
+    // ════════════════════════════════════════════════════════════
+
+    function renderFiltros() {
+      const cont = document.getElementById('filtros');
+      cont.innerHTML = '';
+      DEPORTES.forEach(dep => {
+        const b = document.createElement('button');
+        b.className   = 'filtro-btn' + (dep === deporteActivo ? ' activo' : '');
+        b.textContent = dep;
+        b.onclick = () => { deporteActivo = dep; renderFiltros(); renderClases(); };
+        cont.appendChild(b);
+      });
+    }
+
+    async function cargarClases() {
+      try {
+        const resClases     = await fetch(`${API_URL}/clases`);
+        CLASES = await resClases.json();
+
+        // Solo /reservas cuenta cupos — /lista-espera es una colección separada
+        const resReservas   = await fetch(`${API_URL}/reservas`);
+        const todasReservas = await resReservas.json();
+
+        CLASES = CLASES.map(clase => {
+          const ocupados = todasReservas.filter(r => r.claseId === clase.id).length;
+          return { ...clase, cupos: clase.cuposMax - ocupados };
+        });
+      } catch (e) {
+        CLASES = [];
+        console.error('Error al cargar clases:', e);
+      }
+      renderClases();
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // HU: LISTA DE ESPERA — helpers de tiempo
+    // ════════════════════════════════════════════════════════════
+
+    /**
+     * Devuelve true si faltan MÁS de 30 minutos para el inicio de la clase.
+     * La clase tiene fecha ("DD/MM/YYYY") y hora ("HH:MM").
+     */
+   function faltanMasDe30Min(clase) {
+      try {
+        let anio, mes, dia;
+        if (clase.fecha.includes('-')) {
+          // Formato ISO: YYYY-MM-DD
+          [anio, mes, dia] = clase.fecha.split('-').map(Number);
+        } else {
+          // Formato DD/MM/YYYY
+          [dia, mes, anio] = clase.fecha.split('/').map(Number);
+        }
+        const [hh, mm] = clase.hora.split(':').map(Number);
+        const inicio   = new Date(anio, mes - 1, dia, hh, mm, 0);
+        const diff     = inicio - Date.now();
+        return diff > 30 * 60 * 1000;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // HU: VISUALIZAR CLASES — render de cards
+    // ════════════════════════════════════════════════════════════
+
+    async function renderClases() {
+      const lista     = document.getElementById('listaClases');
+      const sinClases = document.getElementById('sinClases');
+      const sinTexto  = document.getElementById('sinClasesTexto');
+
+      // Reservas normales del usuario (para saber si ya está inscripto)
+      let reservas = [];
+      try {
+        const res = await fetch(`${API_URL}/reservas?email=${encodeURIComponent(sesion.email)}`);
+        reservas  = await res.json();
+      } catch (e) { reservas = []; }
+
+      // Inscripciones del usuario en lista de espera (colección separada)
+      let listaEspera = [];
+      try {
+        const res = await fetch(`${API_URL}/lista-espera?email=${encodeURIComponent(sesion.email)}`);
+        listaEspera = await res.json();
+      } catch (e) { listaEspera = []; }
+
+      const clasesFiltradas = deporteActivo === 'Todos'
+        ? CLASES
+        : CLASES.filter(c => c.deporte === deporteActivo);
+
+      lista.innerHTML = '';
+
+      if (clasesFiltradas.length === 0) {
+        sinClases.classList.add('visible');
+        sinTexto.textContent = deporteActivo === 'Todos'
+          ? 'No hay clases disponibles.'
+          : `No hay clases disponibles para ${deporteActivo}.`;
+        return;
+      }
+
+      sinClases.classList.remove('visible');
+
+      clasesFiltradas.forEach(clase => {
+        // ¿El usuario ya tiene una reserva en /reservas?
+        const reservaNormal = reservas.find(r => r.claseId === clase.id);
+        // ¿El usuario está en /lista-espera para esta clase?
+        const inscripcionEspera = listaEspera.find(r => r.claseId === clase.id);
+        const yaReservado   = !!reservaNormal;
+        const enEspera      = !!inscripcionEspera;
+        // Alias para el resto del template (posicion, id)
+        const reservaEspera = inscripcionEspera;
+        const sinCupo       = clase.cupos === 0;
+
+        // El botón de espera solo se muestra si la clase tiene cupo 0
+        // Y solo si faltan más de 30 min (HU1 — regla de negocio)
+        const puedeAnotarseEnEspera = sinCupo && faltanMasDe30Min(clase);
+
+        const card = document.createElement('div');
+        card.className = 'clase-card';
+        card.innerHTML = `
+          <div class="clase-card-header">
+            <div class="clase-deporte">${clase.deporte}</div>
+            <div class="clase-precio">$${clase.precio.toLocaleString('es-AR')}</div>
+          </div>
+          <div class="clase-info">
+            <div class="clase-dato">
+              <span class="clase-dato-label">Cancha</span>
+              <span class="clase-dato-valor">${clase.canchaName}</span>
+            </div>
+            <div class="clase-dato">
+              <span class="clase-dato-label">Fecha</span>
+              <span class="clase-dato-valor">${clase.fecha}</span>
+            </div>
+            <div class="clase-dato">
+              <span class="clase-dato-label">Horario</span>
+              <span class="clase-dato-valor">${clase.hora} hs</span>
+            </div>
+            <div class="clase-dato">
+              <span class="clase-dato-label">Cupos disponibles</span>
+              <span class="clase-dato-valor">${clase.cupos} / ${clase.cuposMax}</span>
+            </div>
+          </div>
+          <div class="clase-card-footer">
+            <span class="badge-cupos ${sinCupo ? 'sin-cupo' : 'disponible'}">
+              ${sinCupo ? 'Sin cupos' : `${clase.cupos} cupos`}
+            </span>
+            <div class="btns-reserva">
+              ${yaReservado
+                ? `<span style="font-size:0.78rem;color:rgba(255,255,255,0.35);font-style:italic">Ya estás inscripto</span>`
+                : enEspera
+                  ? `
+                    <span class="badge-espera-pos">⏳ Posición #${reservaEspera.posicion ?? '—'} en espera</span>
+                    <button class="btn-baja-espera" onclick="abrirModalBajaEspera('${clase.id}','${reservaEspera.id}')">Darse de baja</button>
+                  `
+                  : sinCupo
+                    ? puedeAnotarseEnEspera
+                      ? `<button class="btn-espera" onclick="abrirModal('${clase.id}','espera')">Lista de espera</button>`
+                      : `<span style="font-size:0.78rem;color:rgba(255,255,255,0.35);font-style:italic">Inscripción cerrada</span>`
+                    : `
+                      <button class="btn-eventual" onclick="abrirModal('${clase.id}','eventual')">Reserva eventual</button>
+                      <button class="btn-abono"    onclick="abrirModal('${clase.id}','abono')">Con abono</button>
+                    `
+              }
+            </div>
+          </div>
+        `;
+        lista.appendChild(card);
+      });
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // HU: RESERVAR / ESPERA — modal principal
+    // ════════════════════════════════════════════════════════════
+
+    function abrirModal(claseId, tipo) {
+      const clase = CLASES.find(c => c.id === claseId);
+      if (!clase) return;
+
+      // ── HU1 Escenario 2: plazo cerrado para espera ───────────
+      if (tipo === 'espera' && !faltanMasDe30Min(clase)) {
+        const overlay = document.getElementById('modalOverlay');
+        const alerta  = document.getElementById('modalAlerta');
+
+        document.getElementById('modalTitulo').textContent   = 'Lista de espera';
+        document.getElementById('modalSubtitulo').textContent = '';
+        document.getElementById('modalResumen').innerHTML     = '';
+        document.getElementById('modalMonto').style.display   = 'none';
+        document.getElementById('vacanteCdSection').style.display = 'none';
+        document.getElementById('modalBotones').style.display = 'none';
+
+        alerta.textContent = 'El plazo de inscripción para esta clase ya está cerrado (faltan 30 minutos o menos para el inicio).';
+        alerta.className   = 'modal-alerta fallo';
+
+        overlay.classList.add('visible');
+        return;
+      }
+
+      claseSeleccionada = clase;
+      tipoReserva       = tipo;
+
+      const overlay = document.getElementById('modalOverlay');
+      const alerta  = document.getElementById('modalAlerta');
+      alerta.className  = 'modal-alerta';
+      alerta.textContent = '';
+
+      document.getElementById('vacanteCdSection').style.display = 'none';
+
+      document.getElementById('modalResumen').innerHTML = `
+        <div><div class="modal-dato-label">Deporte</div><div class="modal-dato-valor">${clase.deporte}</div></div>
+        <div><div class="modal-dato-label">Cancha</div><div class="modal-dato-valor">${clase.canchaName}</div></div>
+        <div><div class="modal-dato-label">Fecha</div><div class="modal-dato-valor">${clase.fecha}</div></div>
+        <div><div class="modal-dato-label">Horario</div><div class="modal-dato-valor">${clase.hora} hs</div></div>
+      `;
+
+      const montoDiv     = document.getElementById('modalMonto');
+      const montoValor   = document.getElementById('modalMontoValor');
+      const montoDetalle = document.getElementById('modalMontoDetalle');
+      const montoLabel   = document.getElementById('modalMontoLabel');
+      const botones      = document.getElementById('modalBotones');
+      const btnConfirmar = document.getElementById('btnConfirmar');
+      const btnCancelar  = document.getElementById('btnCancelarModal');
+
+      // Restaurar botón cancelar al texto por defecto
+      btnCancelar.textContent = 'Cancelar';
+      btnCancelar.className   = 'btn-cancelar-modal';
+      btnCancelar.onclick     = () => cerrarModal();
+
+      if (tipo === 'eventual') {
+        const senia = clase.precio / 2;
+        document.getElementById('modalTitulo').textContent    = 'Reserva eventual';
+        document.getElementById('modalSubtitulo').textContent = 'Se abona una seña del 50% para asegurar tu lugar.';
+        montoLabel.textContent   = 'Seña a pagar (50%)';
+        montoValor.textContent   = `$${senia.toLocaleString('es-AR')}`;
+        montoDetalle.textContent = `Precio total de la clase: $${clase.precio.toLocaleString('es-AR')}`;
+        btnConfirmar.textContent = 'Pagar con Mercado Pago';
+        montoDiv.style.display   = 'block';
+        botones.style.display    = 'grid';
+
+      } else if (tipo === 'abono') {
+        document.getElementById('modalTitulo').textContent    = 'Reserva con abono';
+        document.getElementById('modalSubtitulo').textContent = 'Se descuenta del pack mensual de tu abono.';
+        montoLabel.textContent   = 'Monto del abono';
+        montoValor.textContent   = `$${clase.precio.toLocaleString('es-AR')}`;
+        montoDetalle.textContent = 'Se registra como clase mensual abonada.';
+        btnConfirmar.textContent = 'Pagar con Mercado Pago';
+        montoDiv.style.display   = 'block';
+        botones.style.display    = 'grid';
+
+      } else if (tipo === 'espera') {
+        // ── HU1 Escenario 1: anotarse en lista de espera ────────
+        document.getElementById('modalTitulo').textContent    = 'Lista de espera';
+        document.getElementById('modalSubtitulo').textContent =
+          'La clase no tiene cupos. Te anotás en la lista y te notificamos si se libera uno.';
+        btnConfirmar.textContent = 'Anotarme';
+        montoDiv.style.display   = 'none';
+        botones.style.display    = 'grid';
+      }
+
+      overlay.classList.add('visible');
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // HU1 SALIR DE LISTA DE ESPERA — modal de baja
+    // ════════════════════════════════════════════════════════════
+
+    function abrirModalBajaEspera(claseId, reservaId) {
+      const clase = CLASES.find(c => c.id === claseId);
+      if (!clase) return;
+
+      claseSeleccionada = clase;
+      tipoReserva       = 'bajaEspera';
+
+      const overlay  = document.getElementById('modalOverlay');
+      const alerta   = document.getElementById('modalAlerta');
+      const botones  = document.getElementById('modalBotones');
+      const btnConf  = document.getElementById('btnConfirmar');
+      const btnCanc  = document.getElementById('btnCancelarModal');
+
+      alerta.className  = 'modal-alerta';
+      alerta.textContent = '';
+
+      document.getElementById('vacanteCdSection').style.display = 'none';
+      document.getElementById('modalMonto').style.display       = 'none';
+
+      document.getElementById('modalTitulo').textContent    = 'Darse de baja';
+      document.getElementById('modalSubtitulo').textContent =
+        'Vas a salir de la lista de espera. Los demás participantes subirán una posición.';
+
+      document.getElementById('modalResumen').innerHTML = `
+        <div><div class="modal-dato-label">Deporte</div><div class="modal-dato-valor">${clase.deporte}</div></div>
+        <div><div class="modal-dato-label">Cancha</div><div class="modal-dato-valor">${clase.canchaName}</div></div>
+        <div><div class="modal-dato-label">Fecha</div><div class="modal-dato-valor">${clase.fecha}</div></div>
+        <div><div class="modal-dato-label">Horario</div><div class="modal-dato-valor">${clase.hora} hs</div></div>
+      `;
+
+      btnConf.textContent = 'Darse de baja';
+      btnConf.onclick     = () => confirmarBajaEspera(reservaId);
+
+      btnCanc.textContent = 'Cancelar';
+      btnCanc.className   = 'btn-cancelar-modal';
+      btnCanc.onclick     = () => cerrarModal();
+
+      botones.style.display = 'grid';
+      overlay.classList.add('visible');
+    }
+
+    /**
+     * HU1 — Baja exitosa de lista de espera (Escenario 1)
+     * Elimina la reserva de espera y reordena posiciones del resto.
+     */
+    async function confirmarBajaEspera(reservaId) {
+      const alerta  = document.getElementById('modalAlerta');
+      const botones = document.getElementById('modalBotones');
+      alerta.className  = 'modal-alerta';
+      alerta.textContent = '';
+
+      try {
+        // Obtener la inscripción de espera para saber su posición y claseId
+        const resGet = await fetch(`${API_URL}/lista-espera/${reservaId}`);
+        if (!resGet.ok) throw new Error('No se encontró la inscripción en lista de espera.');
+        const inscripcionBaja = await resGet.json();
+
+        const posicionBaja = inscripcionBaja.posicion;
+        const claseIdBaja  = inscripcionBaja.claseId;
+
+        // Eliminar la inscripción de /lista-espera
+        const resDel = await fetch(`${API_URL}/lista-espera/${reservaId}`, { method: 'DELETE' });
+        if (!resDel.ok) throw new Error('Error al dar de baja.');
+
+        // Reordenar: todas las inscripciones con posición mayor bajan 1
+        const resLista   = await fetch(`${API_URL}/lista-espera?claseId=${claseIdBaja}`);
+        const listaResto = await resLista.json();
+
+        const actualizaciones = listaResto
+          .filter(r => r.posicion > posicionBaja)
+          .map(r =>
+            fetch(`${API_URL}/lista-espera/${r.id}`, {
+              method:  'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body:    JSON.stringify({ posicion: r.posicion - 1 })
+            })
+          );
+        await Promise.all(actualizaciones);
+
+        alerta.textContent = '✓ Te diste de baja de la lista de espera correctamente.';
+        alerta.className   = 'modal-alerta exito';
+        botones.style.display = 'none';
+
+        setTimeout(() => { cerrarModal(); cargarClases(); }, 1800);
+
+      } catch (e) {
+        alerta.textContent = e.message || 'Error al procesar la baja.';
+        alerta.className   = 'modal-alerta fallo';
+      }
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // HU2 — CONFIRMAR VACANTE (modal abierto desde notificación)
+    // El servidor debe llamar a: abrirModalVacante(reservaId, claseId, timestampNotificacion)
+    // ════════════════════════════════════════════════════════════
+
+    /**
+     * Abre el modal de vacante disponible.
+     * @param {string} reservaId          - id de la reserva 'espera' del usuario
+     * @param {string} claseId            - id de la clase
+     * @param {number} tsNotificacion     - Date.now() del momento de notificación
+     */
+    async function abrirModalVacante(reservaId, claseId, tsNotificacion) {
+      const clase = CLASES.find(c => c.id === claseId) || await fetchClase(claseId);
+      if (!clase) return;
+
+      vacanteReservaId = reservaId;
+      vacanteExpira    = tsNotificacion + 30 * 60 * 1000; // 30 min desde notificación
+      claseSeleccionada = clase;
+      tipoReserva       = 'vacante';
+
+      const overlay  = document.getElementById('modalOverlay');
+      const alerta   = document.getElementById('modalAlerta');
+      const botones  = document.getElementById('modalBotones');
+      const btnConf  = document.getElementById('btnConfirmar');
+      const btnCanc  = document.getElementById('btnCancelarModal');
+
+      alerta.className  = 'modal-alerta';
+      alerta.textContent = '';
+
+      document.getElementById('modalTitulo').textContent    = '¡Hay un cupo disponible!';
+      document.getElementById('modalSubtitulo').textContent =
+        'Se liberó un lugar en la clase. Tenés 30 minutos para confirmar y abonar.';
+
+      document.getElementById('modalResumen').innerHTML = `
+        <div><div class="modal-dato-label">Deporte</div><div class="modal-dato-valor">${clase.deporte}</div></div>
+        <div><div class="modal-dato-label">Cancha</div><div class="modal-dato-valor">${clase.canchaName}</div></div>
+        <div><div class="modal-dato-label">Fecha</div><div class="modal-dato-valor">${clase.fecha}</div></div>
+        <div><div class="modal-dato-label">Horario</div><div class="modal-dato-valor">${clase.hora} hs</div></div>
+      `;
+
+      document.getElementById('modalMonto').style.display = 'none';
+
+      // Countdown
+      const cdSection = document.getElementById('vacanteCdSection');
+      cdSection.style.display = 'block';
+      iniciarCountdownVacante();
+
+      // Botones: Confirmar reserva / Rechazar
+      btnConf.textContent = 'Confirmar reserva';
+      btnConf.onclick     = () => confirmarVacante();
+
+      btnCanc.textContent = 'Rechazar';
+      btnCanc.className   = 'btn-rechazar';
+      btnCanc.onclick     = () => rechazarVacante();
+
+      botones.style.display = 'grid';
+      overlay.classList.add('visible');
+    }
+
+    /** Countdown visual de 30 minutos para confirmar vacante */
+    function iniciarCountdownVacante() {
+      if (vacanteTimer) clearInterval(vacanteTimer);
+
+      function tick() {
+        const restante = vacanteExpira - Date.now();
+        const cdEl     = document.getElementById('vacanteCountdown');
+        if (!cdEl) { clearInterval(vacanteTimer); return; }
+
+        if (restante <= 0) {
+          clearInterval(vacanteTimer);
+          cdEl.textContent = '00:00';
+          cdEl.classList.add('urgente');
+          // HU2 Escenario 2: tiempo expirado → avanzar al siguiente
+          manejarVacanteExpirada();
+          return;
+        }
+
+        const min = String(Math.floor(restante / 60000)).padStart(2, '0');
+        const sec = String(Math.floor((restante % 60000) / 1000)).padStart(2, '0');
+        cdEl.textContent = `${min}:${sec}`;
+        if (restante < 5 * 60 * 1000) cdEl.classList.add('urgente');
+      }
+
+      tick();
+      vacanteTimer = setInterval(tick, 1000);
+    }
+
+    /**
+     * HU2 Escenario 1 — Confirmación exitosa de vacante.
+     * Verifica que no expiró, paga y asigna cupo.
+     */
+    async function confirmarVacante() {
+      const alerta  = document.getElementById('modalAlerta');
+      const botones = document.getElementById('modalBotones');
+      alerta.className  = 'modal-alerta';
+      alerta.textContent = '';
+
+      // Verificar plazo
+      if (Date.now() > vacanteExpira) {
+        alerta.textContent = 'El tiempo para confirmar venció. El cupo pasó al siguiente en la lista.';
+        alerta.className   = 'modal-alerta fallo';
+        botones.style.display = 'none';
+        clearInterval(vacanteTimer);
+        await avanzarListaEspera(vacanteReservaId, claseSeleccionada.id, 'expiracion');
+        return;
+      }
+
+      try {
+        // Verificar que la clase sigue existiendo y tiene cupo reservado para este usuario
+        const resClase = await fetch(`${API_URL}/clases/${claseSeleccionada.id}`);
+        if (!resClase.ok) throw new Error('La clase no existe o fue eliminada.');
+
+        // Redirigir a Mercado Pago con el total (no seña: es confirmación de vacante)
+        const responseMP = await fetch(`${PUERTO_8080}/create-preference`, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title:      claseSeleccionada.deporte,
+            quantity:   1,
+            unit_price: claseSeleccionada.precio,
+            metadata: {
+              claseId:        claseSeleccionada.id,
+              deporte:        claseSeleccionada.deporte,
+              cancha:         claseSeleccionada.cancha,
+              fecha:          claseSeleccionada.fecha,
+              hora:           claseSeleccionada.hora,
+              tipoReserva:    'vacante',
+              inscripcionEsperaId: vacanteReservaId,
+              dni:            String(sesion.dni || '').trim(),
+              email:          sesion.email,
+              nombre:         sesion.nombre,
+              precioClase:    claseSeleccionada.precio,
+              cantidadClases: 1,
+              totalPagado:    claseSeleccionada.precio
+            }
+          })
+        });
+
+        if (!responseMP.ok) throw new Error('Error al conectar con Mercado Pago.');
+
+        const dataMP = await responseMP.json();
+
+        localStorage.setItem('reserva_pendiente', JSON.stringify({
+          claseId:         claseSeleccionada.id,
+          deporte:         claseSeleccionada.deporte,
+          cancha:          claseSeleccionada.cancha,
+          fecha:           claseSeleccionada.fecha,
+          hora:            claseSeleccionada.hora,
+          tipo:            'vacante',
+          inscripcionEsperaId: vacanteReservaId,
+          email:           sesion.email,
+          nombre:          sesion.nombre,
+          precio:          claseSeleccionada.precio
+        }));
+
+        clearInterval(vacanteTimer);
+        window.location.href = dataMP.preference_url;
+
+      } catch (e) {
+        alerta.textContent = e.message || 'Error de conexión con el servidor.';
+        alerta.className   = 'modal-alerta fallo';
+      }
+    }
+
+    /**
+     * HU2 Escenario 3 — El usuario rechaza la vacante.
+     * Lo retira de la lista y notifica al siguiente sin esperar los 30 min.
+     */
+    async function rechazarVacante() {
+      const alerta  = document.getElementById('modalAlerta');
+      const botones = document.getElementById('modalBotones');
+      alerta.className  = 'modal-alerta';
+      alerta.textContent = '';
+
+      clearInterval(vacanteTimer);
+
+      try {
+        await avanzarListaEspera(vacanteReservaId, claseSeleccionada.id, 'rechazo');
+
+        alerta.textContent = 'Rechazaste el cupo. El siguiente en la lista será notificado.';
+        alerta.className   = 'modal-alerta info';
+        botones.style.display = 'none';
+
+        setTimeout(() => { cerrarModal(); cargarClases(); }, 2000);
+
+      } catch (e) {
+        alerta.textContent = 'Error al procesar el rechazo.';
+        alerta.className   = 'modal-alerta fallo';
+      }
+    }
+
+    /**
+     * HU2 Escenario 2 — Tiempo expirado: avanzar al siguiente automáticamente.
+     */
+    async function manejarVacanteExpirada() {
+      const alerta  = document.getElementById('modalAlerta');
+      const botones = document.getElementById('modalBotones');
+
+      alerta.textContent = 'El tiempo para confirmar venció. El cupo pasó al siguiente en la lista.';
+      alerta.className   = 'modal-alerta fallo';
+      botones.style.display = 'none';
+
+      try {
+        await avanzarListaEspera(vacanteReservaId, claseSeleccionada.id, 'expiracion');
+      } catch (e) {
+        console.error('Error al avanzar lista de espera:', e);
+      }
+    }
+
+    /**
+     * Elimina al usuario actual de la lista de espera y notifica al siguiente.
+     * El backend (webhook de MP o endpoint propio) debería manejar la notificación real;
+     * acá actualizamos el estado de la reserva para que el backend lo procese.
+     *
+     * @param {string} reservaId  - id de la reserva de espera que recibió la vacante
+     * @param {string} claseId    - id de la clase
+     * @param {string} motivo     - 'rechazo' | 'expiracion'
+     */
+    async function avanzarListaEspera(inscripcionId, claseId, motivo) {
+      // Eliminar la inscripción del usuario actual de /lista-espera
+      await fetch(`${API_URL}/lista-espera/${inscripcionId}`, { method: 'DELETE' });
+
+      // Obtener la lista activa restante, ordenada por posición
+      const resLista    = await fetch(`${API_URL}/lista-espera?claseId=${claseId}`);
+      const listaActiva = (await resLista.json())
+        .sort((a, b) => a.posicion - b.posicion);
+
+      // Reordenar posiciones (1, 2, 3…)
+      const actualizaciones = listaActiva.map((r, idx) =>
+        fetch(`${API_URL}/lista-espera/${r.id}`, {
+          method:  'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ posicion: idx + 1 })
+        })
+      );
+      await Promise.all(actualizaciones);
+
+      // Marcar al siguiente para ser notificado (el backend leerá este flag)
+      if (listaActiva.length > 0) {
+        await fetch(`${API_URL}/lista-espera/${listaActiva[0].id}`, {
+          method:  'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({
+            estadoVacante:  'pendiente_confirmacion',
+            tsNotificacion: Date.now()
+          })
+        });
+      }
+    }
+
+    // Helper para obtener una clase si no está en CLASES[]
+    async function fetchClase(claseId) {
+      try {
+        const res = await fetch(`${API_URL}/clases/${claseId}`);
+        return res.ok ? await res.json() : null;
+      } catch { return null; }
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // HU: RESERVAR CLASE — confirmarReserva (eventual / abono / espera)
+    // ════════════════════════════════════════════════════════════
+
+    async function confirmarReserva() {
+      const alerta  = document.getElementById('modalAlerta');
+      const botones = document.getElementById('modalBotones');
+      alerta.className  = 'modal-alerta';
+      alerta.textContent = '';
+
+      try {
+        // Verificar horario conflictivo (escenario 3)
+        const resHorario = await fetch(
+          `${API_URL}/reservas?email=${encodeURIComponent(sesion.email)}&fecha=${claseSeleccionada.fecha}&hora=${claseSeleccionada.hora}`
+        );
+        const reservasMismoHorario = await resHorario.json();
+        if (reservasMismoHorario.length > 0) {
+          alerta.textContent = 'Ya tenés una reserva en ese día y horario.';
+          alerta.className   = 'modal-alerta fallo';
+          return;
+        }
+
+        // Verificar que la clase sigue existiendo (escenario 5)
+        const resClase = await fetch(`${API_URL}/clases/${claseSeleccionada.id}`);
+        if (!resClase.ok) {
+          alerta.textContent = 'La clase seleccionada no existe o fue eliminada del sistema.';
+          alerta.className   = 'modal-alerta fallo';
+          return;
+        }
+        const claseVigente = await resClase.json();
+
+        // Reserva duplicada en /reservas (escenario 6)
+        const resReservas = await fetch(
+          `${API_URL}/reservas?claseId=${claseSeleccionada.id}&email=${encodeURIComponent(sesion.email)}`
+        );
+        const reservasDup = await resReservas.json();
+        if (reservasDup.length > 0) {
+          alerta.textContent = 'Ya estás inscripto en esta clase.';
+          alerta.className   = 'modal-alerta fallo';
+          return;
+        }
+
+        // Inscripción duplicada en /lista-espera
+        if (tipoReserva === 'espera') {
+          const resEsperaDup = await fetch(
+            `${API_URL}/lista-espera?claseId=${claseSeleccionada.id}&email=${encodeURIComponent(sesion.email)}`
+          );
+          const esperaDup = await resEsperaDup.json();
+          if (esperaDup.length > 0) {
+            alerta.textContent = `Ya estás en la lista de espera en la posición #${esperaDup[0].posicion}.`;
+            alerta.className   = 'modal-alerta fallo';
+            return;
+          }
+        }
+
+        // ── HU1 Escenario 1: anotarse en lista de espera ────────
+        if (tipoReserva === 'espera') {
+
+          // Verificar plazo de 30 min una vez más al confirmar
+          if (!faltanMasDe30Min(claseSeleccionada)) {
+            alerta.textContent = 'El plazo de inscripción para esta clase ya está cerrado (faltan 30 minutos o menos para el inicio).';
+            alerta.className   = 'modal-alerta fallo';
+            return;
+          }
+
+          // Calcular posición al final de la lista en /lista-espera
+          const resEspera   = await fetch(`${API_URL}/lista-espera?claseId=${claseSeleccionada.id}`);
+          const listaEspera = await resEspera.json();
+          const posicion    = listaEspera.length + 1;
+
+          const ahora     = new Date();
+          const idEspera  = `espera-${claseSeleccionada.id}-${sesion.email}-${ahora.getTime()}`;
+
+          const resInscripcion = await fetch(`${API_URL}/lista-espera`, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id:             idEspera,
+              claseId:        claseSeleccionada.id,
+              deporte:        claseSeleccionada.deporte,
+              cancha:         claseSeleccionada.cancha,
+              fecha:          claseSeleccionada.fecha,
+              hora:           claseSeleccionada.hora,
+              email:          sesion.email,
+              nombre:         sesion.nombre,
+              posicion:       posicion,
+              fechaInscripcion: ahora.toISOString(),
+              estadoVacante:  null,
+              tsNotificacion: null
+            })
+          });
+
+          if (!resInscripcion.ok) {
+            alerta.textContent = 'Error al guardar la inscripción en lista de espera.';
+            alerta.className   = 'modal-alerta fallo';
+            return;
+          }
+
+          // HU1 Escenario 1: confirmación con posición asignada
+          alerta.textContent =
+            `✓ Quedaste en la lista de espera en la posición #${posicion} para ${claseSeleccionada.deporte} — ${claseSeleccionada.fecha} a las ${claseSeleccionada.hora} hs. Te avisamos si se libera un cupo.`;
+          alerta.className   = 'modal-alerta info';
+          botones.style.display = 'none';
+
+          setTimeout(() => { cerrarModal(); cargarClases(); }, 3000);
+          return;
+        }
+
+        // Sin cupos al confirmar (escenario 4)
+        if (claseVigente.cupos === 0) {
+          alerta.textContent = 'No hay cupos disponibles para esta clase.';
+          alerta.className   = 'modal-alerta fallo';
+          return;
+        }
+
+        // ── Mercado Pago — eventual / abono ─────────────────────
+        let cantidad = 4;
+        let precio   = claseSeleccionada.precio;
+
+        if (tipoReserva === 'eventual') {
+          precio = claseSeleccionada.precio / 2;
+        } else if (tipoReserva === 'abono') {
+          precio = claseSeleccionada.precio;
+        }
+
+        const responseMP = await fetch(`${PUERTO_8080}/create-preference`, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title:      claseSeleccionada.deporte,
+            quantity:   cantidad,
+            unit_price: precio,
+            metadata: {
+              claseId:        claseSeleccionada.id,
+              deporte:        claseSeleccionada.deporte,
+              cancha:         claseSeleccionada.cancha,
+              fecha:          claseSeleccionada.fecha,
+              hora:           claseSeleccionada.hora,
+              tipoReserva:    tipoReserva,
+              dni:            String(sesion.dni || '').trim(),
+              email:          sesion.email,
+              nombre:         sesion.nombre,
+              precioClase:    claseSeleccionada.precio,
+              cantidadClases: cantidad,
+              totalPagado:    precio * cantidad
+            }
+          })
+        });
+
+        if (!responseMP.ok) {
+          alerta.textContent = 'Error al conectar con Mercado Pago.';
+          alerta.className   = 'modal-alerta fallo';
+          return;
+        }
+
+        const dataMP = await responseMP.json();
+
+        localStorage.setItem('reserva_pendiente', JSON.stringify({
+          claseId: claseSeleccionada.id,
+          deporte: claseSeleccionada.deporte,
+          cancha:  claseSeleccionada.cancha,
+          fecha:   claseSeleccionada.fecha,
+          hora:    claseSeleccionada.hora,
+          tipo:    tipoReserva,
+          email:   sesion.email,
+          nombre:  sesion.nombre,
+          precio:  claseSeleccionada.precio
+        }));
+
+        window.location.href = dataMP.preference_url;
+
+      } catch (e) {
+        alerta.textContent = 'Error de conexión con el servidor.';
+        alerta.className   = 'modal-alerta fallo';
+      }
+    }
+
+    // ── Cerrar modal ────────────────────────────────────────────
+
+    function cerrarModal(e) {
+      if (e && e.target !== document.getElementById('modalOverlay')) return;
+      if (vacanteTimer) { clearInterval(vacanteTimer); vacanteTimer = null; }
+      document.getElementById('modalOverlay').classList.remove('visible');
+      document.getElementById('vacanteCdSection').style.display = 'none';
+      document.getElementById('btnConfirmar').textContent  = 'Confirmar';
+      document.getElementById('btnConfirmar').onclick      = () => confirmarReserva();
+      document.getElementById('btnCancelarModal').textContent = 'Cancelar';
+      document.getElementById('btnCancelarModal').className   = 'btn-cancelar-modal';
+      document.getElementById('btnCancelarModal').onclick     = () => cerrarModal();
+      claseSeleccionada = null;
+      tipoReserva       = null;
+      vacanteReservaId  = null;
+      vacanteExpira     = null;
+    }
+
+    // ── Init ───────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFiltros();
+      cargarClases();
+      cargarMercadoPago();
+    });
+
+  </script>
+</body>
+</html>

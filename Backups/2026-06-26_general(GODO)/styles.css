@@ -1,0 +1,856 @@
+/* ════════════════════════════════════════════════════════════
+   ATLÉTICO — Estilos globales compartidos
+   Usar en todos los HTML con:
+   <link rel="stylesheet" href="styles.css" />
+   ════════════════════════════════════════════════════════════ */
+
+/* ── VARIABLES ──────────────────────────────────────────── */
+:root {
+  --verde:        #1a7a4a;
+  --verde-claro:  #25a864;
+  --negro:        #0f1410;
+  --gris-oscuro:  #1c2019;
+  --gris:         #2e342a;
+  --gris-medio:   #3a3f35;
+  --blanco:       #ffffff;
+  --acento:       #c8f044;
+  --error:        #ff6b6b;
+  --warning:      #ffc045;
+}
+
+/* ── RESET ──────────────────────────────────────────────── */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--negro);
+  color: var(--blanco);
+  min-height: 100svh;
+}
+
+/* ── TIPOGRAFÍA ─────────────────────────────────────────── */
+/* Importar en cada HTML:
+   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
+*/
+
+/* ── NAVEGACIÓN ─────────────────────────────────────────── */
+nav {
+  position: sticky;
+  top: 0; z-index: 100;
+  background: rgba(15, 20, 16, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  height: 56px;
+}
+
+.nav-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--acento);
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--acento); }
+
+.nav-usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.6);
+}
+
+.rol-badge {
+  background: rgba(200,240,68,0.12);
+  border: 1px solid rgba(200,240,68,0.25);
+  color: var(--acento);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 3px;
+}
+
+/* Menú hamburguesa */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+
+.hamburger span {
+  display: block;
+  width: 24px; height: 2px;
+  background: var(--blanco);
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+
+.menu-mobile {
+  display: none;
+  flex-direction: column;
+  background: var(--gris-oscuro);
+  padding: 1.25rem;
+  gap: 1rem;
+  position: fixed;
+  top: 56px; left: 0; right: 0;
+  z-index: 99;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.menu-mobile.abierto { display: flex; }
+
+.menu-mobile a {
+  color: rgba(255,255,255,0.8);
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.menu-mobile a:last-child { border-bottom: none; }
+
+/* ── PAGE HEADER ────────────────────────────────────────── */
+.page-header {
+  padding: 2rem 1.25rem 1.25rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.page-tag {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--verde-claro);
+  margin-bottom: 0.4rem;
+}
+
+.page-titulo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(1.8rem, 7vw, 2.5rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+
+.page-titulo span { color: var(--acento); }
+
+.page-desc {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.5;
+}
+
+/* ── SECCIONES ──────────────────────────────────────────── */
+section { padding: 4rem 1.25rem; }
+
+.seccion-tag {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--verde-claro);
+  margin-bottom: 0.5rem;
+}
+
+.seccion-titulo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(2rem, 8vw, 3rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.seccion-titulo span { color: var(--acento); }
+
+.seccion-desc {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  max-width: 480px;
+  margin-bottom: 2rem;
+}
+
+/* ── BOTONES ────────────────────────────────────────────── */
+.btn-primario {
+  background: var(--acento);
+  color: var(--negro);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 14px 28px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn-primario:hover { background: #d9f55a; transform: translateY(-1px); }
+.btn-primario:active { transform: scale(0.98); }
+
+.btn-secundario {
+  background: transparent;
+  color: var(--blanco);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 13px 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.25);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.btn-secundario:hover {
+  border-color: rgba(255,255,255,0.6);
+  background: rgba(255,255,255,0.05);
+}
+
+.btn-salir {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.55);
+  font-size: 0.75rem;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+.btn-salir:hover {
+  background: rgba(255,255,255,0.12);
+  color: var(--blanco);
+}
+
+.btn-eliminar {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 5px;
+  border: 1px solid rgba(255,107,107,0.25);
+  background: rgba(255,107,107,0.06);
+  color: rgba(255,107,107,0.7);
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-eliminar:hover {
+  background: rgba(255,107,107,0.15);
+  color: var(--error);
+}
+
+/* ── TABS ───────────────────────────────────────────────── */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(255,255,255,0.05);
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 1.75rem;
+}
+
+.tab {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 10px;
+  text-align: center;
+  border-radius: 6px;
+  cursor: pointer;
+  color: rgba(255,255,255,0.45);
+  transition: all 0.2s;
+  border: none;
+  background: none;
+}
+
+.tab.activo { background: var(--acento); color: var(--negro); }
+
+/* ── FORMULARIOS ────────────────────────────────────────── */
+.campo { display: flex; flex-direction: column; gap: 6px; }
+
+.campo label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.campo label .requerido { color: var(--error); font-size: 0.65rem; }
+
+.campo input,
+.campo select {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  color: var(--blanco);
+  font-family: 'Barlow', sans-serif;
+  font-size: 0.95rem;
+  padding: 12px 14px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s;
+  appearance: none;
+}
+
+.campo input:focus,
+.campo select:focus { border-color: var(--verde-claro); }
+
+.campo input.error-input,
+.campo select.error-input { border-color: var(--error); }
+
+.campo input::placeholder { color: rgba(255,255,255,0.2); }
+.campo select option { background: var(--gris-oscuro); }
+
+.campo-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.mensaje-error {
+  font-size: 0.75rem;
+  color: var(--error);
+  display: none;
+  margin-top: 2px;
+}
+
+.mensaje-error.visible { display: block; }
+
+/* ── ALERTAS ────────────────────────────────────────────── */
+.alerta {
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  display: none;
+  line-height: 1.5;
+}
+
+.alerta.exito {
+  background: rgba(37,168,100,0.15);
+  border: 1px solid rgba(37,168,100,0.3);
+  color: #5ee89a;
+  display: block;
+}
+
+.alerta.fallo {
+  background: rgba(255,107,107,0.12);
+  border: 1px solid rgba(255,107,107,0.25);
+  color: var(--error);
+  display: block;
+}
+
+.alerta.warning {
+  background: rgba(255,192,69,0.08);
+  border: 1px solid rgba(255,192,69,0.25);
+  color: var(--warning);
+  display: block;
+}
+
+/* ── BADGES ─────────────────────────────────────────────── */
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 3px;
+}
+
+.badge-disponible {
+  background: rgba(37,168,100,0.15);
+  color: #5ee89a;
+  border: 1px solid rgba(37,168,100,0.25);
+}
+
+.badge-lleno,
+.badge-sin-cupo {
+  background: rgba(255,107,107,0.12);
+  color: var(--error);
+  border: 1px solid rgba(255,107,107,0.2);
+}
+
+.badge-warning {
+  background: rgba(255,192,69,0.08);
+  color: var(--warning);
+  border: 1px solid rgba(255,192,69,0.25);
+}
+
+/* ── CARDS GENÉRICAS ────────────────────────────────────── */
+.card {
+  background: var(--gris-oscuro);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 1.25rem;
+  transition: border-color 0.2s;
+}
+
+.card:hover { border-color: rgba(200,240,68,0.2); }
+
+/* ── STATS BAR ──────────────────────────────────────────── */
+.stats-bar {
+  background: var(--verde);
+  padding: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+
+.stat-item {
+  padding: 0.75rem 0.5rem;
+  border-right: 1px solid rgba(255,255,255,0.15);
+}
+
+.stat-item:last-child { border-right: none; }
+
+.stat-numero {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--acento);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+}
+
+/* ── FOOTER ─────────────────────────────────────────────── */
+footer {
+  background: var(--gris-oscuro);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.footer-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--acento);
+  margin-bottom: 0.75rem;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.footer-links a {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.45);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--acento); }
+
+.footer-copy {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.25);
+}
+
+/* ── FILTROS (clases.html) ──────────────────────────────── */
+.filtros {
+  padding: 1.25rem;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filtros::-webkit-scrollbar { display: none; }
+
+.filtro-btn {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.filtro-btn:hover {
+  border-color: rgba(255,255,255,0.3);
+  color: var(--blanco);
+}
+
+.filtro-btn.activo {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--negro);
+}
+
+/* ── MODAL ──────────────────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.75);
+  align-items: flex-end;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.visible { display: flex; }
+
+.modal {
+  background: var(--gris-oscuro);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px 16px 0 0;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 480px;
+  animation: slideUp 0.25s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.modal-handle {
+  width: 36px; height: 3px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+  margin: 0 auto 1.25rem;
+}
+
+.modal-titulo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.modal-subtitulo {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+}
+
+.modal-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.btn-confirmar {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 13px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: var(--acento);
+  color: var(--negro);
+  transition: background 0.2s;
+}
+
+.btn-confirmar:hover { background: #d9f55a; }
+
+.btn-cancelar-modal {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.15);
+  cursor: pointer;
+  background: transparent;
+  color: rgba(255,255,255,0.6);
+  transition: all 0.2s;
+}
+
+.btn-cancelar-modal:hover {
+  border-color: rgba(255,255,255,0.35);
+  color: var(--blanco);
+}
+
+/* ── REGLAS BOX (crear-clase.html) ──────────────────────── */
+.reglas-box {
+  background: rgba(200,240,68,0.05);
+  border: 1px solid rgba(200,240,68,0.15);
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.reglas-titulo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(200,240,68,0.6);
+  margin-bottom: 0.25rem;
+}
+
+.regla-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.4;
+}
+
+.regla-icono { font-size: 0.85rem; flex-shrink: 0; margin-top: 1px; }
+
+/* ── NAV CTA ────────────────────────────────────────────── */
+.nav-cta {
+  background: var(--acento);
+  color: var(--negro);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.nav-cta:hover { background: #d9f55a; }
+
+/* ── HERO (index.html) ──────────────────────────────────── */
+#inicio {
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 1.25rem 3rem;
+  position: relative;
+  overflow: hidden;
+  background: var(--negro);
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 80% 30%, rgba(26,122,74,0.35) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 10% 80%, rgba(200,240,68,0.08) 0%, transparent 50%);
+}
+
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+}
+
+.hero-tag {
+  display: inline-block;
+  background: rgba(200,240,68,0.12);
+  border: 1px solid rgba(200,240,68,0.3);
+  color: var(--acento);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 2px;
+  margin-bottom: 1.25rem;
+}
+
+.hero-titulo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(3rem, 12vw, 5.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+}
+
+.hero-titulo span { color: var(--acento); }
+
+.hero-desc {
+  color: rgba(255,255,255,0.55);
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 420px;
+  margin-bottom: 2rem;
+}
+
+.hero-botones {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* ── ACTIVIDADES (index.html) ───────────────────────────── */
+#actividades { background: var(--gris-oscuro); }
+
+.actividades-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.actividad-card {
+  background: var(--gris);
+  border-radius: 8px;
+  padding: 1.25rem;
+  border: 1px solid rgba(255,255,255,0.06);
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.actividad-card:hover {
+  border-color: rgba(200,240,68,0.3);
+  transform: translateY(-2px);
+}
+
+.actividad-icono { font-size: 1.75rem; margin-bottom: 0.75rem; }
+
+.actividad-nombre {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+}
+
+.actividad-info { font-size: 0.78rem; color: rgba(255,255,255,0.45); }
+
+/* ── CONTACTO (index.html) ──────────────────────────────── */
+#contacto { background: var(--negro); }
+
+.contacto-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.contacto-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(255,255,255,0.04);
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.contacto-icono { font-size: 1.25rem; width: 40px; text-align: center; }
+
+.contacto-texto p:first-child {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 2px;
+}
+
+.contacto-texto p:last-child { font-size: 0.95rem; color: var(--blanco); }
+
+/* ── FONDO DECORATIVO ───────────────────────────────────── */
+.bg-deco {
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 50% 40% at 80% 20%, rgba(26,122,74,0.3) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 10% 80%, rgba(200,240,68,0.06) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── RESPONSIVE ─────────────────────────────────────────── */
+@media (min-width: 768px) {
+  nav { padding: 0 2rem; }
+  .hamburger { display: none !important; }
+  .nav-links { display: flex !important; }
+  section { padding: 5rem 2rem; }
+  .stats-bar { padding: 1.5rem 2rem; }
+  .actividades-grid { grid-template-columns: repeat(3, 1fr); }
+  .page-header { padding: 2.5rem 2rem 1.5rem; }
+  .filtros { padding: 1.25rem 2rem; }
+  .tabs { margin-left: 2rem; margin-right: 2rem; }
+}
+
+@media (max-width: 767px) {
+  .nav-links { display: none; }
+  .nav-cta { display: none; }
+  .hamburger { display: flex; }
+}

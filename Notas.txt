@@ -1,0 +1,13 @@
+Hola Gonza, esto lo escribo para dejar por acá algunas dudas o problemas a discutir.
+
+Yo modifiqué como funciona la reserva con abono para que se efectuen las reservas multiples a la hora de reservar todo el mes. Pero tengo que avisar que para que tenga algún
+algún sentido con la idea de que antes de la clase se deben terminar de inscribirse los alumnos de reserva tipo "eventual" y "lista de espera" habría que dejar un tiempo antes de la
+clase. En ese tiempo se terminaría de hacer la lista de alumnos para la misma.
+Mi idea es que los alumnos de lista de espera deben tener al menos 31 min antes de la clase para confirmar asistencia, ya que justamente son 30 para confirmar asistencia desde que se
+recibió la notificación. Entonces me tiene todo el sentido lo que vos hiciste con "faltanMasDe30Min()" en clases.html (aunque quizás limitaría el tiempo a una hora antes para que no 
+haya problemas entre las notificaciones y confirmaciones). Pero diría que también deberíamos darle un tiempo limitado a las reservas eventuales para que tengan un tiempo para pagar la 
+clase y confirmar la reserva. Yo diría que deberían poder pagarlo hasta 12 (o quizás 24) horas antes de la clase (y reservar antes de esas horas), para dar un tiempo en el que cierran
+las reservas eventuales y se les da lugar a los alumnos de lista de espera.
+
+Después comentame que opinas. Por cierto, cree unas variables en config para manejar mejor la configuración de este tipo. Podemos optimizar el sitio de esa forma fácil para que se nos haga
+más fácil mostrarle a los profes.

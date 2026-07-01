@@ -1,0 +1,2 @@
+que pasa con los usuarios que estaban en una clase y se cancela la clase, eventual se devuelve plata, abono = credito (para el mismo deporte)
+que pasa si una clase tiene una cancha reservada para el dia y se pone en otro estado distinto de valida, no se puede cambiar estado si hay clases en la cancha ya asignadas, cambiar de cancha

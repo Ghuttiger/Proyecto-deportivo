@@ -12,6 +12,9 @@ dotenv.config();
 // SDK de Mercado Pago
 import { MercadoPagoConfig, Preference, Payment } from 'mercadopago';
 // Agrega credenciales
+console.log("CREDENCIALES:");
+console.log(process.env.MP_ACCESS_TOKEN);
+console.log(process.env.MP_PUBLIC_KEY);
 const client = new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN });
 
 app.get("/ping", (req, res) => {
@@ -24,15 +27,21 @@ app.get("/public-key", (req, res) => {
     });
 });
 
-let route = `hrf7ak94n7se.shares.zrok.io`; //Puerto 5500
-
-//console.log("BODY RECIBIDO:");
-//console.log(req.body);
-
-//console.log("METADATA:");
-//console.log(req.body.metadata);
+let route = `fuid8z9yj4z1.shares.zrok.io`; //Puerto 5500 - página web
 
 app.post("/create-preference", (req, res) => {
+    console.log("========== NUEVA PREFERENCIA ==========");
+    console.log("BODY:");
+    console.dir(req.body, { depth: null });
+
+    console.log("Metadata:");
+    console.dir(req.body.metadata, { depth: null });
+
+    console.log("External reference length:");
+    console.log(JSON.stringify(req.body.metadata).length);
+
+    console.log("=======================================");
+
     const preference = new Preference(client);
 
     preference.create({
@@ -40,7 +49,7 @@ app.post("/create-preference", (req, res) => {
             items: [
             {
                 title: req.body.title,
-                quantity: Number(req.body.quantity),
+                quantity: 1,
                 unit_price: Number(req.body.unit_price)
             }
             ],
@@ -58,7 +67,7 @@ app.post("/create-preference", (req, res) => {
         console.log(data);
         res.status(200).json({
             preference_id: data.id,
-            preference_url: data.init_point,
+            preference_url: data.init_point, //.sandbox_init_point
         });
     })
     //.catch(() => {

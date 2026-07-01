@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="auth-check.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlético · Mis reservas</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root { --verde: #1a7a4a; --acento: #c8f044; --negro:#0f1410; }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Barlow',sans-serif;background:var(--negro);color:#fff;min-height:100svh;padding-bottom:3rem}
+    nav{position:sticky;top:0;z-index:100;background:rgba(15,20,16,0.95);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;height:56px}
+    .nav-logo{font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:800;color:var(--acento);text-decoration:none}
+    .nav-usuario{display:flex;align-items:center;gap:10px;font-size:0.82rem;color:rgba(255,255,255,0.55)}
+    .btn-salir{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.55);font-size:0.75rem;padding:5px 10px;border-radius:4px;cursor:pointer}
+    .page-header{padding:2rem 1.25rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.05)}
+    .page-tag{font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:600;letter-spacing:0.12em;color:#25a864;margin-bottom:0.4rem}
+    .page-titulo{font-family:'Barlow Condensed',sans-serif;font-size:clamp(1.8rem,7vw,2.2rem);font-weight:800;text-transform:uppercase}
+    .lista-container{padding:0 1.25rem}
+    .sin-reservas{display:none;flex-direction:column;align-items:center;text-align:center;padding:3rem 1.5rem;gap:0.75rem;color:rgba(255,255,255,0.3)}
+    .sin-reservas.visible{display:flex}
+    .reserva-card{background:#1c2019;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:1.25rem;margin-bottom:0.75rem}
+    .reserva-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem}
+    .reserva-nombre{font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;text-transform:uppercase}
+    .reserva-info{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:1rem}
+    .reserva-dato-label{font-size:0.65rem;color:rgba(255,255,255,0.35);text-transform:uppercase}
+    .reserva-dato-valor{font-size:0.9rem}
+    .reserva-footer{display:flex;align-items:center;justify-content:space-between;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.06)}
+    .badge-tipo{font-size:0.72rem;font-weight:600;padding:4px 10px;border-radius:4px}
+    .btns-reserva{display:flex;gap:0.5rem;flex-wrap:wrap}
+    .btn-accion{font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;padding:8px 12px;border-radius:6px;border:none;cursor:pointer;white-space:nowrap}
+    .btn-confirm{background:var(--acento);color:var(--negro)}
+    .btn-pre{background:transparent;border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.8)}
+    .btn-cancel{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.8)}
+    .btn-accion:disabled{opacity:0.35;cursor:not-allowed}
+
+    .modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.75);align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+    .modal-overlay.visible{display:flex}
+    .modal{background:#1c2019;border:1px solid rgba(255,255,255,0.1);border-radius:16px 16px 0 0;padding:1.5rem;width:100%;max-width:480px;animation:slideUp 0.25s ease}
+    @keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-handle{width:36px;height:3px;background:rgba(255,255,255,0.2);border-radius:2px;margin:0 auto 1.25rem}
+    .modal-titulo{font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:800;text-transform:uppercase;margin-bottom:0.3rem}
+    .modal-subtitulo{font-size:0.82rem;color:rgba(255,255,255,0.45);margin-bottom:1.25rem;line-height:1.5}
+    .modal-resumen{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:1rem;margin-bottom:1.25rem;display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+    .modal-dato-label{font-size:0.65rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:2px}
+    .modal-dato-valor{font-size:0.9rem;font-weight:500}
+    .modal-alerta{padding:10px 14px;border-radius:8px;font-size:0.82rem;line-height:1.5;margin-bottom:1rem;display:none}
+    .modal-alerta.exito{background:rgba(37,168,100,0.15);border:1px solid rgba(37,168,100,0.3);color:#5ee89a;display:block}
+    .modal-alerta.fallo{background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.25);color:#ff6b6b;display:block}
+    .modal-alerta.info{background:rgba(255,192,69,0.08);border:1px solid rgba(255,192,69,0.25);color:#ffc045;display:block}
+    .modal-botones{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+    .btn-confirmar{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:13px;border-radius:8px;border:none;cursor:pointer;background:var(--acento);color:var(--negro);transition:background 0.2s}
+    .btn-confirmar:hover{background:#d9f55a}
+    .btn-cancelar-modal{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:13px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);cursor:pointer;background:transparent;color:rgba(255,255,255,0.6);transition:all 0.2s}
+    .btn-cancelar-modal:hover{border-color:rgba(255,255,255,0.35);color:#fff}
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">⚡ Atlético</a>
+    <ul class="nav-links">
+      <li><a href="index.html#actividades">Actividades</a></li>
+      <li><a href="index.html#horarios">Horarios</a></li>
+      <li><a href="index.html#contacto">Contacto</a></li>
+      <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
+      <li id="navAdmin" style="display:none"><a href="admin.html">Panel de control</a></li>
+      <li id="navReservas" style="display:none"><a href="reservas.html">Mis reservas</a></li>
+    </ul>
+    <div class="nav-usuario" id="navUsuario">
+      <span id="navNombre"></span>
+      <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+    <button class="hamburger" id="btnMenu" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="menu-mobile" id="menuMobile">
+    <a href="#actividades" onclick="cerrarMenu()">Actividades</a>
+    <a href="#horarios" onclick="cerrarMenu()">Horarios</a>
+    <a href="#contacto" onclick="cerrarMenu()">Contacto</a>
+    <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
+    <a href="crear-clase.html" id="mobileCrearClase" style="display:none" onclick="cerrarMenu()">Crear clase</a>
+    <a href="reservas.html" id="mobileReservas" style="display:none" onclick="cerrarMenu()">Mis reservas</a>
+  </div>
+
+  <div class="page-header">
+    <div class="page-tag">Mi cuenta</div>
+    <h1 class="page-titulo">Mis <span>reservas</span></h1>
+  </div>
+
+  <div class="lista-container">
+    <div class="sin-reservas" id="sinReservas">
+      <div class="sin-reservas-icono">📋</div>
+      <div class="sin-reservas-texto">No tenés reservas próximas</div>
+    </div>
+
+    <div id="listaReservas"></div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay" onclick="cerrarModal(event)">
+    <div class="modal" id="modal">
+      <div class="modal-handle"></div>
+      <h2 class="modal-titulo" id="modalTitulo">Cancelar reserva</h2>
+      <p class="modal-subtitulo" id="modalSubtitulo">Se eliminará la reserva y no podrá recuperarse.</p>
+
+      <div class="modal-resumen" id="modalResumen"></div>
+
+      <div class="modal-alerta" id="modalAlerta"></div>
+
+      <div class="modal-botones" id="modalBotones">
+        <button type="button" class="btn-confirmar" id="btnConfirmar" onclick="confirmarCancelacion()">Confirmar</button>
+        <button class="btn-cancelar-modal" onclick="cerrarModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="funciones.js"></script>
+  <script src="config.js"></script>
+  <script>
+    const sesion = JSON.parse(localStorage.getItem('sesion') || 'null');
+    
+    if (!sesion) {
+      window.location.href = 'auth.html';
+    }
+
+    activarFuncionesPorRol();
+
+    let reservasUsuario = [];
+    let reservaCancelando = null;
+
+
+    function esFechaValida(fechaStr, horaStr) {
+      const [y,m,d] = fechaStr.split('-').map(Number);
+      const [hh,mm] = horaStr.split(':').map(Number);
+      const fecha = new Date(y,m-1,d, hh, mm);
+      const ahora = new Date();
+      return fecha >= new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+    }
+    
+
+    function fechaHoraToDate(fechaStr, horaStr) {
+      const [y,m,d] = fechaStr.split('-').map(Number);
+      const [hh,mm] = horaStr.split(':').map(Number);
+      return new Date(y,m-1,d, hh, mm);
+    }
+
+    function nombreMes(index){
+      const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      return meses[index];
+    }
+
+    function esUltimaSemanaDelMes(){
+      const hoy = new Date();
+      const ultimoDia = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0).getDate();
+      return (ultimoDia - hoy.getDate()) < 7;
+    }
+
+    function abrirModalCancelar(reservaId) {
+      reservaCancelando = reservasUsuario.find(r => r.id === reservaId);
+      if (!reservaCancelando) return;
+
+      console.log("reserva seleccionada");
+
+      const titulo = document.getElementById('modalTitulo');
+      const subtitulo = document.getElementById('modalSubtitulo');
+      const resumen = document.getElementById('modalResumen');
+      const alerta = document.getElementById('modalAlerta');
+      const overlay = document.getElementById('modalOverlay');
+      const btnConfirmar = document.getElementById('btnConfirmar');
+
+      alerta.className = 'modal-alerta';
+      alerta.textContent = '';
+      btnConfirmar.disabled = false;
+      btnConfirmar.textContent = 'Confirmar';
+
+      titulo.textContent = 'Cancelar reserva';
+      subtitulo.textContent = `Estás por cancelar la reserva de ${reservaCancelando.deporte}. Esto eliminará la reserva y no podrá recuperarse.`;
+
+      resumen.innerHTML = `
+        <div><div class="modal-dato-label">Tipo</div><div class="modal-dato-valor">${reservaCancelando.tipo === 'espera' ? 'Lista de espera' : reservaCancelando.tipo === 'abono' ? 'Reserva con abono' : 'Reserva eventual'}</div></div>
+        <div><div class="modal-dato-label">Estado</div><div class="modal-dato-valor">${reservaCancelando.estadoPago || '—'}</div></div>
+        <div><div class="modal-dato-label">Fecha</div><div class="modal-dato-valor">${reservaCancelando.fecha}</div></div>
+        <div><div class="modal-dato-label">Hora</div><div class="modal-dato-valor">${reservaCancelando.hora} hs</div></div>
+      `;
+
+      overlay.classList.add('visible');
+    }
+
+    async function actualizarCreditos(creditito) {
+      console.log("ANTES");
+
+    const response = await fetch(`${API_URL}/creditos/${creditito.id}`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            creditos: Number(creditito.creditos || 0) + 1
+        })
+    });
+
+    console.log("DESPUES");
+    console.log(response);
+    }
+
+
+
+    function cerrarModal(e) {
+      if (e && e.target !== document.getElementById('modalOverlay')) return;
+      document.getElementById('modalOverlay').classList.remove('visible');
+      reservaCancelando = null;
+    }
+
+    async function confirmarCancelacion() {
+      if (!reservaCancelando) return;
+
+      
+
+      const alerta = document.getElementById('modalAlerta');
+      const btnConfirmar = document.getElementById('btnConfirmar');
+      alerta.className = 'modal-alerta';
+      alerta.textContent = '';
+
+      try {
+        const resClase = await fetch(`${API_URL}/clases/${encodeURIComponent(reservaCancelando.claseId)}`);
+        if (!resClase.ok) {
+          alerta.textContent = 'No se encontró la clase asociada a la reserva.';
+          alerta.className = 'modal-alerta fallo';
+          return;
+        }
+        const clase = await resClase.json();
+
+        const ahora = new Date();
+        const fechaReserva = fechaHoraToDate(reservaCancelando.fecha, reservaCancelando.hora);
+        const diffHoras = (fechaReserva - ahora) / 36e5;
+
+        console.log("sesion =", sesion);
+        console.log("tipo =", reservaCancelando.tipo);
+        const dni = String(sesion?.dni || '').trim();
+
+        if (reservaCancelando.tipo === 'abono') {
+          
+          const deporte = (reservaCancelando.deporte || '').trim();
+
+          // =====================================================
+          // CRÉDITOS (48 hs o más de anticipación)
+          // =====================================================
+
+          if (diffHoras >= 48) {
+
+              const idCredito = `${deporte}-${dni}`;
+
+              const resCredito = await fetch(`${API_URL}/creditos?idUD=${encodeURIComponent(idCredito)}`);
+              const credito = await resCredito.json();
+
+              var cantCreditos = 1;
+              if (credito.length > 0) {
+              
+                  console.log("B1 - antes PATCH credito");
+                  const creditito = credito[0];
+                  
+                  await actualizarCreditos(creditito);
+
+                  console.log("B2 - despues PATCH credito");
+              }else{
+                console.log(`envio: -${idCredito}-`);
+                await fetch(`${API_URL}/creditos`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json'
+                  },
+                  body: JSON.stringify({
+                    idUD: idCredito,
+                    dni: dni,
+                    deporte: deporte,
+                    creditos: cantCreditos
+                  })
+                });
+              }
+
+          }
+          
+          // =====================================================
+          // CANCELACIONES
+          // =====================================================
+          console.log("Procesando cancelación para reserva con abono...");
+          console.log("Cancelaciones");
+          const idCancelacion = `${deporte}-${dni}`;
+
+          const resCancelacion = await fetch(
+            `${API_URL}/cancelaciones?idUD=${encodeURIComponent(idCancelacion)}`
+          );
+
+          const cancelacion = await resCancelacion.json();
+
+          let cantCancelaciones = 1;
+
+          console.log("cancelacion encontrada:");
+          console.log(cancelacion);
+          console.log("idCancelacion: ", idCancelacion);
+
+          console.log(`envio: -${idCancelacion}-`);
+
+          await fetch(`${API_URL}/cancelaciones`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              idUD: idCancelacion,
+              dni: dni,
+              deporte: deporte,
+              fechaCancelacion: new Date().toISOString()
+            })
+          });
+          console.log("Cancelación registrada");
+          const resCancelaciones = await fetch(
+            `${API_URL}/cancelaciones?idUD=${encodeURIComponent(idCancelacion)}`
+          );
+
+          const cancelacionesUsuario = await resCancelaciones.json();
+          const ahora = new Date();
+          const cancelacionesMes = cancelacionesUsuario.filter(c => {
+            const fecha = new Date(c.fechaCancelacion);
+            return fecha.getMonth() === ahora.getMonth() &&
+            fecha.getFullYear() === ahora.getFullYear();
+          }).length;
+
+          console.log(`Cancelaciones este mes: ${cancelacionesMes}`);
+
+          if (cancelacionesMes === 3) {
+            const mesActual = String(ahora.getMonth() + 1).padStart(2, '0');
+
+            await fetch(`${API_URL}/penalizaciones`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                idUD: idCancelacion,
+                dni: dni,
+                mes: mesActual
+              })
+            });
+          }
+        }
+                
+             
+         else if (reservaCancelando.tipo === 'eventual') {
+            if (diffHoras >= 24) {
+              console.log("corresponde devolución de seña por cancelación tardía");
+            } else {
+              console.log("no corresponde devolución por cancelación tardía");
+            }
+          }
+        // Si la reserva es de tipo espera, no hace falta verificar nada, solo borrar el registro.
+        console.log("ID");
+        console.log(reservaCancelando.id);
+        console.log(reservaCancelando.id);
+        console.log("D1 - antes DELETE reserva");
+
+        const deleteRes = await fetch(`${API_URL}/reservas/${encodeURIComponent(reservaCancelando.id)}`, {
+        method: 'DELETE'
+        });
+        
+
+        console.log("D2 - después DELETE reserva");
+
+        if (!deleteRes.ok) {
+          alerta.textContent = 'Error al eliminar la reserva.';
+          alerta.className = 'modal-alerta fallo';
+          return;
+        }
+
+        alerta.textContent = mensaje;
+        alerta.className = 'modal-alerta exito';
+        btnConfirmar.disabled = true;
+        console.log("final feliz");
+        cargarReservas();
+      } catch (e) {
+        alerta.textContent = 'Error al procesar la cancelación.';
+        alerta.className = 'modal-alerta fallo';
+      }
+    }
+
+    // =====================================================
+    // PRE-RESERVAR
+    // =====================================================
+
+      async function prereservar(idReserva) {
+
+          const resReserva = await fetch(
+              `${API_URL}/reservas/${encodeURIComponent(idReserva)}`
+          );
+
+          if (!resReserva.ok) {
+              alert('No se encontró la reserva');
+              return;
+          }
+
+          const reserva = await resReserva.json();
+
+          const ahora = new Date();
+
+          const mesActual =
+              String(
+                  ahora.getMonth() + 1
+              ).padStart(2, '0');
+
+          const idPenalizacion =
+              `${reserva.deporte}-${sesion.dni}`;
+
+          const resPenalizaciones =
+              await fetch(
+                  `${API_URL}/penalizaciones?idUD=${encodeURIComponent(idPenalizacion)}`
+              );
+
+          const penalizaciones =
+              await resPenalizaciones.json();
+
+          const tienePenalizacion =
+              penalizaciones.some(
+                  p => p.mes === mesActual
+              );
+
+          let monto =
+              reserva.precioClase *
+              reserva.cantidadClases;
+
+          let mensaje;
+
+          if (tienePenalizacion) {
+
+              mensaje =
+                  `Posee una penalización. ` +
+                  `Se cobrará $${monto}`;
+
+          } else {
+
+              monto *= 0.8;
+
+              mensaje =
+                  `Posee un descuento del 20%. ` +
+                  `Se cobrará $${monto}`;
+          }
+
+          if (!confirm(mensaje)) {
+              return;
+          }
+
+          const primerDiaMesSiguiente =
+              new Date(
+                  ahora.getFullYear(),
+                  ahora.getMonth() + 1,
+                  1
+              );
+
+          const fechaProximoMes =
+              primerDiaMesSiguiente
+                  .toISOString()
+                  .split('T')[0];
+
+          const responseMP =
+              await fetch(
+                  `${PUERTO_8080}/create-preference`,
+                  {
+                      method: 'POST',
+                      headers: {
+                          'Content-Type': 'application/json'
+                      },
+                      body: JSON.stringify({
+                          title: reserva.deporte,
+                          quantity: 1,
+                          unit_price: monto,
+                          metadata: {
+                              operacion: 'prereserva',
+                              claseId: reserva.claseId,
+                              deporte: reserva.deporte,
+                              cancha: reserva.cancha,
+                              fecha: fechaProximoMes,
+                              hora: reserva.hora,
+                              tipoReserva: 'abono',
+                              dni: sesion.dni,
+                              email: sesion.email,
+                              nombre: sesion.nombre,
+                              precioClase: reserva.precioClase,
+                              cantidadClases: reserva.cantidadClases,
+                              totalPagado: monto
+                          }
+                      })
+                  }
+              );
+
+          if (!responseMP.ok) {
+              alert('Error al conectar con Mercado Pago');
+              return;
+          }
+
+          const dataMP =
+              await responseMP.json();
+
+          window.location.href =
+              dataMP.preference_url;
+      }
+
+
+
+
+    // =====================================================
+    // CONFIRMACIÓN
+    // =====================================================
+
+    async function confirmarDisponibilidad(idReserva) {
+
+      const resReserva = await fetch(
+          `${API_URL}/reservas/${encodeURIComponent(idReserva)}`
+      );
+
+      if (!resReserva.ok) {
+          alert('No se encontró la reserva');
+          return;
+      }
+
+      const reserva = await resReserva.json();
+
+      if (!confirm('¿Desea confirmar disponibilidad?')) {
+          return;
+      }
+
+      let monto;
+      let operacion;
+
+      if (reserva.tipo === 'eventual') {
+
+          operacion = 'pagoTotal';
+
+          monto =
+              reserva.precioClase *
+              reserva.cantidadClases -
+              reserva.totalPagado;
+
+      } else {
+
+          operacion = 'confirmacion';
+
+          monto =
+              reserva.precioClase *
+              reserva.cantidadClases;
+      }
+
+      const responseMP =
+          await fetch(
+              `${PUERTO_8080}/create-preference`,
+              {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json'
+                  },
+                  body: JSON.stringify({
+                      title: reserva.deporte,
+                      quantity: 1,
+                      unit_price: monto,
+                      metadata: {
+                          operacion,
+                          idReserva: reserva.id,
+                          claseId: reserva.claseId,
+                          deporte: reserva.deporte,
+                          cancha: reserva.cancha,
+                          fecha: reserva.fecha,
+                          hora: reserva.hora,
+                          email: reserva.email,
+                          nombre: reserva.nombre,
+                          precioClase: reserva.precioClase,
+                          cantidadClases: reserva.cantidadClases,
+                          totalPagado: monto
+                      }
+                  })
+              }
+          );
+
+      if (!responseMP.ok) {
+          alert('Error al conectar con Mercado Pago');
+          return;
+      }
+
+      const dataMP = await responseMP.json();
+
+      window.location.href =
+          dataMP.preference_url;
+  }
+
+
+
+
+
+
+
+
+
+
+    async function cargarReservas() {
+      const lista = document.getElementById('listaReservas');
+      const sin = document.getElementById('sinReservas');
+      lista.innerHTML = '<p style="color:rgba(255,255,255,0.4)">Cargando...</p>';
+
+      try {
+        const res = await fetch(`${API_URL}/reservas?email=${encodeURIComponent(sesion.email)}`);
+        let reservas = await res.json();
+        reservas = reservas.filter(r => esFechaValida(r.fecha, r.hora));
+        reservasUsuario = reservas;
+
+        if (reservas.length === 0) {
+          sin.classList.add('visible');
+          lista.innerHTML = '';
+          return;
+        }
+        sin.classList.remove('visible');
+
+        lista.innerHTML = reservas.map(r => {
+          const tipoLabel = r.tipo === 'espera' ? 'Lista de espera' : r.tipo === 'abono' ? 'Reserva con abono' : 'Reserva eventual';
+          //const btnConfirmDisabled = r.tipo === 'espera' ? '' : 'disabled';
+
+          //Boton para confirmar:
+          let btnConfirmDisabled = 'disabled';
+
+          const aviso = notificaciones.find(n =>
+              n.tipo === "aviso" &&
+              n.email === sesion.email &&
+              n.clase === reserva.claseId &&
+              n.leida === true
+          );
+
+          const ahora = new Date();
+
+          const fechaAviso = new Date(aviso.fechaLeida);
+
+          const minutosDesdeAviso =
+              (ahora - fechaAviso) / (1000 * 60);
+
+          const fechaClase =
+              new Date(`${r.fecha}T${r.hora}`);
+
+          const diferenciaHoras =
+              (fechaClase - ahora) /
+              (1000 * 60 * 60);
+
+          if (
+              !aviso &&
+              r.tipo === 'eventual' &&
+              r.estadoPago !== 'Pagado' &&
+              diferenciaHoras > 0 &&
+              diferenciaHoras <= 24 &&
+              minutosDesdeAviso < 30
+          ) {
+              btnConfirmDisabled = '';
+          }
+
+
+          const btnPreDisabled = (r.tipo === 'abono' && esUltimaSemanaDelMes()) ? '' : 'disabled';
+          const mesSiguiente = nombreMes((new Date().getMonth() + 1) % 12);
+
+          return `
+            <div class="reserva-card">
+              <div class="reserva-header">
+                <div class="reserva-nombre">${r.deporte || '—'}</div>
+                <div class="badge-tipo">${tipoLabel}</div>
+              </div>
+              <div class="reserva-info">
+                <div>
+                  <div class="reserva-dato-label">Cancha</div>
+                  <div class="reserva-dato-valor">${r.cancha || '—'}</div>
+                </div>
+                <div>
+                  <div class="reserva-dato-label">Fecha de inicio</div>
+                  <div class="reserva-dato-valor">${r.fecha}</div>
+                </div>
+                <div>
+                  <div class="reserva-dato-label">Total pagado</div>
+                  <div class="reserva-dato-valor">$${(r.totalPagado||0).toLocaleString('es-AR')}</div>
+                </div>
+                <div>
+                  <div class="reserva-dato-label">Hora</div>
+                  <div class="reserva-dato-valor">${r.hora} hs</div>
+                </div>
+              </div>
+              <div class="reserva-footer">
+                <div style="font-size:0.85rem;color:rgba(255,255,255,0.6)">Estado: ${r.estadoPago || '—'}</div>
+                <div class="btns-reserva">
+                  <button class="btn-accion btn-confirm" ${btnConfirmDisabled} onclick="confirmarDisponibilidad('${r.id}')">Confirmar disponibilidad</button>
+                  <button class="btn-accion btn-pre" ${btnPreDisabled} onclick="prereservar('${r.id}')">Pre-reservar mes de ${mesSiguiente}</button>
+                  <button class="btn-accion btn-cancel" onclick="abrirModalCancelar('${r.id}')">Cancelar reserva</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      } catch (e) {
+        lista.innerHTML = '<p style="color:var(--error)">Error al cargar reservas.</p>';
+      }
+    }
+
+    cargarReservas();
+  </script>
+</body>
+</html>

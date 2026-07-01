@@ -1,125 +1,381 @@
+async function obtenerClase(claseId){
+    const resClase = await fetch(`${API_URL}/clases/${claseId}`);
+
+    if (!resClase.ok) {
+        console.error("No se encontró la clase");
+        return null;
+    }
+    return await resClase.json();
+}
+
+async function reducirCupo(claseId){
+    const clase = await obtenerClase(claseId);
+
+    if(!clase){
+        return false;
+    }
+    const cupoNuevo = clase.cupos - 1;
+
+    const resReducirCupo = await fetch(`${API_URL}/clases/${claseId}`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type":"application/json"
+        },
+        body: JSON.stringify({
+            cupos: cupoNuevo
+        })
+    });
+
+    if (!resReducirCupo.ok) {
+        console.error('Error al reducir cupos');
+        return false;
+    }
+
+    return true;
+}
+
+async function eliminarListaEspera(listaEsperaId){
+    const res = await fetch(
+        `${API_URL}/lista-espera/${listaEsperaId}`,
+        {
+            method: "DELETE"
+        }
+    );
+
+    if (!res.ok) {
+        console.error("No se pudo eliminar el registro de lista-espera");
+        return false;
+    }
+
+    return true;
+}
+
+async function crearReserva(datos,paymentId){ 
+    let estadoPago = 'Pendiente';
+
+    if (datos.tipoReserva === 'eventual') {
+        estadoPago = 'Señado';
+    } else if (datos.tipoReserva === 'abono' || datos.tipoReserva === 'espera') {
+        estadoPago = 'Pagado';
+    }
+
+    //const ahora = new Date();
+
+    //const año = ahora.getFullYear();
+    //const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+    //const dia = String(ahora.getDate()).padStart(2, '0');
+    //const hora = ahora.getHours();
+    //const minutos = String(ahora.getMinutes()).padStart(2, '0');
+
+    //const fechaHora = `${año}-${mes}-${dia}-${hora}:${minutos}`;
+
+    const idReserva =
+        //`${datos.claseId}-${datos.email}-${fechaHora}`;
+        `${datos.claseId}-${datos.email}`;
+
+    const resCrearReserva = await fetch(`${API_URL}/reservas`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            id: idReserva,
+            claseId: datos.claseId,
+            deporte: datos.deporte,
+            cancha: datos.cancha,
+            fecha: datos.fecha,
+            hora: datos.hora,
+            tipo: datos.tipoReserva,
+            email: datos.email,
+            nombre: datos.nombre,
+            precioClase: datos.precioClase,
+            totalPagado: datos.totalPagado,
+            idPago1: paymentId,
+            idPago2: null,
+            estadoPago: estadoPago
+        })
+    });
+
+    if (!resCrearReserva.ok) {
+        console.error('Error al crear la reserva');
+        return null;
+    }
+    return idReserva;
+}
+
+async function registrarPago(datos, paymentId, idsReservas) {
+    await fetch(
+        `${API_URL}/pagos`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type":"application/json"
+            },
+            body: JSON.stringify({
+                idPago: paymentId,
+                dni: datos.dni ?? datos.email ?? "",
+                totalPagado: datos.totalPagado,
+                reservas: idsReservas,
+                cantidadReservas: idsReservas.length,
+                tipoPago: datos.operacion
+            })
+
+        }
+    );
+}
+
+async function procesarReserva(datos, paymentId) {
+
+    const idsReservas = [];
+
+    const resClases = await fetch(`${API_URL}/clases`);
+    const clases = await resClases.json();
+
+    const montoPorClase = Number((datos.totalPagado / datos.clases.length).toFixed(2)); //Se calcula realmente cuanto pagó por cada clase.
+
+    console.log("datos.clases:", datos.clases);
+    console.log("Longitud:", datos.clases.length);
+    for (const claseId of datos.clases) {
+
+        const clase = clases.find(c => c.id === claseId);
+
+        if (!clase) {
+            console.error("Clase no encontrada:", claseId);
+            continue;
+        }
+
+        console.log("Clase obtenida:", claseId);
+
+        const datosReserva = {
+            claseId: clase.id,
+            deporte: clase.deporte,
+            cancha: clase.cancha,
+            fecha: clase.fecha,
+            hora: clase.hora,
+            tipoReserva: datos.tipoReserva,
+            email: datos.email,
+            nombre: datos.nombre,
+            precioClase: clase.precio,
+            totalPagado: montoPorClase
+        };
+
+        console.log("Datos necesarios: ", datosReserva);
+
+        const idReserva =
+            await crearReserva(
+                datosReserva,
+                paymentId
+            );
+        console.log("ID de reserva:", idReserva);
+
+        if (!idReserva) {
+            return;
+        }
+
+        console.log(await reducirCupo(
+            clase.id
+        ));
+
+        console.log("1-IDs de reservas (dentro):", idsReservas);
+        idsReservas.push(
+            idReserva
+        );
+        console.log("2-IDs de reservas (dentro):", idsReservas);
+
+    }
+    console.log("IDs de reservas (fuera):", idsReservas);
+
+    await registrarPago(
+        datos,
+        paymentId,
+        idsReservas
+    );
+
+}
+
+
+async function procesarConfirmacion(datos, paymentId) {
+
+    // Buscar el registro de lista de espera
+
+    const resLista = await fetch(
+        `${API_URL}/lista-espera/${datos.idListaEspera}`
+    );
+
+    if (!resLista.ok) {
+        console.error(
+            "No se encontró el registro de lista-espera."
+        );
+        return;
+    }
+
+    const registroLista = await resLista.json();
+
+    // Obtener la clase
+
+    const clase =
+        await obtenerClase(
+            registroLista.claseId
+        );
+
+    if (!clase) {
+        return;
+    }
+
+    const datosReserva = {
+        claseId: registroLista.claseId,
+        deporte: registroLista.deporte,
+        cancha: registroLista.cancha,
+        fecha: registroLista.fecha,
+        hora: registroLista.hora,
+        tipoReserva: "espera",
+        email: registroLista.email,
+        nombre: registroLista.nombre,
+        precioClase: clase.precio,
+        totalPagado: clase.precio
+    };
+
+    const idReserva =
+        await crearReserva(
+            datosReserva,
+            paymentId
+        );
+
+    if (!idReserva) {
+        return;
+    }
+
+    await eliminarListaEspera(
+        registroLista.id
+    );
+
+    await registrarPago(
+        datosReserva,
+        paymentId,
+        [idReserva]
+    );
+}
+
+async function procesarPagoTotal(datos, paymentId) {
+
+    console.log("Datos de la reserva a actualizar:", datos);
+    const resReserva = await fetch(
+        `${API_URL}/reservas/${datos.idReserva}`
+    );
+
+    if (!resReserva.ok) {
+        console.error(
+            "No se encontró la reserva."
+        );
+        return;
+    }
+
+    const reservaActual =
+        await resReserva.json();
+
+    const totalPagado =
+        (reservaActual.totalPagado || 0)
+        +
+        (datos.totalPagado || 0);
+
+    console.log("Total pagado actualizado:", totalPagado);
+
+    const resModificar =
+        await fetch(
+            `${API_URL}/reservas/${datos.idReserva}`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type":"application/json"
+                },
+                body: JSON.stringify({
+                    estadoPago: "Pagado",
+                    idPago2: paymentId,
+                    totalPagado: totalPagado
+                })
+            }
+        );
+
+    if (!resModificar.ok) {
+        console.error(
+            "No se pudo actualizar la reserva."
+        );
+        return;
+    }
+
+    await registrarPago(
+        datos,
+        paymentId,
+        [datos.idReserva]
+    );
+}
+
 async function verificarPago() {
+
     try {
         const params = new URLSearchParams(window.location.search);
+
         const paymentId = params.get('payment_id');
         const status = params.get('status');
-        const externalReference = params.get('external_reference');
+        const externalReference =
+            params.get('external_reference');
 
-        if (!paymentId || status !== 'approved') return;
-
-        // Freno instantáneo - si ya está procesando o procesado, salir
-        const procesada = localStorage.getItem('reserva_procesada');
-        if (procesada === paymentId) {
-            console.log('Ya procesada, saliendo');
+        if (!paymentId || status !== 'approved') {
             return;
         }
 
-        // Marcar INMEDIATAMENTE antes de cualquier fetch
-        localStorage.setItem('reserva_procesada', paymentId);
+        const procesado =
+            localStorage.getItem('pago_procesado');
 
-        const reserva = externalReference ? JSON.parse(externalReference) : null;
-        if (!reserva) return;
-
-        // Obtener información de la clase para reducir cupos
-        const resClase = await fetch(`${API_URL}/clases/${reserva.claseId}`);
-        if (!resClase.ok) {
-            console.error('La clase no existe');
+        if (procesado === paymentId) {
+            console.log('Pago ya procesado');
             return;
         }
 
-        const claseVigente = await resClase.json();
+        localStorage.setItem(
+            'pago_procesado',
+            paymentId
+        );
 
-        // Definir estado de pago según tipo de reserva
-        let estadoPago = 'Pendiente';
-        if (reserva.tipoReserva === 'eventual') {
-            estadoPago = 'Señado';
-        } else if (reserva.tipoReserva === 'abono') {
-            estadoPago = 'Pagado';
-        }
+        const datos =
+            externalReference
+                ? JSON.parse(externalReference)
+                : null;
 
-        // ═══════════════════════════════════════════════════════════════
-        // GENERAR ID DE RESERVA: claseId-email-fecha-hora
-        // ═══════════════════════════════════════════════════════════════
-        
-        const ahora = new Date();
-
-        const año = ahora.getFullYear();
-        const mes = String(ahora.getMonth() + 1).padStart(2, '0');
-        const dia = String(ahora.getDate()).padStart(2, '0');
-        const hora = ahora.getHours();
-        const minutos = String(ahora.getMinutes()).padStart(2, '0');
-
-        const fechaHora = `${año}-${mes}-${dia}-${hora}:${minutos}`;
-
-        const idReserva = `${reserva.claseId}-${reserva.email}-${fechaHora}`;
-
-        // ═══════════════════════════════════════════════════════════════
-        // CREAR LA RESERVA (después de confirmar el pago)
-        // ═══════════════════════════════════════════════════════════════
-
-        const resCrearReserva = await fetch(`${API_URL}/reservas`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                id: idReserva,
-                claseId: reserva.claseId,
-                deporte: reserva.deporte,
-                cancha: reserva.cancha,
-                fecha: reserva.fecha,
-                hora: reserva.hora,
-                tipo: reserva.tipoReserva,
-                email: reserva.email,
-                nombre: reserva.nombre,
-                precioClase: reserva.precioClase,
-                cantidadClases: reserva.cantidadClases,
-                totalPagado: reserva.totalPagado,
-                idPago1: paymentId,
-                idPago2: null,
-                estadoPago: estadoPago
-            })
-        });
-
-        if (resCrearReserva.ok) {
-            await fetch(`${API_URL}/pagos`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    idPago: paymentId,
-                    dni: reserva.dni || reserva.email || '',
-                    totalPagado: reserva.totalPagado,
-                    idClase: reserva.claseId,
-                    idReserva: idReserva,
-                    tipoPago: reserva.estadoPago
-                })
-            });
-        }
-
-        if (!resCrearReserva.ok) {
-            console.error('Error al crear la reserva');
+        if (!datos) {
             return;
         }
 
-        console.log('Reserva creada exitosamente con ID:', idReserva);
-
-        // ═══════════════════════════════════════════════════════════════
-        // REDUCIR CUPO EN LA CLASE
-        // ═══════════════════════════════════════════════════════════════
-
-        const resReducirCupo = await fetch(`${API_URL}/clases/${reserva.claseId}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ cupos: claseVigente.cupos - 1 })
-        });
-
-        if (!resReducirCupo.ok) {
-            console.error('Error al actualizar los cupos de la clase');
-            return;
+        switch (datos.operacion) {
+            case 'reserva': //reservas desde clases.html. Lo mismo que prereservas.
+            case 'prereserva': //prereservas desde reservas.html.
+                await procesarReserva(
+                    datos,
+                    paymentId
+                );
+                break;
+            case 'confirmacion': //confirmación de usuarios en lista de espera desde reservas.html.
+                await procesarConfirmacion(
+                    datos,
+                    paymentId
+                );
+                break;
+            case 'pagoTotal':   //pago de lo restante de los usuarios de reservas eventuales desde reservas.html.
+                await procesarPagoTotal(
+                    datos,
+                    paymentId
+                );
+                break;
+            default:
+                console.error(
+                    'Operación desconocida:',
+                    datos.operacion
+                );
+                break;
         }
-
-        console.log('Cupo reducido exitosamente');
-
     } catch (error) {
-        console.error('Error:', error);
+        console.error(
+            'Error al verificar pago:',
+            error
+        );
     }
 }
 

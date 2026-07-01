@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="auth-check.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlético · Panel Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { padding-bottom: 4rem; }
+
+    /* ── TABLA DE USUARIOS ── */
+    .contenido { padding: 1.25rem; }
+
+    .buscador {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .buscador input {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: var(--blanco);
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+
+    .buscador input:focus { border-color: var(--verde-claro); }
+    .buscador input::placeholder { color: rgba(255,255,255,0.25); }
+
+    .contador {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── CARDS DE USUARIO ── */
+    .usuarios-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .usuario-card {
+      background: var(--gris-oscuro);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      transition: border-color 0.2s;
+      margin-bottom: 0.25rem;
+    }
+
+    .usuario-card:hover { border-color: rgba(255,255,255,0.15); }
+
+    .usuario-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    .usuario-nombre {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .rol-badge-admin {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 3px;
+    }
+
+    .rol-badge-admin.cliente  { background: rgba(37,168,100,0.15);  color: #5ee89a;         border: 1px solid rgba(37,168,100,0.25); }
+    .rol-badge-admin.canchero { background: rgba(200,240,68,0.12);  color: var(--acento);   border: 1px solid rgba(200,240,68,0.25); }
+    .rol-badge-admin.admin    { background: rgba(255,192,69,0.12);  color: var(--warning);  border: 1px solid rgba(255,192,69,0.25); }
+
+    .usuario-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 0.85rem;
+    }
+
+    .usuario-dato {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .usuario-dato span {
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* ── SELECTOR DE ROL ── */
+    .rol-selector {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .rol-selector-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-right: 4px;
+    }
+
+    .btn-rol {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: transparent;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .btn-rol:hover { border-color: rgba(255,255,255,0.3); color: var(--blanco); }
+
+    .btn-rol.activo.cliente  { background: rgba(37,168,100,0.15);  color: #5ee89a;        border-color: rgba(37,168,100,0.3); }
+    .btn-rol.activo.canchero { background: rgba(200,240,68,0.12);  color: var(--acento);  border-color: rgba(200,240,68,0.3); }
+    .btn-rol.activo.admin    { background: rgba(255,192,69,0.12);  color: var(--warning); border-color: rgba(255,192,69,0.3); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--gris-oscuro);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.85rem;
+      color: #5ee89a;
+      white-space: nowrap;
+      z-index: 300;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.visible { transform: translateX(-50%) translateY(0); }
+
+    /* ── SIN USUARIOS ── */
+    .sin-usuarios {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: rgba(255,255,255,0.25);
+    }
+
+    .sin-usuarios .icono { font-size: 2rem; margin-bottom: 0.75rem; }
+
+    .sin-usuarios p {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAV ═══ -->
+  <nav>
+    <a href="index.html" class="nav-logo">⚡ Atlético</a>
+    <ul class="nav-links">
+    <li><a href="index.html#actividades">Actividades</a></li>
+    <li><a href="index.html#horarios">Horarios</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+      <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
+      <li id="navAdmin" style="display:none"><a href="admin.html">Panel de control</a></li>
+    </ul>
+    <div class="nav-usuario" id="navUsuario">
+      <span class="rol-badge-admin admin">Admin</span>
+      <span id="navNombre"></span>
+      <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+    <button class="hamburger" id="btnMenu" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+    <!-- Menú mobile -->
+  <div class="menu-mobile" id="menuMobile">
+    <a href="index.html#actividades"" onclick="cerrarMenu()">Actividades</a>
+    <a href="index.html#horarios" onclick="cerrarMenu()">Horarios</a>
+    <a href="index.html#contacto" onclick="cerrarMenu()">Contacto</a>
+    <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
+    <a href="crear-clase.html" id="mobileCrearClase" style="display:none" onclick="cerrarMenu()">Crear clase</a>
+  </div>
+
+
+  <!-- ═══ HEADER ═══ -->
+  <div class="page-header">
+    <div class="page-tag">Panel administrador</div>
+    <h1 class="page-titulo">Gestión de <span>usuarios</span></h1>
+    <p class="page-desc">Buscá un usuario y cambiá su rol desde acá.</p>
+  </div>
+  <!-- ═══ TABS ═══ -->
+  <div class="tabs">
+    <button class="tab activo" id="tabUsuarios"      onclick="mostrarTab('usuarios')">Usuarios</button>
+    <button class="tab"        id="tabHistorial"     onclick="mostrarTab('historial')">Reservas</button>
+    <button class="tab"        id="tabCancelaciones" onclick="mostrarTab('cancelaciones')">Cancelaciones</button>
+    <button class="tab"        id="tabClases"        onclick="mostrarTab('clases')">Clases</button>
+    <button class="tab"        id="tabDeportes"      onclick="mostrarTab('deportes')">Deportes</button>
+    <button class="tab"        id="tabCanchas"       onclick="mostrarTab('canchas')">Canchas</button>
+  </div>
+
+  <!-- ═══ CONTENIDO ═══ -->
+  <div class="contenido" id="panelUsuarios">
+
+    <!-- Buscador -->
+    <div class="buscador">
+      <input
+        type="text"
+        id="inputBuscar"
+        placeholder="Buscar por nombre, email o DNI..."
+        oninput="filtrarUsuarios()"
+      />
+    </div>
+
+    <p class="contador" id="contador"></p>
+
+    <!-- Lista de usuarios -->
+    <div class="usuarios-lista" id="listaUsuarios"></div>
+
+  </div>
+
+  <!-- PANEL HISTORIAL -->
+  <div class="contenido" id="panelHistorial" style="display:none">
+  <!-- Selector de período -->
+  <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+    <button class="filtro-btn activo" id="btnSemanal"  onclick="cambiarPeriodo('semanal')">Semanal</button>
+    <button class="filtro-btn"        id="btnMensual"  onclick="cambiarPeriodo('mensual')">Mensual</button>
+    <button class="filtro-btn"        id="btnAnual"    onclick="cambiarPeriodo('anual')">Anual</button>
+  </div>
+
+  <p class="contador" id="contadorHistorial"></p>
+  <div id="listaHistorial"></div>
+
+</div>
+
+<!-- PANEL CANCELACIONES -->
+  <div class="contenido" id="panelCancelaciones" style="display:none">
+
+    <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+      <button class="filtro-btn activo" id="btnSemanalC" onclick="cambiarPeriodoC('semanal')">Semanal</button>
+      <button class="filtro-btn"        id="btnMensualC" onclick="cambiarPeriodoC('mensual')">Mensual</button>
+      <button class="filtro-btn"        id="btnAnualC"   onclick="cambiarPeriodoC('anual')">Anual</button>
+    </div>
+    <p class="contador" id="contadorCancelaciones"></p>
+    <div id="listaCancelaciones"></div>
+  </div>
+
+  <!-- PANEL HISTORIAL CLASES -->
+  <div class="contenido" id="panelClases" style="display:none">
+
+  <!-- Filtro por deporte -->
+  <div class="campo" style="margin-bottom:1rem;">
+    <label for="filtroDeporte">Deporte</label>
+    <select id="filtroDeporte" onchange="cargarHistorialClases()">
+      <option value="">Todos</option>
+    </select>
+  </div>
+
+  <!-- Filtro por período -->
+    <div style="display:flex; gap:0.5rem; margin-bottom:1.25rem;">
+      <button class="filtro-btn activo" id="btnSemanalCl" onclick="cambiarPeriodoCl('semanal')">Semanal</button>
+      <button class="filtro-btn"        id="btnMensualCl" onclick="cambiarPeriodoCl('mensual')">Mensual</button>
+      <button class="filtro-btn"        id="btnAnualCl"   onclick="cambiarPeriodoCl('anual')">Anual</button>
+    </div>
+
+    <p class="contador" id="contadorClases"></p>
+    <div id="listaClasesAdmin"></div>
+  </div>
+
+  <!-- PANEL DEPORTES -->
+  <div class="contenido" id="panelDeportes" style="display:none">
+    <div class="alerta" id="alertaDeporte"></div>
+      <div class="campo">
+        <label for="inputDeporte">Nombre del deporte</label>
+        <input type="text" id="inputDeporte" placeholder="Ej: Pádel, Natación..." maxlength="40" oninput="limpiarErrorDeporte()"/>
+        <span class="mensaje-error" id="errorDeporte"></span>
+      </div>
+    <button class="btn-primario" onclick="agregarDeporte()">Agregar deporte</button>
+    <hr style="border:none; border-top:1px solid rgba(255,255,255,0.06); margin:1.5rem 0;"/>
+    <p style="font-family:'Barlow Condensed',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.75rem;">Deportes registrados</p>
+    <p class="contador" id="contadorDeportes"></p>
+    <div id="listaDeportes"></div>
+</div>
+
+<!-- PANEL CANCHAS -->
+<div class="contenido" id="panelCanchas" style="display:none">
+  <div class="alerta" id="alertaCancha"></div>
+  <div class="campo">
+    <label for="inputNombreCancha">Nombre de la cancha</span></label>
+    <input type="text" id="inputNombreCancha" placeholder="Ej: Cancha 1, Pista de tenis..." maxlength="40" oninput="limpiarErrorCancha()"/>
+    <span class="mensaje-error" id="errorNombreCancha"></span>
+  </div>
+  <div class="campo">
+    <label for="selectEstadoCancha">Estado operativo</span></label>
+    <select id="selectEstadoCancha">
+      <option value="operativa">Operativa</option>
+      <option value="mantenimiento">En mantenimiento</option>
+      <option value="inhabilitada">Inhabilitada</option>
+    </select>
+  </div>
+  <button class="btn-primario" onclick="agregarCancha()">Agregar cancha</button>
+  <hr style="border:none; border-top:1px solid rgba(255,255,255,0.06); margin:1.5rem 0;"/>
+  <p style="font-family:'Barlow Condensed',sans-serif; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:0.75rem;">Canchas registradas</p>
+  <p class="contador" id="contadorCanchas"></p>
+  <div id="listaCanchas"></div>
+</div>
+
+  <!---EDICION DE CANCHAS-->
+  <div class="modal-overlay" id="modalEditarCancha">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-titulo">Editar cancha</div>
+      <p class="modal-subtitulo" id="modalCanchaSubtitulo"></p>
+      <div class="alerta" id="alertaModalCancha" style="margin-bottom:1rem;"></div>
+      <div class="campo" style="margin-bottom:1rem;">
+        <label for="modalInputNombre">Nombre</span></label>
+        <input type="text" id="modalInputNombre" maxlength="40" oninput="limpiarErrorModal()"/>
+        <span class="mensaje-error" id="errorModalNombre"></span>
+      </div>
+      <div class="campo" style="margin-bottom:1.25rem;">
+        <label for="modalSelectEstado">Estado operativo</label>
+        <select id="modalSelectEstado">
+          <option value="operativa">Operativa</option>
+          <option value="mantenimiento">En mantenimiento</option>
+          <option value="inhabilitada">Inhabilitada</option>
+        </select>
+      </div>
+      <div class="modal-botones">
+        <button class="btn-confirmar" onclick="confirmarEdicionCancha()">Confirmar</button>
+        <button class="btn-cancelar-modal" onclick="cerrarModalCancha()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL ASIGNAR CANCHA -->
+<div class="modal-overlay" id="modalAsignarCancha">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-titulo">Asignar <span style="color:var(--acento)">cancha</span></div>
+    <p class="modal-subtitulo" id="asignarSubtitulo"></p>
+    <div class="alerta" id="alertaAsignar" style="margin-bottom:1rem;"></div>
+
+    <div class="campo" style="margin-bottom:1rem;">
+      <label for="asignarCancha">Cancha</label>
+      <select id="asignarCancha">
+        <option value="">Seleccioná una cancha</option>
+      </select>
+    </div>
+
+    <div class="campo-fila" style="margin-bottom:1.25rem;">
+      <div class="campo">
+        <label for="asignarFecha">Fecha</label>
+        <input type="date" id="asignarFecha" />
+      </div>
+      <div class="campo">
+        <label for="asignarHora">Hora</label>
+        <select id="asignarHora">
+          <option value="">--:--</option>
+          <option>07:00</option><option>08:00</option><option>09:00</option>
+          <option>10:00</option><option>11:00</option><option>12:00</option>
+          <option>14:00</option><option>15:00</option><option>16:00</option>
+          <option>17:00</option><option>18:00</option><option>19:00</option>
+          <option>20:00</option><option>21:00</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-botones">
+      <button class="btn-confirmar" onclick="confirmarAsignacion()">Asignar cancha</button>
+      <button class="btn-cancelar-modal" onclick="cerrarModalAsignar()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR USUARIO -->
+<div class="modal-overlay" id="modalEditarUsuario">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-titulo">Editar <span style="color:var(--acento)">usuario</span></div>
+    <p class="modal-subtitulo" id="editUsuarioSubtitulo"></p>
+    <div class="alerta" id="alertaEditarUsuario" style="margin-bottom:1rem;"></div>
+
+    <div class="campo" style="margin-bottom:1rem;">
+      <label for="editUsuarioEmail">Correo electrónico</label>
+      <input type="email" id="editUsuarioEmail" />
+    </div>
+    <div class="campo" style="margin-bottom:1rem;">
+      <label for="editUsuarioDni">DNI</label>
+      <input type="text" id="editUsuarioDni" />
+    </div>
+    <div class="campo" style="margin-bottom:1rem;">
+      <label for="editUsuarioDireccion">Dirección</label>
+      <input type="text" id="editUsuarioDireccion" />
+    </div>
+    <div class="campo" style="margin-bottom:1.25rem;">
+      <label for="editUsuarioTelefono">Teléfono</label>
+      <input type="text" id="editUsuarioTelefono" />
+    </div>
+
+    <div class="modal-botones">
+      <button class="btn-confirmar" onclick="confirmarEdicionUsuario()">Actualizar</button>
+      <button class="btn-cancelar-modal" onclick="cerrarModalEditarUsuario()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+  <!-- Toast de confirmación -->
+  <div class="toast" id="toast"></div>
+
+  <script src="funciones.js"></script>
+  <script src="config.js"></script>
+  <script>
+
+    // ══ PROTECCIÓN DE RUTA ════════════════════════════════════
+    // Solo admins pueden entrar a esta página
+    limitarAccesoPorRol('admin');
+    
+    // Burger menu ─────────────────────────────────────────────────
+    const btn = document.getElementById('btnMenu');
+    const menu = document.getElementById('menuMobile');
+
+    activarFuncionesPorRol(); // Mostrar opciones según estado de sesión
+    cargarDeportesFiltro(); 
+    btn.addEventListener('click', () => {
+      menu.classList.toggle('abierto');
+    });
+
+    function cerrarMenu() {
+      menu.classList.remove('abierto');
+    }
+
+  // ── Estado ─────────────────────────────────────────────────
+  let textoBusqueda = '';
+  let todosLosUsuarios = [];
+
+    // ══ Cargar y filtrar usuarios ════════════════════════════════════════════════
+
+    document.addEventListener('DOMContentLoaded', cargarUsuarios);
+
+    async function cargarUsuarios() {
+    try {
+      const res = await fetch(`${API_URL}/usuarios`);
+      todosLosUsuarios = await res.json();
+    } catch (e) {
+      todosLosUsuarios = [];
+      console.error('Error al cargar usuarios:', e);
+    }
+    renderUsuarios();
+  }
+
+  function filtrarUsuarios() {
+    textoBusqueda = document.getElementById('inputBuscar').value.toLowerCase();
+
+    if (textoBusqueda.length > 0 && textoBusqueda.length < 3) {
+      document.getElementById('listaUsuarios').innerHTML = '';
+      document.getElementById('contador').textContent = 'Escribí al menos 3 caracteres para buscar...';
+      return;
+    }
+
+    renderUsuarios();
+  }
+
+  function renderUsuarios() {
+    const lista    = document.getElementById('listaUsuarios');
+    const contador = document.getElementById('contador');
+
+    const filtrados = todosLosUsuarios.filter(u =>
+      u.nombre.toLowerCase().includes(textoBusqueda) ||
+      u.email.toLowerCase().includes(textoBusqueda)  ||
+      (u.dni && u.dni.includes(textoBusqueda))
+    );
+
+    contador.textContent = `${filtrados.length} usuario${filtrados.length !== 1 ? 's' : ''} encontrado${filtrados.length !== 1 ? 's' : ''}`;
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">👤</div>
+          <p>${textoBusqueda ? 'No se encontraron usuarios' : 'No hay usuarios registrados'}</p>
+        </div>`;
+      return;
+    }
+
+   lista.innerHTML = filtrados.map(u => {
+  const rol = u.rol || 'cliente';
+  return `
+    <div class="usuario-card" id="card_${u.id}">
+      <div class="usuario-header">
+        <div class="usuario-nombre">${u.nombre}</div>
+        <span class="rol-badge-admin ${rol}" id="badge_${u.id}">${capitalizarRol(rol)}</span>
+      </div>
+      <div class="usuario-info">
+        <div class="usuario-dato">📧 <span>${u.email}</span></div>
+        <div class="usuario-dato">🪪 DNI <span>${u.dni || '—'}</span></div>
+        <div class="usuario-dato">📍 <span>${u.direccion || '—'}</span></div>
+        <div class="usuario-dato">📞 <span>${u.telefono || '—'}</span></div>
+      </div>
+      <div class="rol-selector">
+        <span class="rol-selector-label">Rol:</span>
+        ${['cliente', 'canchero', 'admin'].map(r => `
+          <button
+            class="btn-rol ${r === rol ? 'activo ' + r : ''}"
+            id="btnRol_${u.id}_${r}"
+            onclick="cambiarRol('${u.id}', '${u.nombre}', '${r}')"
+            ${u.email === sesion.email ? 'disabled title="No podés cambiar tu propio rol"' : ''}
+          >${capitalizarRol(r)}</button>
+        `).join('')}
+      </div>
+      <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+        <button class="btn-secundario" style="padding:8px 16px; font-size:0.85rem;" onclick="abrirModalEditarUsuario('${u.id}')">Editar</button>
+        <button class="btn-eliminar" onclick="eliminarUsuario('${u.id}', '${u.nombre}')"
+          ${u.email === sesion.email ? 'disabled title="No podés eliminar tu propia cuenta"' : ''}>
+          Eliminar
+        </button>
+      </div>
+    </div>
+  `;
+}).join('');
+}
+// ══ MODIFICAR USUARIO (admin) ════════════════════════════════
+// Escenario 1 → modificación exitosa
+// Escenario 2 → correo duplicado
+// Escenario 3 → DNI duplicado
+// Escenario 4 → campos vacíos o solo espacios en blanco
+// Escenario 5 → el usuario ya no existe (pudo haber sido eliminado/modificado en el medio)
+
+let usuarioEditandoId = null;
+
+function abrirModalEditarUsuario(id) {
+  const usuario = todosLosUsuarios.find(u => u.id == id);
+  if (!usuario) return;
+
+  usuarioEditandoId = id;
+
+  document.getElementById('editUsuarioSubtitulo').textContent = `Editando a: ${usuario.nombre}`;
+  document.getElementById('editUsuarioEmail').value     = usuario.email;
+  document.getElementById('editUsuarioDni').value       = usuario.dni;
+  document.getElementById('editUsuarioDireccion').value = usuario.direccion;
+  document.getElementById('editUsuarioTelefono').value  = usuario.telefono;
+
+  document.getElementById('alertaEditarUsuario').className   = 'alerta';
+  document.getElementById('alertaEditarUsuario').textContent = '';
+  document.getElementById('modalEditarUsuario').classList.add('visible');
+}
+
+function cerrarModalEditarUsuario() {
+  document.getElementById('modalEditarUsuario').classList.remove('visible');
+  usuarioEditandoId = null;
+}
+
+async function confirmarEdicionUsuario() {
+  const id     = usuarioEditandoId;
+  const alerta = document.getElementById('alertaEditarUsuario');
+  alerta.className   = 'alerta';
+  alerta.textContent = '';
+
+  const email     = document.getElementById('editUsuarioEmail').value.trim();
+  const dni       = document.getElementById('editUsuarioDni').value.trim();
+  const direccion = document.getElementById('editUsuarioDireccion').value.trim();
+  const telefono  = document.getElementById('editUsuarioTelefono').value.trim();
+
+  // Escenario 4 — campos vacíos o solo espacios en blanco
+  if (!email || !dni || !direccion || !telefono) {
+    alerta.textContent = 'Cambio denegado. Por favor completar todos los campos.';
+    alerta.className   = 'alerta fallo';
+    return;
+  }
+
+  try {
+    // Escenario 5 — el usuario ya no existe (se revalida contra el servidor, no contra la caché)
+    const resUsuario = await fetch(`${API_URL}/usuarios/${id}`);
+    if (!resUsuario.ok) {
+      alerta.textContent = 'Cambio denegado. El usuario a modificar no ha sido encontrado.';
+      alerta.className   = 'alerta fallo';
+      return;
+    }
+
+    // Traer todos los usuarios frescos del servidor para chequear duplicados
+    const resTodos = await fetch(`${API_URL}/usuarios`);
+    const todos     = await resTodos.json();
+
+    // Escenario 2 — correo duplicado
+    const emailDuplicado = todos.find(u => u.id !== id && u.email.toLowerCase() === email.toLowerCase());
+    if (emailDuplicado) {
+      alerta.textContent = `Cambio denegado. El correo "${email}" se encuentra en uso.`;
+      alerta.className   = 'alerta fallo';
+      return;
+    }
+
+    // Escenario 3 — DNI duplicado
+    const dniDuplicado = todos.find(u => u.id !== id && u.dni === dni);
+    if (dniDuplicado) {
+      alerta.textContent = `Cambio denegado. El DNI "${dni}" se encuentra en uso.`;
+      alerta.className   = 'alerta fallo';
+      return;
+    }
+
+    // Escenario 1 — modificación exitosa
+    await fetch(`${API_URL}/usuarios/${id}`, {
+      method:  'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, dni, direccion, telefono })
+    });
+
+    alerta.textContent = 'Usuario actualizado correctamente.';
+    alerta.className   = 'alerta exito';
+
+    setTimeout(() => {
+      cerrarModalEditarUsuario();
+      cargarUsuarios();
+    }, 1200);
+
+  } catch (e) {
+    alerta.textContent = 'Error de conexión con el servidor.';
+    alerta.className   = 'alerta fallo';
+  }
+}
+
+// ══ ELIMINAR USUARIO (admin) ═════════════════════════════════
+// Escenario 1 → eliminación exitosa
+// Escenario 2 → eliminación cancelada (no se ejecuta ninguna modificación)
+
+async function eliminarUsuario(id, nombre) {
+  if (!confirm(`¿Estás seguro de que querés eliminar a "${nombre}"? Esta acción no se puede deshacer.`)) {
+    return; // Escenario 2 — cancelado, no se hace ningún cambio
+  }
+
+  try {
+    // Revalidar contra el servidor por si el usuario ya no existe (ej: eliminado en otra sesión)
+    const resUsuario = await fetch(`${API_URL}/usuarios/${id}`);
+    if (!resUsuario.ok) {
+      mostrarToast('El usuario ya no existe en el sistema.');
+      cargarUsuarios();
+      return;
+    }
+
+    const res = await fetch(`${API_URL}/usuarios/${id}`, { method: 'DELETE' });
+    if (!res.ok) {
+      mostrarToast('Error al eliminar el usuario.');
+      return;
+    }
+
+    mostrarToast(`✓ "${nombre}" eliminado correctamente.`);
+    cargarUsuarios();
+
+  } catch (e) {
+    mostrarToast('Error al conectar con el servidor.');
+  }
+}
+
+      // ══ CAMBIAR ROL ════════════════════════════════════════════
+
+  async function cambiarRol(id, nombre, nuevoRol) {
+    try {
+      await fetch(`${API_URL}/usuarios/${id}`, {
+        method:  'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rol: nuevoRol })
+      });
+
+      // Actualizar array local
+      const idx = todosLosUsuarios.findIndex(u => u.id == id);
+      if (idx !== -1) todosLosUsuarios[idx].rol = nuevoRol;
+
+      // Si es el usuario con sesión activa, actualizar sesión
+      const sesionActiva = JSON.parse(localStorage.getItem('atletico_sesion') || 'null');
+      if (sesionActiva && sesionActiva.id == id) {
+        sesionActiva.rol = nuevoRol;
+        localStorage.setItem('atletico_sesion', JSON.stringify(sesionActiva));
+      }
+
+      // Actualizar UI sin re-renderizar todo
+      const badge = document.getElementById('badge_' + id);
+      if (badge) {
+        badge.textContent = capitalizarRol(nuevoRol);
+        badge.className   = 'rol-badge-admin ' + nuevoRol;
+      }
+
+      ['cliente', 'canchero', 'admin'].forEach(r => {
+        const b = document.getElementById(`btnRol_${id}_${r}`);
+        if (b) b.className = 'btn-rol' + (r === nuevoRol ? ' activo ' + r : '');
+      });
+
+      mostrarToast(`✓ ${nombre} ahora es ${capitalizarRol(nuevoRol)}`);
+
+    } catch (e) {
+      mostrarToast('Error al cambiar el rol. Verificá la conexión.');
+    }
+  }
+  let periodoActivo = 'semanal';
+
+function mostrarTab(tab) {
+  document.getElementById('panelUsuarios').style.display      = tab === 'usuarios'      ? 'block' : 'none';
+  document.getElementById('panelHistorial').style.display     = tab === 'historial'     ? 'block' : 'none';
+  document.getElementById('panelCancelaciones').style.display = tab === 'cancelaciones' ? 'block' : 'none';
+  document.getElementById('panelClases').style.display        = tab === 'clases'        ? 'block' : 'none';
+  document.getElementById('panelDeportes').style.display      = tab === 'deportes'      ? 'block' : 'none';
+  document.getElementById('panelCanchas').style.display       = tab === 'canchas'       ? 'block' : 'none';
+
+  document.getElementById('tabUsuarios').classList.toggle('activo',      tab === 'usuarios');
+  document.getElementById('tabHistorial').classList.toggle('activo',     tab === 'historial');
+  document.getElementById('tabCancelaciones').classList.toggle('activo', tab === 'cancelaciones');
+  document.getElementById('tabClases').classList.toggle('activo',        tab === 'clases');
+  document.getElementById('tabDeportes').classList.toggle('activo', tab === 'deportes');
+  document.getElementById('tabCanchas').classList.toggle('activo',       tab === 'canchas');
+
+  if (tab === 'deportes')      cargarDeportes();
+  if (tab === 'historial')     cargarHistorial();
+  if (tab === 'cancelaciones') cargarCancelaciones();
+  if (tab === 'clases')        cargarHistorialClases();
+  if (tab === 'canchas')       cargarCanchas();
+}
+
+function cambiarPeriodo(periodo) {
+  periodoActivo = periodo;
+  ['semanal','mensual','anual'].forEach(p => {
+    document.getElementById('btn' + p.charAt(0).toUpperCase() + p.slice(1))
+      .classList.toggle('activo', p === periodo);
+  });
+  cargarHistorial();
+}
+
+async function cargarHistorial() {
+  const lista     = document.getElementById('listaHistorial');
+  const contador  = document.getElementById('contadorHistorial');
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+
+  try {
+    const res      = await fetch(`${API_URL}/reservas`);
+    const reservas = await res.json();
+
+    // Filtrar por período
+    const ahora = new Date();
+    const filtradas = reservas.filter(r => {
+      const fechaReserva = new Date(r.fecha);
+      if (periodoActivo === 'semanal') {
+        const hace7dias = new Date();
+        hace7dias.setDate(ahora.getDate() - 7);
+        return fechaReserva >= hace7dias;
+      } else if (periodoActivo === 'mensual') {
+        return fechaReserva.getMonth()    === ahora.getMonth() &&
+               fechaReserva.getFullYear() === ahora.getFullYear();
+      } else if (periodoActivo === 'anual') {
+        return fechaReserva.getFullYear() === ahora.getFullYear();
+      }
+      return true;
+    });
+
+    contador.textContent = `${filtradas.length} reserva${filtradas.length !== 1 ? 's' : ''} en el período seleccionado`;
+
+    if (filtradas.length === 0) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">📋</div>
+          <p>No hay reservas en este período</p>
+        </div>`;
+      return;
+    }
+
+    // Ordenar por fecha más reciente
+    filtradas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+    lista.innerHTML = filtradas.map(r => `
+      <div class="usuario-card">
+        <div class="usuario-header">
+          <div class="usuario-nombre">${r.deporte || '—'}</div>
+          <span class="rol-badge-admin ${r.tipo === 'espera' ? 'admin' : r.tipo === 'abono' ? 'canchero' : 'cliente'}">
+            ${r.tipo === 'espera' ? 'Lista espera' : r.tipo === 'abono' ? 'Abono' : 'Eventual'}
+          </span>
+        </div>
+        <div class="usuario-info">
+          <div class="usuario-dato">👤 <span>${r.nombre || '—'}</span></div>
+          <div class="usuario-dato">📧 <span>${r.email || '—'}</span></div>
+          <div class="usuario-dato">📍 <span>${r.cancha || '—'}</span></div>
+          <div class="usuario-dato">📅 <span>${r.fecha || '—'} a las ${r.hora || '—'} hs</span></div>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar el historial.</p>';
+  }
+}
+
+let periodoActivoC = 'semanal';
+
+function cambiarPeriodoC(periodo) {
+  periodoActivoC = periodo;
+  ['semanal','mensual','anual'].forEach(p => {
+    document.getElementById('btn' + p.charAt(0).toUpperCase() + p.slice(1) + 'C')
+      .classList.toggle('activo', p === periodo);
+  });
+  cargarCancelaciones();
+}
+
+async function cargarCancelaciones() {
+  const lista    = document.getElementById('listaCancelaciones');
+  const contador = document.getElementById('contadorCancelaciones');
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+
+  try {
+    const res           = await fetch(`${API_URL}/cancelaciones`);
+    const cancelaciones = await res.json();
+
+    // Filtrar por período
+    const ahora    = new Date();
+    const filtradas = cancelaciones.filter(c => {
+      const fechaCancelacion = new Date(c.fechaCancelacion);
+      if (periodoActivoC === 'semanal') {
+        const hace7dias = new Date();
+        hace7dias.setDate(ahora.getDate() - 7);
+        return fechaCancelacion >= hace7dias;
+      } else if (periodoActivoC === 'mensual') {
+        return fechaCancelacion.getMonth()    === ahora.getMonth() &&
+               fechaCancelacion.getFullYear() === ahora.getFullYear();
+      } else if (periodoActivoC === 'anual') {
+        return fechaCancelacion.getFullYear() === ahora.getFullYear();
+      }
+      return true;
+    });
+
+    contador.textContent = `${filtradas.length} cancelación${filtradas.length !== 1 ? 'es' : ''} en el período seleccionado`;
+
+    if (filtradas.length === 0) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">📋</div>
+          <p>No hay cancelaciones en este período</p>
+        </div>`;
+      return;
+    }
+
+    filtradas.sort((a, b) => new Date(b.fechaCancelacion) - new Date(a.fechaCancelacion));
+
+    lista.innerHTML = filtradas.map(c => `
+      <div class="usuario-card">
+        <div class="usuario-header">
+          <div class="usuario-nombre">${c.deporte || '—'}</div>
+          <span class="rol-badge-admin ${c.tipoCliente === 'abonado' ? 'canchero' : 'cliente'}">
+            ${c.tipoCliente === 'abonado' ? 'Abonado' : 'Eventual'}
+          </span>
+        </div>
+        <div class="usuario-info">
+          <div class="usuario-dato">👤 <span>${c.nombre || '—'}</span></div>
+          <div class="usuario-dato">📧 <span>${c.email || '—'}</span></div>
+          <div class="usuario-dato">📍 <span>${c.cancha || '—'}</span></div>
+          <div class="usuario-dato">📅 <span>${c.fecha || '—'} a las ${c.hora || '—'} hs</span></div>
+          <div class="usuario-dato">🕐 <span>Cancelado el ${new Date(c.fechaCancelacion).toLocaleDateString('es-AR')}</span></div>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las cancelaciones.</p>';
+  }
+}
+
+let periodoActivoCl = 'semanal';
+
+function cambiarPeriodoCl(periodo) {
+  periodoActivoCl = periodo;
+  ['semanal','mensual','anual'].forEach(p => {
+    document.getElementById('btn' + p.charAt(0).toUpperCase() + p.slice(1) + 'Cl')
+      .classList.toggle('activo', p === periodo);
+  });
+  cargarHistorialClases();
+}
+async function cargarClases() {
+    try {
+        const resClases = await fetch(`${API_URL}/clases`);
+        CLASES = await resClases.json();
+
+        const resReservas = await fetch(`${API_URL}/reservas`);
+        const todasReservas = await resReservas.json();
+
+        CLASES = CLASES.map(clase => {
+            const reservasDeClase = todasReservas.filter(r => 
+                r.claseId === clase.id && r.tipo !== 'espera'
+            );
+            return {
+                ...clase,
+                cupos: clase.cuposMax - reservasDeClase.length
+            };
+        });
+
+        return CLASES;
+
+    } catch (e) {
+        CLASES = [];
+        console.error('Error al cargar clases:', e);
+        return CLASES;
+    }
+}
+async function cargarHistorialClases() {
+  const lista    = document.getElementById('listaClasesAdmin');
+  const contador = document.getElementById('contadorClases');
+  const deporte  = document.getElementById('filtroDeporte').value;
+
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+
+  try {
+    const res    = await fetch(`${API_URL}/clases`);
+    const clases = await res.json();
+
+    const resDeportes = await fetch(`${API_URL}/deportes`);
+    const deportes = await resDeportes.json();
+
+    const DEPORTES_VALIDOS = deportes.map(d => d.nombre);
+
+    if (deporte && !DEPORTES_VALIDOS.includes(deporte)) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">⚠️</div>
+          <p>No existen clases para el deporte seleccionado.</p>
+        </div>`;
+      contador.textContent = '';
+      return;
+    }
+
+    const resReservas   = await fetch(`${API_URL}/reservas`);
+    const todasReservas = await resReservas.json();
+
+    // Resolver nombre real de la cancha a partir del id guardado en la clase
+    const resCanchas = await fetch(`${API_URL}/canchas`);
+    const canchas    = await resCanchas.json();
+    const nombreCancha = (id) => {
+      const c = canchas.find(c => c.id == id);
+      return c ? c.nombre : (id || '—');
+    };
+
+    let filtradas = deporte
+      ? clases.filter(c => c.deporte === deporte)
+      : clases;
+
+    const ahora = new Date();
+    filtradas = filtradas.filter(c => {
+      const fechaClase = new Date(c.fecha);
+      if (periodoActivoCl === 'semanal') {
+        const hace7dias = new Date();
+        hace7dias.setDate(ahora.getDate() - 7);
+        return fechaClase >= hace7dias;
+      } else if (periodoActivoCl === 'mensual') {
+        return fechaClase.getMonth()    === ahora.getMonth() &&
+               fechaClase.getFullYear() === ahora.getFullYear();
+      } else if (periodoActivoCl === 'anual') {
+        return fechaClase.getFullYear() === ahora.getFullYear();
+      }
+      return true;
+    });
+
+    contador.textContent = `${filtradas.length} clase${filtradas.length !== 1 ? 's' : ''} encontrada${filtradas.length !== 1 ? 's' : ''}`;
+
+    if (filtradas.length === 0) {
+      lista.innerHTML = `
+        <div class="sin-usuarios">
+          <div class="icono">📋</div>
+          <p>No hay clases en este período${deporte ? ` para ${deporte}` : ''}</p>
+        </div>`;
+      return;
+    }
+
+    filtradas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+    lista.innerHTML = filtradas.map(c => {
+      const reservasDeClase  = todasReservas.filter(r => r.claseId === c.id && r.tipo !== 'espera');
+      const cuposDisponibles = c.cuposMax - reservasDeClase.length;
+      const nombreCanchaActual = nombreCancha(c.cancha);
+
+      return `
+        <div class="usuario-card">
+          <div class="usuario-header">
+            <div class="usuario-nombre">${c.deporte}</div>
+            <span class="rol-badge-admin canchero">$${Number(c.precio).toLocaleString('es-AR')}</span>
+          </div>
+          <div class="usuario-info">
+            <div class="usuario-dato">📍 <span>${nombreCanchaActual}</span></div>
+            <div class="usuario-dato">📅 <span>${c.fecha} a las ${c.hora} hs</span></div>
+            <div class="usuario-dato">👥 <span>Cupos: ${cuposDisponibles} / ${c.cuposMax}</span></div>
+            <div class="usuario-dato">👤 <span>Canchero: ${c.canchero || '—'}</span></div>
+          </div>
+          <div style="margin-top:0.75rem;">
+            <button class="btn-secundario" style="padding:8px 16px; font-size:0.85rem;"
+              onclick="abrirModalAsignar('${c.id}', '${c.cancha}', '${c.fecha}', '${c.hora}', '${c.deporte}', '${nombreCanchaActual}')">
+              Asignar cancha
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+  } catch (e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las clases.</p>';
+  }
+}
+
+// ══ ASIGNAR CANCHA (admin) ══════════════════════════════════
+// Escenario 1 → asignación exitosa: actualiza cancha/fecha/hora y confirma
+// Escenario 2 → conflicto de disponibilidad: misma cancha+fecha+hora ya ocupada por otra clase
+// Notifica a los anotados solo si efectivamente cambió cancha, fecha u hora
+
+let claseAsignando = null;
+
+async function abrirModalAsignar(id, canchaId, fecha, hora, deporte, nombreCanchaActual) {
+  claseAsignando = {
+    id,
+    deporte,
+    canchaOriginal: canchaId,
+    fechaOriginal:  fecha,
+    horaOriginal:   hora
+  };
+
+  document.getElementById('asignarSubtitulo').textContent =
+    `${deporte} — actualmente en ${nombreCanchaActual} el ${fecha} a las ${hora} hs`;
+
+  await poblarSelectCanchasAsignar(canchaId, nombreCanchaActual);
+  document.getElementById('asignarCancha').value = canchaId;
+  document.getElementById('asignarFecha').value  = fecha;
+  document.getElementById('asignarHora').value   = hora;
+
+  document.getElementById('alertaAsignar').className   = 'alerta';
+  document.getElementById('alertaAsignar').textContent = '';
+  document.getElementById('modalAsignarCancha').classList.add('visible');
+}
+
+function cerrarModalAsignar() {
+  document.getElementById('modalAsignarCancha').classList.remove('visible');
+  claseAsignando = null;
+}
+
+async function poblarSelectCanchasAsignar(canchaActualId, nombreCanchaActual) {
+  const select = document.getElementById('asignarCancha');
+  select.innerHTML = '<option value="">Seleccioná una cancha</option>';
+
+  try {
+    const res     = await fetch(`${API_URL}/canchas`);
+    const canchas = await res.json();
+    const operativas = canchas.filter(c => c.estado === 'operativa');
+
+    operativas.forEach(c => {
+      const option = document.createElement('option');
+      option.value = c.id;
+      option.textContent = c.nombre;
+      select.appendChild(option);
+    });
+
+    if (canchaActualId && !operativas.some(c => c.id == canchaActualId)) {
+      const option = document.createElement('option');
+      option.value = canchaActualId;
+      option.textContent = `${nombreCanchaActual} (no operativa)`;
+      option.disabled = true;
+      select.appendChild(option);
+    }
+  } catch (e) {
+    console.error('Error cargando canchas para asignar:', e);
+  }
+}
+
+async function confirmarAsignacion() {
+  const cancha = document.getElementById('asignarCancha').value;
+  const fecha  = document.getElementById('asignarFecha').value;
+  const hora   = document.getElementById('asignarHora').value;
+  const alerta = document.getElementById('alertaAsignar');
+
+  alerta.className   = 'alerta';
+  alerta.textContent = '';
+
+  if (!cancha || !fecha || !hora) {
+    alerta.textContent = 'No se puede asignar la cancha. Por favor, ingresar todos los campos.';
+    alerta.className   = 'alerta fallo';
+    return;
+  }
+
+  try {
+    const res       = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${encodeURIComponent(hora)}`);
+    const ocupadas  = await res.json();
+    const conflicto = ocupadas.filter(c => c.id != claseAsignando.id);
+
+    if (conflicto.length > 0) {
+      alerta.textContent = 'No se pudo asignar la cancha. La cancha seleccionada se encuentra reservada para esa fecha y hora.';
+      alerta.className   = 'alerta fallo';
+      return;
+    }
+
+    await fetch(`${API_URL}/clases/${claseAsignando.id}`, {
+      method:  'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cancha, fecha, hora })
+    });
+
+    const huboCambios =
+      cancha != claseAsignando.canchaOriginal ||
+      fecha  !== claseAsignando.fechaOriginal ||
+      hora   !== claseAsignando.horaOriginal;
+
+    if (huboCambios) {
+      await notificarCambioClase(claseAsignando.id, claseAsignando.deporte, cancha, fecha, hora);
+    }
+
+    alerta.textContent = 'Cancha asignada correctamente. La reserva quedó registrada para el día y hora elegidos.';
+    alerta.className   = 'alerta exito';
+
+    setTimeout(() => {
+      cerrarModalAsignar();
+      cargarHistorialClases();
+    }, 1500);
+
+  } catch (e) {
+    alerta.textContent = 'Error de conexión con el servidor.';
+    alerta.className   = 'alerta fallo';
+  }
+}
+
+// Crea una notificación para cada usuario anotado en la clase, avisando el cambio
+async function notificarCambioClase(claseId, deporte, canchaId, fecha, hora) {
+  try {
+    const resReservas = await fetch(`${API_URL}/reservas?claseId=${claseId}`);
+    const reservas     = await resReservas.json();
+
+    const resCanchas = await fetch(`${API_URL}/canchas`);
+    const canchas    = await resCanchas.json();
+    const cancha     = canchas.find(c => c.id == canchaId);
+    const nombreCancha = cancha ? cancha.nombre : canchaId;
+
+    const mensaje = `La clase de ${deporte} fue modificada. Nuevo horario: ${nombreCancha}, ${fecha} a las ${hora} hs.`;
+
+    for (const reserva of reservas) {
+      await fetch(`${API_URL}/notificaciones`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tipo: "cambio",
+          clase: claseId,
+          email:   reserva.email,
+          mensaje,
+          leida:   false,
+          fecha:   new Date().toISOString()
+        })
+      });
+    }
+  } catch (e) {
+    console.error('Error al notificar el cambio de clase:', e);
+  }
+}
+
+async function cargarDeportes() {
+  const lista    = document.getElementById('listaDeportes');
+  const contador = document.getElementById('contadorDeportes');
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+  try {
+    const res      = await fetch(`${API_URL}/deportes`);
+    const deportes = await res.json();
+    contador.textContent = `${deportes.length} deporte${deportes.length !== 1 ? 's' : ''} registrado${deportes.length !== 1 ? 's' : ''}`;
+    lista.innerHTML = deportes.map(d => `
+      <div class="usuario-card" style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="usuario-nombre">${d.nombre}</span>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <span class="badge badge-disponible">Activo</span>
+          <button class="btn-eliminar" onclick="eliminarDeporte('${d.id}', '${d.nombre}')">Eliminar</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar los deportes.</p>';
+  }
+}
+
+async function agregarDeporte() {
+  const input  = document.getElementById('inputDeporte');
+  const valor  = input.value.trim();
+  const alerta = document.getElementById('alertaDeporte');
+  const error  = document.getElementById('errorDeporte');
+
+  alerta.className  = 'alerta';
+  error.classList.remove('visible');
+  input.classList.remove('error-input');
+
+  if (!valor) {
+    input.classList.add('error-input');
+    error.textContent = 'El nombre del deporte es requerido.';
+    error.classList.add('visible');
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/deportes`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ nombre: valor })
+    });
+
+    if (res.status === 409) {
+      input.classList.add('error-input');
+      error.textContent = `"${valor}" ya está registrado en el sistema.`;
+      error.classList.add('visible');
+      alerta.textContent = `El deporte "${valor}" ya existe. No se puede registrar dos veces.`;
+      alerta.className = 'alerta fallo';
+      return;
+    }
+
+    input.value = '';
+    alerta.textContent = `✓ El deporte "${valor}" fue registrado exitosamente.`;
+    alerta.className = 'alerta exito';
+    cargarDeportes();
+    setTimeout(() => { alerta.className = 'alerta'; }, 3500);
+
+  } catch(e) {
+    alerta.textContent = 'Error al conectar con el servidor.';
+    alerta.className = 'alerta fallo';
+  }
+}
+
+async function eliminarDeporte(id, nombre) {
+  console.log(`Intentando eliminar deporte con id ${id} y nombre "${nombre}"`);
+  if (!confirm(`¿Seguro que querés eliminar "${nombre}"?`)) return;
+
+  try {
+    const res = await fetch(`${API_URL}/deportes/${id}`, { method: 'DELETE' });
+
+    if (!res.ok) {
+      mostrarToast('Error al eliminar el deporte.');
+      return;
+    }
+
+    mostrarToast(`✓ "${nombre}" eliminado correctamente.`);
+    cargarDeportes();
+
+  } catch(e) {
+    mostrarToast('Error al conectar con el servidor.');
+  }
+}
+
+function limpiarErrorDeporte() {
+  document.getElementById('inputDeporte').classList.remove('error-input');
+  document.getElementById('errorDeporte').classList.remove('visible');
+  document.getElementById('alertaDeporte').className = 'alerta';
+}
+
+async function cargarDeportesFiltro() {
+  try {
+    const res = await fetch(`${API_URL}/deportes`);
+    const deportes = await res.json();
+
+    const select = document.getElementById('filtroDeporte');
+
+    deportes.forEach(d => {
+      const option = document.createElement('option');
+
+      // Ajustá el nombre de la propiedad según tu BD
+      option.value = d.nombre;
+      option.textContent = d.nombre;
+
+      select.appendChild(option);
+    });
+
+  } catch (e) {
+    console.error("Error cargando deportes:", e);
+  }
+}
+
+//CANCHAS================================================================
+let canchaEditandoId = null;
+
+async function cargarCanchas() {
+  const lista    = document.getElementById('listaCanchas');
+  const contador = document.getElementById('contadorCanchas');
+  lista.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+  try {
+    const res     = await fetch(`${API_URL}/canchas`);
+    const canchas = await res.json();
+    contador.textContent = `${canchas.length} cancha${canchas.length !== 1 ? 's' : ''} registrada${canchas.length !== 1 ? 's' : ''}`;
+
+    if (canchas.length === 0) {
+      lista.innerHTML = `<div class="sin-usuarios"><div class="icono">🏟️</div><p>No hay canchas registradas</p></div>`;
+      return;
+    }
+
+    lista.innerHTML = canchas.map(c => `
+      <div class="usuario-card">
+        <div class="usuario-header">
+          <span class="usuario-nombre">${c.nombre}</span>
+          <span class="badge ${badgeEstado(c.estado)}">${labelEstado(c.estado)}</span>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+          <button class="btn-secundario" style="padding:8px 16px; font-size:0.85rem;" onclick="abrirModalCancha('${c.id}', '${c.nombre}', '${c.estado}')">Editar</button>
+          <button class="btn-eliminar" onclick="eliminarCancha('${c.id}', '${c.nombre}')">Eliminar</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    lista.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las canchas.</p>';
+  }
+}
+
+async function agregarCancha() {
+  const nombre = document.getElementById('inputNombreCancha').value.trim();
+  const estado = document.getElementById('selectEstadoCancha').value;
+  const alerta = document.getElementById('alertaCancha');
+  const error  = document.getElementById('errorNombreCancha');
+  const input  = document.getElementById('inputNombreCancha');
+
+  alerta.className = 'alerta';
+  error.classList.remove('visible');
+  input.classList.remove('error-input');
+
+  if (!nombre) {
+    input.classList.add('error-input');
+    error.textContent = 'El nombre de la cancha es requerido.';
+    error.classList.add('visible');
+    return;
+  }
+
+try {
+  // Verificar duplicado antes de enviar
+  const verificacion = await fetch(`${API_URL}/canchas`);
+const existentes   = await verificacion.json();
+const duplicado    = existentes.find(c => c.nombre.toLowerCase() === nombre.toLowerCase());
+
+if (duplicado) {
+  input.classList.add('error-input');
+  error.textContent = `"${nombre}" ya está en uso.`;
+  error.classList.add('visible');
+  alerta.textContent = `La cancha "${nombre}" ya existe. No se puede registrar dos veces.`;
+  alerta.className = 'alerta fallo';
+  return;
+}
+
+const res = await fetch(`${API_URL}/canchas`, {
+  method:  'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body:    JSON.stringify({ nombre, estado })
+});
+
+input.value = '';
+alerta.textContent = `✓ La cancha "${nombre}" fue registrada exitosamente.`;
+alerta.className = 'alerta exito';
+cargarCanchas();
+setTimeout(() => { alerta.className = 'alerta'; }, 3500);
+
+} catch(e) {
+  alerta.textContent = 'Error al conectar con el servidor.';
+  alerta.className = 'alerta fallo';
+}
+}
+
+function abrirModalCancha(id, nombre, estado) {
+  canchaEditandoId = id;
+  document.getElementById('modalCanchaSubtitulo').textContent = `Editando: ${nombre}`;
+  document.getElementById('modalInputNombre').value = nombre;
+  document.getElementById('modalSelectEstado').value = estado;
+  document.getElementById('alertaModalCancha').className = 'alerta';
+  document.getElementById('errorModalNombre').classList.remove('visible');
+  document.getElementById('modalInputNombre').classList.remove('error-input');
+  document.getElementById('modalEditarCancha').classList.add('visible');
+}
+
+function cerrarModalCancha() {
+  document.getElementById('modalEditarCancha').classList.remove('visible');
+  canchaEditandoId = null;
+}
+
+async function confirmarEdicionCancha() {
+  const nombre = document.getElementById('modalInputNombre').value.trim();
+  const estado = document.getElementById('modalSelectEstado').value;
+  const alerta = document.getElementById('alertaModalCancha');
+  const error  = document.getElementById('errorModalNombre');
+  const input  = document.getElementById('modalInputNombre');
+
+  alerta.className = 'alerta';
+  error.classList.remove('visible');
+  input.classList.remove('error-input');
+
+  if (!nombre) {
+    input.classList.add('error-input');
+    error.textContent = 'El nombre no puede estar vacío.';
+    error.classList.add('visible');
+    return;
+  }
+
+  try {
+    const verificacion = await fetch(`${API_URL}/canchas`);
+  const existentes   = await verificacion.json();
+  const duplicado    = existentes.find(c => c.nombre.toLowerCase() === nombre.toLowerCase() && c.id !== canchaEditandoId);
+
+  if (duplicado) {
+    input.classList.add('error-input');
+    error.textContent = `"${nombre}" ya está asociado a otra cancha.`;
+    error.classList.add('visible');
+    alerta.textContent = `El nombre "${nombre}" ya está en uso. Elegí otro.`;
+    alerta.className = 'alerta fallo';
+    return;
+  }
+
+  await fetch(`${API_URL}/canchas/${canchaEditandoId}`, {
+    method:  'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ nombre, estado })
+  });
+
+  cerrarModalCancha();
+  mostrarToast(`✓ Cancha actualizada correctamente.`);
+  cargarCanchas();
+
+  } catch(e) {
+    alerta.textContent = 'Error al conectar con el servidor.';
+    alerta.className = 'alerta fallo';
+  }
+}
+
+async function eliminarCancha(id, nombre) {
+  if (!confirm(`¿Seguro que querés eliminar "${nombre}"?`)) return;
+  try {
+    const res = await fetch(`${API_URL}/canchas/${id}`, { method: 'DELETE' });
+    if (!res.ok) { mostrarToast('Error al eliminar la cancha.'); return; }
+    mostrarToast(`✓ "${nombre}" eliminada correctamente.`);
+    cargarCanchas();
+  } catch(e) {
+    mostrarToast('Error al conectar con el servidor.');
+  }
+}
+
+function limpiarErrorCancha() {
+  document.getElementById('inputNombreCancha').classList.remove('error-input');
+  document.getElementById('errorNombreCancha').classList.remove('visible');
+  document.getElementById('alertaCancha').className = 'alerta';
+}
+
+function limpiarErrorModal() {
+  document.getElementById('modalInputNombre').classList.remove('error-input');
+  document.getElementById('errorModalNombre').classList.remove('visible');
+  document.getElementById('alertaModalCancha').className = 'alerta';
+}
+
+function badgeEstado(estado) {
+  if (estado === 'operativa')    return 'badge badge-disponible';
+  if (estado === 'mantenimiento') return 'badge badge-warning';
+  return 'badge badge-sin-cupo';
+}
+
+function labelEstado(estado) {
+  if (estado === 'operativa')    return 'Operativa';
+  if (estado === 'mantenimiento') return 'En mantenimiento';
+  return 'Inhabilitada';
+}
+
+    // ══ HELPERS ═══════════════════════════════════════════════
+
+    function capitalizarRol(rol) {
+      const nombres = { cliente: 'Cliente', canchero: 'Canchero', admin: 'Admin' };
+      return nombres[rol] || rol;
+    }
+
+    function mostrarToast(mensaje) {
+      const toast = document.getElementById('toast');
+      toast.textContent = mensaje;
+      toast.classList.add('visible');
+      setTimeout(() => toast.classList.remove('visible'), 2500);
+    }
+
+    // ══ INIT ══════════════════════════════════════════════════
+    renderUsuarios();
+
+  </script>
+</body>
+</html>

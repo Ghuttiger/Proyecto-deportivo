@@ -320,6 +320,108 @@
       border-color: var(--verde-claro);
       color: var(--verde-claro);
     }
+    .codigo-container{
+    text-align:center;
+    margin:20px 0;
+}
+
+.codigo-asistencia{
+    font-size:64px;
+    font-weight:bold;
+    letter-spacing:10px;
+    color:var(--primary);
+    margin:20px 0;
+}
+
+.tabla-asistencia{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.tabla-asistencia th,
+.tabla-asistencia td{
+    padding:10px;
+    border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.tabla-asistencia th{
+    text-align:left;
+}
+
+.tabla-asistencia td:last-child{
+    text-align:center;
+}
+.modal-overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+
+    display: none;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 1000;
+}
+.modal{
+    width: min(800px, 90vw);
+    max-height: 85vh;
+    overflow-y: auto;
+
+    background: #1a1f18;
+    border-radius: 16px;
+    padding: 30px;
+}
+.cerrar{
+    position:absolute;
+    top:18px;
+    right:22px;
+    font-size:34px;
+    font-weight:bold;
+    cursor:pointer;
+    color:white;
+}
+.cerrar:hover{
+    color:#C8FF2E;
+}
+.tabla-asistencia input[type="checkbox"]{
+    transform:scale(1.5);
+    cursor:pointer;
+}
+h2{
+    color:#C8FF2E;
+}
+.btn-asistencia{
+    background: #25a864;
+    color: #000000;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: .9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    cursor: pointer;
+    transition: .2s;
+}
+.btn-asistencia:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(19, 71, 3, 0.3);
+}
+.btn-asistencia:active{
+    transform: translateY(0);
+}
+.btn-guardar{
+    width:100%;
+    margin-top:25px;
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    background:#2e342a;
+    color:#82e625;
+    font-weight:bold;
+    font-size:16px;
+    cursor:pointer;
+}
   </style>
 </head>
 <body>
@@ -470,6 +572,32 @@
   </div>
 </div>
 
+  <!-- MODAL ASISTENCIA -->
+<div id="modalAsistencia" class="modal-overlay" style="display:none;">
+  <div class="modal-content">
+    <span class="cerrar" onclick="cerrarModalAsistencia()">&times;</span>
+    <h2>Asistencia de la clase</h2>
+    <div class="codigo-container">
+      <p>Código de asistencia</p>
+      <div id="codigoAsistenciaGrande" class="codigo-asistencia">
+        <!-- Aquí se verá el código para asistencia   -->
+      </div>
+      <small>
+        Los alumnos deberán introducir este código para confirmar su asistencia.
+      </small>
+    </div>
+    <hr>
+    <div id="listaAsistencia">
+      <!-- Aquí se cargará la tabla -->
+    </div>
+          <div class="acciones-asistencia">
+          <button class="btn-guardar" onclick="guardarAsistencia()">
+          Guardar asistencia
+          </button>
+          </div>
+  </div>
+</div>
+
   <!-- MODAL EDITAR CLASE -->
 <div class="modal-overlay" id="modalEditar" onclick="cerrarModalEditar(event)">
   <div class="modal">
@@ -529,19 +657,21 @@
   <script src="config.js"></script>
   <script>
 
-    document.addEventListener('DOMContentLoaded', () => {
-  limitarAccesoPorRol('canchero');
-  
-  const btn = document.getElementById('btnMenu');
-  const menu = document.getElementById('menuMobile');
+    document.addEventListener('DOMContentLoaded', async () => {
+      limitarAccesoPorRol('canchero');
+      
+      const btn = document.getElementById('btnMenu');
+      const menu = document.getElementById('menuMobile');
 
-  activarFuncionesPorRol();
-  cargarDeportes();
-  cargarCanchas();
-  btn.addEventListener('click', () => {
-    menu.classList.toggle('abierto');
-  });
-});
+      activarFuncionesPorRol();
+      cargarDeportes();
+      cargarCanchas();
+      btn.addEventListener('click', () => {
+        menu.classList.toggle('abierto');
+      });
+      await verificarAsistenciasPendientes();
+      setInterval(verificarAsistenciasPendientes, minutos_revision*60000);
+    });
 
 
     function cerrarMenu() {
@@ -582,7 +712,7 @@
     // ── Fecha mínima: hoy + 7 días ─────────────────────────────
     // Regla de negocio: las fechas anteriores o próximas a los 7 días no pueden seleccionarse
     // ── Fecha mínima: hoy + 7 días ─────────────────────────────
-    const DIAS_SEMANA = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    const DIAS_SEMANA = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 
     function getFechaMinima() {
       const hoy = new Date();
@@ -695,11 +825,28 @@
             continue; // saltear esta fecha, seguir con las demás
           }
 
+      // #GODO - Crear clase madre para que sean reconocidas como clases de una misma serie.
+          const claseMadreResponse = await fetch(`${API_URL}/clasesMadres`, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              deporte,
+              cancha,
+              dia: DIAS_SEMANA[diaSemana],
+              hora,
+              canchero: sesion.email
+            })
+          });
+
+          const datosCM = await claseMadreResponse.json();
+          const claseMadreId = datosCM.id;
+
       // Escenario 1 — crear la clase para esta fecha
           await fetch(`${API_URL}/clases`, {
             method:  'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              claseMadreId: claseMadreId,  // Asociar la clase con su madre
               deporte,
               cancha,
               canchaName: formatearCancha(cancha),  // nombre, para mostrar
@@ -756,72 +903,199 @@
     // ── Render: mis clases creadas ──────────────────────────────
 
   async function renderMisClases() {
-  const cont = document.getElementById('listaMisClases');
-  cont.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
+    const cont = document.getElementById('listaMisClases');
+    cont.innerHTML = '<p style="color:rgba(255,255,255,0.3); font-size:0.85rem;">Cargando...</p>';
 
-  try {
-    const resClases     = await fetch(`${API_URL}/clases?canchero=${encodeURIComponent(sesion.email)}`);
-    const clases        = await resClases.json();
-    CLASES_CANCHERO     = clases;
+    try {
+      const resClases     = await fetch(`${API_URL}/clases?canchero=${encodeURIComponent(sesion.email)}`);
+      const clases        = await resClases.json();
+      CLASES_CANCHERO     = clases;
 
-    const resReservas   = await fetch(`${API_URL}/reservas`);
-    const todasReservas = await resReservas.json();
+      const resReservas   = await fetch(`${API_URL}/reservas`);
+      const todasReservas = await resReservas.json();
 
-    if (clases.length === 0) {
-      cont.innerHTML = `
-        <div class="sin-clases-canchero">
-          <div class="icono">📋</div>
-          <p>Todavía no creaste ninguna clase</p>
-        </div>`;
-      return;
+      if (clases.length === 0) {
+        cont.innerHTML = `
+          <div class="sin-clases-canchero">
+            <div class="icono">📋</div>
+            <p>Todavía no creaste ninguna clase</p>
+          </div>`;
+        return;
+      }
+
+      clases.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+      cont.innerHTML = clases.map(c => {
+        const reservasDeClase = todasReservas.filter(r => String(r.claseId) === String(c.id) && r.tipo !== 'espera');
+        const cuposOcupados   = reservasDeClase.length;
+        const cuposRestantes  = c.cuposMax - cuposOcupados;
+
+        return `
+          <div class="clase-creada-card" id="card_${c.id}">
+            <div class="clase-creada-header">
+              <div class="clase-creada-deporte">${c.deporte}</div>
+              <div class="clase-creada-precio">$${Number(c.precio).toLocaleString('es-AR')}</div>
+            </div>
+            <div class="clase-creada-info">
+              <div class="info-dato">
+                <span class="info-label">Cancha</span>
+                <span class="info-valor">${formatearCancha(c.cancha)}</span>
+              </div>
+              <div class="info-dato">
+                <span class="info-label">Fecha</span>
+                <span class="info-valor">${formatearFecha(c.fecha)}</span>
+              </div>
+              <div class="info-dato">
+                <span class="info-label">Horario</span>
+                <span class="info-valor">${c.hora} hs</span>
+              </div>
+              <div class="info-dato">
+                <span class="info-label">Cupos</span>
+                <span class="info-valor">${cuposRestantes} / ${c.cuposMax}</span>
+              </div>
+            </div>
+            <div class="clase-creada-footer">
+              <span class="badge-cancha-libre">Cancha reservada</span>
+              <div style="display:flex; gap:0.5rem;">
+                ${claseYaComenzo(c.fecha, c.hora) && tieneAsistencia(c.id) ? `<button class="btn-asistencia" onclick="abrirModalAsistencia('${c.id}')">Asistencia</button>` : ""}
+                <button class="btn-abono" onclick="abrirModalEditar('${c.id}')">Modificar</button>
+                <button class="btn-eliminar" onclick="eliminarClase('${c.id}')">Eliminar</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+    } catch (e) {
+      cont.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las clases.</p>';
     }
-
-    clases.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
-
-    cont.innerHTML = clases.map(c => {
-      const reservasDeClase = todasReservas.filter(r => String(r.claseId) === String(c.id) && r.tipo !== 'espera');
-      const cuposOcupados   = reservasDeClase.length;
-      const cuposRestantes  = c.cuposMax - cuposOcupados;
-
-      return `
-        <div class="clase-creada-card" id="card_${c.id}">
-          <div class="clase-creada-header">
-            <div class="clase-creada-deporte">${c.deporte}</div>
-            <div class="clase-creada-precio">$${Number(c.precio).toLocaleString('es-AR')}</div>
-          </div>
-          <div class="clase-creada-info">
-            <div class="info-dato">
-              <span class="info-label">Cancha</span>
-              <span class="info-valor">${formatearCancha(c.cancha)}</span>
-            </div>
-            <div class="info-dato">
-              <span class="info-label">Fecha</span>
-              <span class="info-valor">${formatearFecha(c.fecha)}</span>
-            </div>
-            <div class="info-dato">
-              <span class="info-label">Horario</span>
-              <span class="info-valor">${c.hora} hs</span>
-            </div>
-            <div class="info-dato">
-              <span class="info-label">Cupos</span>
-              <span class="info-valor">${cuposRestantes} / ${c.cuposMax}</span>
-            </div>
-          </div>
-          <div class="clase-creada-footer">
-            <span class="badge-cancha-libre">Cancha reservada</span>
-            <div style="display:flex; gap:0.5rem;">
-              <button class="btn-abono" onclick="abrirModalEditar('${c.id}')">Modificar</button>
-              <button class="btn-eliminar" onclick="eliminarClase('${c.id}')">Eliminar</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-  } catch (e) {
-    cont.innerHTML = '<p style="color:var(--error); font-size:0.85rem;">Error al cargar las clases.</p>';
   }
-}
+  
+  let asistenciaActual = null;
+
+  async function abrirModalAsistencia(claseId) {
+    try {
+      // Buscar la asistencia de la clase
+      const resAsistencia = await fetch(
+        `${API_URL}/asistencias?claseId=${encodeURIComponent(claseId)}`
+      );
+      const asistencias = await resAsistencia.json();
+
+      if (asistencias.length === 0) {
+        alert("No existe un registro de asistencia para esta clase.");
+        return;
+      }
+      asistenciaActual = asistencias[0];
+
+      // Mostrar el código grande
+      document.getElementById("codigoAsistenciaGrande").textContent =
+        asistenciaActual.codigo;
+
+      // Traer todos los clientes
+      const resClientes = await fetch(`${API_URL}/usuarios?rol=${encodeURIComponent("cliente")}`);
+      const clientes = await resClientes.json();
+
+      let html = `
+        <table class="tabla-asistencia">
+            <thead>
+              <tr>
+                <th>DNI</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Presente</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+        for (let i = 0; i < asistenciaActual.alumnos.length; i++) {
+            const email = asistenciaActual.alumnos[i];
+            const cliente = clientes.find(c => String(c.email) === String(email));
+            if (!cliente) continue;
+            const presente =
+              asistenciaActual.asistencias[i] === "P";
+            html += `
+              <tr>
+                <td>${cliente.dni}</td>
+                <td>${cliente.nombre}</td>
+                <td>${cliente.email}</td>
+                <td style="text-align:center">
+                  <input
+                    type="checkbox"
+                    class="check-asistencia"
+                    data-indice="${i}"
+                    ${presente ? "checked" : ""}
+                  >
+                </td>
+              </tr>
+            `;
+        }
+        html += `
+                </tbody>
+            </table>
+        `;
+        document.getElementById("listaAsistencia").innerHTML = html;
+        document.getElementById("modalAsistencia").style.display = "flex";
+        //navigator.clipboard.writeText(asistenciaActual.codigo);
+    }
+    catch (e) {
+        console.error(e);
+        alert("Error al cargar la asistencia.");
+    }
+  }
+
+  async function guardarAsistencia() {
+    if (!asistenciaActual) return;
+    const checks = document.querySelectorAll(".check-asistencia");
+    const nuevasAsistencias = [];
+    checks.forEach(check => {
+      nuevasAsistencias.push(
+        check.checked ? "P" : "A"
+      );
+    });
+
+    const res = await fetch(
+      `${API_URL}/asistencias/${asistenciaActual.id}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type":"application/json"
+        },
+        body: JSON.stringify({
+          asistencias: nuevasAsistencias
+        })
+      }
+    );
+    if(res.ok){
+      asistenciaActual.asistencias = nuevasAsistencias;
+      alert("Asistencia guardada correctamente.");
+      cerrarModalAsistencia();
+    }else{
+      alert("No se pudo guardar la asistencia.");
+    }
+  }
+
+  function cerrarModalAsistencia() {
+    document.getElementById("modalAsistencia").style.display = "none";
+    asistenciaActual = null;
+  }
+
+  function claseYaComenzo(fecha, hora) {
+    const [y, m, d] = fecha.split("-").map(Number);
+    const [hh, mm] = hora.split(":").map(Number);
+    const inicioClase = new Date(y, m - 1, d, hh, mm);
+    const ahora = new Date();
+
+    return ahora >= inicioClase;
+  }
+
+  async function tieneAsistencia(claseId) {
+    const res = await fetch(
+      `${API_URL}/asistencias?claseId=${encodeURIComponent(claseId)}`
+    );
+    const asistencia = await res.json();
+    return asistencia.length > 0;
+  }
 
   async function eliminarClase(id) {
     if (!confirm('¿Estás seguro de que querés eliminar esta clase?')) return;

@@ -76,3 +76,153 @@
         console.error('Error al cargar clases:', e);
     }
 }
+
+
+async function activarTiempoDeConfirmacion() {
+
+    const ahora = new Date();
+
+    try {
+        const [resReservas, resNotificaciones] = await Promise.all([
+            fetch(`${API_URL}/reservas?email=${encodeURIComponent(sesion.email)}`),
+            fetch(`${API_URL}/notificaciones`)
+        ]);
+
+        const reservas = await resReservas.json();
+        const notificaciones = await resNotificaciones.json();
+
+        const reservasPendientes = reservas.filter(reserva => {
+            if (reserva.estadoPago !== "Pendiente") return false;
+
+            const fechaClase = new Date(`${reserva.fecha}T${reserva.hora}`);
+            const diferenciaDias = (fechaClase - ahora) / (1000 * 60 * 60 * 24);
+
+            return diferenciaDias >= 0 && diferenciaDias <= 7;
+        });
+
+        for (const reserva of reservasPendientes) {
+
+            const yaTieneAviso = notificaciones.some(notificacion =>
+                notificacion.tipo === "aviso" &&
+                notificacion.email === reserva.email &&
+                notificacion.clase === reserva.claseId
+            );
+
+            if (yaTieneAviso) continue;
+
+            const fechaClase = new Date(`${reserva.fecha}T${reserva.hora}`);
+
+            const diferenciaMinutos =
+                (fechaClase - ahora) / (1000 * 60);
+
+            if (
+                diferenciaMinutos <= 30 ||      // faltan 30 min o menos
+                diferenciaMinutos > 24 * 60     // faltan más de 24 hs
+            ) {
+                continue;
+            }
+
+            const resClase = await fetch(
+                `${API_URL}/clases/${encodeURIComponent(reserva.claseId)}`
+            );
+
+            const clase = await resClase.json();
+
+            const cantidadAvisos = notificaciones.filter(notificacion =>
+                notificacion.tipo === "aviso" &&
+                notificacion.clase === reserva.claseId
+            ).length;
+
+            if (cantidadAvisos >= clase.cupo) continue;
+
+            await fetch(`${API_URL}/notificaciones`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    tipo: "aviso",
+                    clase: reserva.claseId,
+                    email: reserva.email,
+                    mensaje:
+                        `La clase de ${reserva.deporte} del ${reserva.fecha} a las ${reserva.hora} se encuentra disponible para vos. Por favor, confirmar disponibilidad en los próximos 30 minutos.`,
+                    leida: false,
+                    fecha: new Date().toISOString(),
+                    fechaLeida: null
+                })
+            });
+        }
+
+    } catch (error) {
+        console.error("Error al activar tiempo de confirmación:", error);
+    }
+}
+
+function generarCodigoAsistencia() {
+    return Math.floor(10000 + Math.random() * 90000).toString();
+}
+
+let verificandoAsistencias = false;
+async function verificarAsistenciasPendientes() {
+    if (verificandoAsistencias) return;
+    verificandoAsistencias = true;
+
+    try {
+
+        const resClases = await fetch(`${API_URL}/clases`);
+        const clases = await resClases.json();
+
+        const ahora = new Date();
+
+        for (const clase of clases) {
+
+            const inicio = new Date(`${clase.fecha}T${clase.hora}`);
+
+            if (inicio > ahora) continue;
+
+            // Buscar si ya existe una asistencia para esta clase
+            const res = await fetch(
+                `${API_URL}/asistencias?claseId=${encodeURIComponent(clase.id)}`
+            );
+            const asistencia = await res.json();
+
+            // Si ya existe, pasar a la siguiente clase
+            if (asistencia.length > 0) continue;
+
+            console.log("Creando asistencia:", clase.id);
+
+            const resReservas = await fetch(`${API_URL}/reservas?claseId=${encodeURIComponent(clase.id)}`);
+            const reservas = await resReservas.json();
+
+            // Obtener los emails de los alumnos
+            const alumnos = reservas
+                .filter(r => r.estadoPago === "Pagado")
+                .map(r => r.email);
+
+            // Inicialmente todos figuran como Ausentes
+            const asistencias = alumnos.map(() => "A");
+            const codigo = generarCodigoAsistencia();
+
+            const prueba = await fetch(
+                `${API_URL}/asistencias?claseId=${encodeURIComponent(clase.id)}`
+            );
+            const dupli = await prueba.json();
+            if (dupli.length > 0) continue;
+
+            await fetch(`${API_URL}/asistencias`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    claseId: clase.id,
+                    alumnos,
+                    asistencias,
+                    codigo
+                })
+            });
+        }
+    } finally {
+        verificandoAsistencias = false;
+    }
+}

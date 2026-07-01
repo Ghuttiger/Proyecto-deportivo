@@ -4,6 +4,6 @@ const sesion = JSON.parse(localStorage.getItem("sesion"));
   } 
 else{
   document.getElementById('navNombre').textContent = '👋 ' + sesion.nombre.split(' ')[0];
-  verificarNotificaciones();
+  //verificarNotificaciones();
 }
 

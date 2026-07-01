@@ -1,0 +1,157 @@
+{
+  "usuarios": [
+    {
+      "nombre": "goka",
+      "dni": "14223669",
+      "email": "cliente@cliente2.com",
+      "password": "cliente",
+      "rol": "cliente",
+      "id": "sBPKLvyeoxM"
+    },
+    {
+      "nombre": "Juan",
+      "dni": "1234688",
+      "email": "canchero@canchero.com",
+      "password": "canchero",
+      "rol": "canchero",
+      "id": "IFF9REoXHrY"
+    },
+    {
+      "nombre": "Administrador",
+      "dni": "00000000",
+      "direccion": "Sede Central",
+      "telefono": "0000000000",
+      "email": "admin@atletico.com",
+      "password": "admin",
+      "rol": "admin",
+      "id": "UrzTV1dhMlA"
+    }
+  ],
+  "clases": [
+    {
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-01",
+      "hora": "07:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.05,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-24T17:17:08.787Z",
+      "id": "uJBwdGlVR28"
+    },
+    {
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-02",
+      "hora": "07:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.01,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-24T22:12:30.537Z",
+      "id": "JT1ic7errjs"
+    },
+    {
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-09",
+      "hora": "07:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.01,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-24T22:12:31.937Z",
+      "id": "pdPs1yEu0yw"
+    },
+    {
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-16",
+      "hora": "07:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.01,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-06-24T22:12:32.918Z",
+      "id": "-S5Uigh8QGI"
+    }
+  ],
+  "reservas": [
+    {
+      "id": "Hm2Am2fj2JY",
+      "claseId": "uJBwdGlVR28",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-01",
+      "hora": "07:00",
+      "tipo": "eventual",
+      "email": "cliente@cliente2.com",
+      "nombre": "goka",
+      "precioClase": 0.05,
+      "cantidadClases": 4,
+      "totalPagado": 0.1,
+      "idPago1": "165673505122",
+      "idPago2": null,
+      "estadoPago": "Señado"
+    }
+  ],
+  "lista-espera": [
+    {
+      "id": "zVto8c8Gklk",
+      "claseId": "uJBwdGlVR28",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-01",
+      "hora": "07:00",
+      "email": "admin@atletico.com",
+      "nombre": "Administrador",
+      "posicion": 1,
+      "fechaInscripcion": "2026-06-25T00:02:39.102Z",
+      "estadoVacante": null,
+      "tsNotificacion": null
+    }
+  ],
+  "notificaciones": [],
+  "cancelaciones": [],
+  "creditos": [],
+  "penalizaciones": [],
+  "pagos": [
+    {
+      "idPago": "165673505122",
+      "dni": "14223669",
+      "totalPagado": 0.1,
+      "idClase": "uJBwdGlVR28",
+      "idReserva": "uJBwdGlVR28-cliente@cliente2.com-2026-06-24-20:14",
+      "id": "6wK4Vcd1YJk"
+    }
+  ],
+  "deportes": [
+    {
+      "nombre": "natacion",
+      "id": "DPmheyI05hM"
+    },
+    {
+      "nombre": "Fútbol",
+      "id": "axUk8Prdgdc"
+    }
+  ],
+  "canchas": [
+    {
+      "nombre": "hola2",
+      "estado": "operativa",
+      "id": "Bvs0Ru56yoA"
+    },
+    {
+      "nombre": "hoLa1",
+      "estado": "operativa",
+      "id": "S2Vv_5UM_U8"
+    },
+    {
+      "nombre": "prueba",
+      "estado": "mantenimiento",
+      "id": "xkwinlkmD08"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

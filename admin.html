@@ -1154,6 +1154,8 @@ async function notificarCambioClase(claseId, deporte, canchaId, fecha, hora) {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          tipo: "cambio",
+          clase: claseId,
           email:   reserva.email,
           mensaje,
           leida:   false,

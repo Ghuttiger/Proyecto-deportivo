@@ -1,0 +1,60 @@
+Bueno, en caso que Gabi perezca o caiga en cana les paso data para probar pagos.
+
+Para probar bien el sistema de pagos van a necesitar ingresar a una cuenta de prueba. Existen las cuentas de vendedor y las cuentas de comprador. Para esto vamos a usar de vendedor.
+
+--Cuanta prueba para Atleti--
+
+*País: Argentina papá
+*User ID: 3408873338
+*Usuario: TESTUSER733940176194934892
+*Contraseña: CsB7ahoRav
+*Código de verificación: 873338 (Esto lo suele pedir chamuyando que te lo envia al mail)
+
+Cuando acceden a MP pueden pagar tanto con tarjeta como saldo en la cuenta. Yo recomiendo más saldo en cuenta porque no es tan denso, y tarjeta me ha salido raro aveces.
+
+--------------------------------------------------------------
+
+Tarjeta:
+
+*Num: 5031 7557 3453 0604
+*Cod: 123
+*Ven: 11/30
+*DNI: 12345678
+
+--------------------------------------------------------------
+
+Titular (depende que elijan va a comprobar cosas distintas):
+
+TITULAR - PROBAR RESULTADO
+
+APRO - Pago aprobado
+OTHE - Rechazado por error general
+CONT - Pendiente de pago
+CALL - Rechazado con validación para autorizar
+FUND - Rechazado por importe insuficiente
+SECU - Rechazado por código de seguridad inválido
+EXPI - Rechazado debido a un problema de fecha de vencimiento
+FORM - Rechazado debido a un error de formulario
+
+--------------------------------------------------------------
+
+Modificaciones en la implementación y prueba:
+
+Cuando quieran probar el servicio de MP (sea desde la página de prueba en "/Backups/2026-05-17_mercadopago" o desde la app) van a necesitar si o si ejecutar "node serverMP.js"
+ en la carpeta de "mercadopago-node" para que el servidor inicie en el puerto 8080. (Ojo que quizás también precisen usan un programa como Postman o Bruno,
+  y enviar la solicitud "http://localhost:8080/create-preference" para que se genere la conexión)
+Para la página de prueba solo van a necesitar eso y revisar que dentro de serverMP.js solo se encuentre disponible que se envíen los datos de: 
+"Hola mundo", "1" y "10" (No necesariamente eso, pero que sea estatico).
+Si quieren probarlo en la app van a necesitar poner en una terminar "node serverMP.js" como ya dije y usar el puerto 3000 para la página principal.
+
+Y en caso que en algún momento alguno se pregunte donde chota están las credenciales (aunque sean las de prueba); están en ".env" dentro de "mercadopago-node". Saludos.
+
+--------------------------------------------------------------
+
+Requerimientos para Mercado Pago en Node (modulos ya en las carpetas):
+
+-Node
+-npm
+-express
+-cors
+-uuid
