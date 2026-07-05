@@ -815,17 +815,7 @@ h2{
       let saltadas  = [];
 
       try {
-        for (const fecha of fechas) {
-      // Escenario 2 — verificar cancha ocupada para esta fecha
-          const res      = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${hora}`);
-          const ocupadas = await res.json();
-
-          if (ocupadas.length > 0) {
-            saltadas.push(fecha);
-            continue; // saltear esta fecha, seguir con las demás
-          }
-
-      // #GODO - Crear clase madre para que sean reconocidas como clases de una misma serie.
+        // #GODO - Crear clase madre para que sean reconocidas como clases de una misma serie.
           const claseMadreResponse = await fetch(`${API_URL}/clasesMadres`, {
             method:  'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -837,6 +827,15 @@ h2{
               canchero: sesion.email
             })
           });
+        for (const fecha of fechas) {
+      // Escenario 2 — verificar cancha ocupada para esta fecha
+          const res      = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${hora}`);
+          const ocupadas = await res.json();
+
+          if (ocupadas.length > 0) {
+            saltadas.push(fecha);
+            continue; // saltear esta fecha, seguir con las demás
+          }
 
           const datosCM = await claseMadreResponse.json();
           const claseMadreId = datosCM.id;

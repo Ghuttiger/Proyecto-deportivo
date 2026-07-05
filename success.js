@@ -167,7 +167,8 @@ async function procesarReserva(datos, paymentId) {
         console.log("ID de reserva:", idReserva);
 
         if (!idReserva) {
-            return;
+            console.error("No se pudo crear la reserva para la clase:", claseId);
+            continue;
         }
 
         console.log(await reducirCupo(

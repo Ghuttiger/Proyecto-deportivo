@@ -1,2 +1,5 @@
 {
+     "liveServer.settings.ignoreFiles": [
+    "db.json"
+  ]
 }

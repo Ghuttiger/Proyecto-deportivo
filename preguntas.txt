@@ -6,3 +6,6 @@ preguntar hu
     la fecha limite de 7 dias, porque el sistema no deja a menos de 7 dias, no es un error que pueda cometer un usuario
     contrasena almenos 8 mayus, simbolo
 no se puede 
+
+hu:
+    arreglar moficacion y borrado de cancha, si tiene clases no se puede poner un estado distinto a operativa y si esta en operativa no se puede borrar
