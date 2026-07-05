@@ -541,7 +541,6 @@
 
     // ── Estado ─────────────────────────────────────────────────
 
-    const DEPORTES = ['Todos', 'Fútbol', 'Tenis', 'Pádel', 'Natación', 'Yoga', 'Volley'];
     let CLASES            = [];
     let CLASES_MADRE = [];
     let GRUPOS_CLASES = [];
@@ -595,6 +594,10 @@
       return cancha ? cancha.nombre : "Cancha desconocida";
     }
 
+    function actualizarDeportes() {
+      const deportesUnicos = [...new Set(CLASES_MADRE.map(m => m.deporte))].sort();
+      DEPORTES = ['Todos', ...deportesUnicos];
+    }
 
     function agruparClases(){
         GRUPOS_CLASES = CLASES_MADRE.map(madre=>{
@@ -725,6 +728,8 @@
         );
       }
 
+      actualizarDeportes();
+      renderFiltros();
       agruparClases();
       renderClases();
     }
@@ -1953,8 +1958,8 @@
 
     // ── Init ───────────────────────────────────────────────────
     document.addEventListener('DOMContentLoaded', async () => { //Revisar que agregar async no genere problemas #GODO
-      renderFiltros();
       cargarClases();
+      renderFiltros();
       cargarMercadoPago();
       await verificarAsistenciasPendientes();
       setInterval(verificarAsistenciasPendientes, minutos_revision*60000);

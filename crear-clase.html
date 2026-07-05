@@ -827,6 +827,8 @@ h2{
               canchero: sesion.email
             })
           });
+        const datosCM = await claseMadreResponse.json();
+        const claseMadreId = datosCM.id;
         for (const fecha of fechas) {
       // Escenario 2 — verificar cancha ocupada para esta fecha
           const res      = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${hora}`);
@@ -836,9 +838,6 @@ h2{
             saltadas.push(fecha);
             continue; // saltear esta fecha, seguir con las demás
           }
-
-          const datosCM = await claseMadreResponse.json();
-          const claseMadreId = datosCM.id;
 
       // Escenario 1 — crear la clase para esta fecha
           await fetch(`${API_URL}/clases`, {
@@ -888,6 +887,7 @@ h2{
         document.getElementById('previewRango').style.display = 'none';
 
       } catch (e) {
+        console.log('Error:', e);
         mostrarAlerta('fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
       }
     }

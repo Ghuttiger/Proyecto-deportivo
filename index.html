@@ -427,7 +427,6 @@
 
   <!-- Menú mobile -->
   <div class="menu-mobile" id="menuMobile">
-    <a href="index.html#actividades"" onclick="cerrarMenu()">Actividades</a>
     <a href="index.html#horarios" onclick="cerrarMenu()">Horarios</a>
     <a href="index.html#contacto" onclick="cerrarMenu()">Contacto</a>
     <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
@@ -451,7 +450,6 @@
       </p>
       <div class="hero-botones">
         <a href="clases.html"  class="btn-primario" >Ver clases disponibles</a>
-        <a href="#actividades" class="btn-secundario">Ver actividades</a>
       </div>
     </div>
   </section>
@@ -473,47 +471,6 @@
     </div>
   </div>
 
-
-  <!-- ═══ ACTIVIDADES ═══ -->
-  <section id="actividades">
-    <div class="seccion-tag">Disciplinas</div>
-    <h2 class="seccion-titulo">Nuestras <span>actividades</span></h2>
-    <p class="seccion-desc">Elegí la disciplina que más te guste y sumarte es muy fácil.</p>
-
-    <div class="actividades-grid">
-      <div class="actividad-card">
-        <div class="actividad-icono">⚽</div>
-        <div class="actividad-nombre">Fútbol</div>
-        <div class="actividad-info">Cancha de césped · 11 vs 11</div>
-      </div>
-      <div class="actividad-card">
-        <div class="actividad-icono">🎾</div>
-        <div class="actividad-nombre">Tenis</div>
-        <div class="actividad-info">4 canchas · Polvo de ladrillo</div>
-      </div>
-      <div class="actividad-card">
-        <div class="actividad-icono">🏓</div>
-        <div class="actividad-nombre">Pádel</div>
-        <div class="actividad-info">6 canchas · Iluminadas</div>
-      </div>
-      <div class="actividad-card">
-        <div class="actividad-icono">🏊</div>
-        <div class="actividad-nombre">Natación</div>
-        <div class="actividad-info">Pileta olímpica · Temperatura regulada</div>
-      </div>
-      <div class="actividad-card">
-        <div class="actividad-icono">🏋️</div>
-        <div class="actividad-nombre">Gym</div>
-        <div class="actividad-info">Equipamiento completo · 7am–22pm</div>
-      </div>
-      <div class="actividad-card">
-        <div class="actividad-icono">🧘</div>
-        <div class="actividad-nombre">Yoga</div>
-        <div class="actividad-info">Clases grupales · 3 niveles</div>
-      </div>
-    </div>
-  </section>
-
   <!-- ═══ HORARIOS ═══ -->
   <section id="horarios">
     <div class="seccion-tag">Disponibilidad</div>
@@ -524,41 +481,14 @@
       <thead>
         <tr>
           <th>Actividad</th>
+          <th>Cancha</th> 
+          <th>Día</th>
           <th>Horario</th>
           <th>Estado</th>
         </tr>
       </thead>
-      <tbody>
-        <tr>
-          <td>Fútbol</td>
-          <td>08:00 – 09:00</td>
-          <td><span class="badge-disponible">Disponible</span></td>
-        </tr>
-        <tr>
-          <td>Pádel</td>
-          <td>09:00 – 10:00</td>
-          <td><span class="badge-lleno">Lleno</span></td>
-        </tr>
-        <tr>
-          <td>Yoga</td>
-          <td>10:00 – 11:00</td>
-          <td><span class="badge-disponible">Disponible</span></td>
-        </tr>
-        <tr>
-          <td>Tenis</td>
-          <td>11:00 – 12:00</td>
-          <td><span class="badge-disponible">Disponible</span></td>
-        </tr>
-        <tr>
-          <td>Natación</td>
-          <td>14:00 – 15:00</td>
-          <td><span class="badge-lleno">Lleno</span></td>
-        </tr>
-        <tr>
-          <td>Fútbol</td>
-          <td>18:00 – 19:00</td>
-          <td><span class="badge-disponible">Disponible</span></td>
-        </tr>
+      <tbody id="tablaHorarios">
+        <!-- se llena dinámicamente -->
       </tbody>
     </table>
   </section>
@@ -670,6 +600,71 @@
 
     }
 }
+async function cargarHorarios() {
+  const tbody = document.getElementById('tablaHorarios');
+
+  try {
+    const res = await fetch(`${API_URL}/clases`);
+    const clases = await res.json();
+
+    const ahora = new Date();
+
+    const proximas = clases
+      .filter(c => new Date(`${c.fecha}T${c.hora}:00`) >= ahora)
+      .sort((a, b) =>
+        new Date(`${a.fecha}T${a.hora}:00`) - new Date(`${b.fecha}T${b.hora}:00`)
+      )
+      .slice(0, 5);
+
+    if (proximas.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5">No hay clases próximas.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = proximas.map(clase => {
+      const sinCupo = clase.cupos === 0;
+      const horaFin = calcularHoraFin(clase.hora);
+      const diaFormateado = formatearDia(clase.fecha);
+
+      return `
+        <tr>
+          <td>${clase.deporte}</td>
+          <td>${clase.canchaName}</td>
+          <td>${diaFormateado}</td>
+          <td>${clase.hora} – ${horaFin}</td>
+          <td>
+            <span class="${sinCupo ? 'badge-lleno' : 'badge-disponible'}">
+              ${sinCupo ? 'Lleno' : 'Disponible'}
+            </span>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+  } catch (e) {
+    console.error('Error al cargar horarios:', e);
+    tbody.innerHTML = `<tr><td colspan="5">Error al cargar los horarios.</td></tr>`;
+  }
+}
+
+function calcularHoraFin(horaInicio) {
+  const [h, m] = horaInicio.split(':').map(Number);
+  const fin = new Date();
+  fin.setHours(h + 1, m);
+  return fin.toTimeString().slice(0, 5);
+}
+
+function formatearDia(fechaISO) {
+  const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const [anio, mes, dia] = fechaISO.split('-').map(Number);
+  const fecha = new Date(anio, mes - 1, dia);
+  const diaSemana = dias[fecha.getDay()];
+  const diaStr = String(dia).padStart(2, '0');
+  const mesStr = String(mes).padStart(2, '0');
+  return `${diaSemana} ${diaStr}/${mesStr}`;
+}
+
+document.addEventListener('DOMContentLoaded', cargarHorarios);
 
     // ── Formulario de reserva ──
     function reservar() {

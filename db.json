@@ -51,6 +51,22 @@
       "hora": "07:00",
       "canchero": "admin@atletico.com",
       "id": "8V4xPOBZ94g"
+    },
+    {
+      "deporte": "natacion",
+      "cancha": "EK1wxNrZgck",
+      "dia": "Domingo",
+      "hora": "07:00",
+      "canchero": "admin@atletico.com",
+      "id": "NrL-TcvRErU"
+    },
+    {
+      "deporte": "natacion",
+      "cancha": "EK1wxNrZgck",
+      "dia": "Domingo",
+      "hora": "08:00",
+      "canchero": "admin@atletico.com",
+      "id": "52RCeX06Ejg"
     }
   ],
   "clases": [
@@ -112,7 +128,7 @@
       "cancha": "Bvs0Ru56yoA",
       "fecha": "2026-06-04",
       "hora": "07:00",
-      "cupos": 1,
+      "cupos": 0,
       "cuposMax": 1,
       "precio": 0.02,
       "canchero": "admin@atletico.com",
@@ -138,7 +154,7 @@
       "cancha": "Bvs0Ru56yoA",
       "fecha": "2026-07-02",
       "hora": "07:00",
-      "cupos": 1,
+      "cupos": 2,
       "cuposMax": 1,
       "precio": 0.02,
       "canchero": "admin@atletico.com",
@@ -184,27 +200,67 @@
       "canchero": "admin@atletico.com",
       "creadaEn": "2026-07-01T22:39:07.773Z",
       "id": "pSse-PCAhjQ"
+    },
+    {
+      "claseMadreId": "NrL-TcvRErU",
+      "deporte": "natacion",
+      "cancha": "EK1wxNrZgck",
+      "canchaName": "prueba",
+      "fecha": "2026-07-12",
+      "hora": "07:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.01,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-07-05T21:04:58.806Z",
+      "id": "CYSrpYAU94M"
+    },
+    {
+      "claseMadreId": "52RCeX06Ejg",
+      "deporte": "natacion",
+      "cancha": "EK1wxNrZgck",
+      "canchaName": "prueba",
+      "fecha": "2026-07-12",
+      "hora": "08:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.01,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-07-05T21:11:54.909Z",
+      "id": "EDEM5I0oVhw"
+    },
+    {
+      "claseMadreId": "52RCeX06Ejg",
+      "deporte": "natacion",
+      "cancha": "EK1wxNrZgck",
+      "canchaName": "prueba",
+      "fecha": "2026-07-19",
+      "hora": "08:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.01,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-07-05T21:11:56.044Z",
+      "id": "1mgzRITpZbY"
+    },
+    {
+      "claseMadreId": "52RCeX06Ejg",
+      "deporte": "natacion",
+      "cancha": "EK1wxNrZgck",
+      "canchaName": "prueba",
+      "fecha": "2026-07-26",
+      "hora": "08:00",
+      "cupos": 1,
+      "cuposMax": 1,
+      "precio": 0.01,
+      "canchero": "admin@atletico.com",
+      "creadaEn": "2026-07-05T21:11:56.699Z",
+      "id": "WaDeooEIldY"
     }
   ],
   "reservas": [
     {
-      "id": "vU6KFyvQF58",
-      "claseId": "JT1ic7errjs",
-      "deporte": "Fútbol",
-      "cancha": "Bvs0Ru56yoA",
-      "fecha": "2026-07-02",
-      "hora": "07:00",
-      "tipo": "abono",
-      "email": "cliente@cliente2.com",
-      "nombre": "goka",
-      "precioClase": 0.02,
-      "totalPagado": 0.02,
-      "idPago1": "167359362896",
-      "idPago2": null,
-      "estadoPago": "Pagado"
-    },
-    {
-      "id": "_5GNaE6eAH0",
+      "id": "qeWpFcitozQ",
       "claseId": "pdPs1yEu0yw",
       "deporte": "Fútbol",
       "cancha": "Bvs0Ru56yoA",
@@ -214,13 +270,13 @@
       "email": "cliente@cliente2.com",
       "nombre": "goka",
       "precioClase": 0.02,
-      "totalPagado": 0.02,
-      "idPago1": "167359362896",
+      "totalPagado": 0.01,
+      "idPago1": "166521841493",
       "idPago2": null,
       "estadoPago": "Pagado"
     },
     {
-      "id": "H06h04tAIto",
+      "id": "jnZNzyQSllE",
       "claseId": "-S5Uigh8QGI",
       "deporte": "Fútbol",
       "cancha": "Bvs0Ru56yoA",
@@ -230,10 +286,26 @@
       "email": "cliente@cliente2.com",
       "nombre": "goka",
       "precioClase": 0.02,
-      "totalPagado": 0.02,
-      "idPago1": "167359362896",
+      "totalPagado": 0.01,
+      "idPago1": "166521841493",
       "idPago2": null,
       "estadoPago": "Pagado"
+    },
+    {
+      "id": "5ellX32MczU",
+      "claseId": "JT1ic7errjsdsf",
+      "deporte": "Fútbol",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-06-04",
+      "hora": "07:00",
+      "tipo": "eventual",
+      "email": "cliente@cliente2.com",
+      "nombre": "goka",
+      "precioClase": 0.02,
+      "totalPagado": 0.01,
+      "idPago1": "166522964715",
+      "idPago2": null,
+      "estadoPago": "Señado"
     }
   ],
   "lista-espera": [
@@ -286,6 +358,61 @@
       "hora": "07:00",
       "fechaCancelacion": "2026-07-05T20:23:17.181Z",
       "id": "YW-jqZawSZg"
+    },
+    {
+      "deporte": "Fútbol",
+      "tipo": "abono",
+      "nombre": "goka",
+      "email": "cliente@cliente2.com",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-02",
+      "hora": "07:00",
+      "fechaCancelacion": "2026-07-05T21:40:03.949Z",
+      "id": "Y6vapAAvStw"
+    },
+    {
+      "deporte": "Fútbol",
+      "tipo": "abono",
+      "nombre": "goka",
+      "email": "cliente@cliente2.com",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-09",
+      "hora": "07:00",
+      "fechaCancelacion": "2026-07-05T21:49:49.891Z",
+      "id": "z1r8d8P4w-o"
+    },
+    {
+      "deporte": "Fútbol",
+      "tipo": "abono",
+      "nombre": "goka",
+      "email": "cliente@cliente2.com",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-16",
+      "hora": "07:00",
+      "fechaCancelacion": "2026-07-05T21:50:08.755Z",
+      "id": "R1BK0GnFECM"
+    },
+    {
+      "deporte": "Fútbol",
+      "tipo": "abono",
+      "nombre": "goka",
+      "email": "cliente@cliente2.com",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-02",
+      "hora": "07:00",
+      "fechaCancelacion": "2026-07-05T22:29:26.714Z",
+      "id": "BrVFX4XX1yI"
+    },
+    {
+      "deporte": "Fútbol",
+      "tipo": "abono",
+      "nombre": "goka",
+      "email": "cliente@cliente2.com",
+      "cancha": "Bvs0Ru56yoA",
+      "fecha": "2026-07-09",
+      "hora": "07:00",
+      "fechaCancelacion": "2026-07-05T22:29:37.978Z",
+      "id": "8FLMqSiEv7M"
     }
   ],
   "asistencias": [
@@ -343,6 +470,12 @@
       "dni": "14223669",
       "contador": 2,
       "id": "B5nauB1reZc"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR284543",
+      "dni": "14223669",
+      "contador": 1,
+      "id": "ZxCru6ehG_c"
     }
   ],
   "penalizaciones": [
@@ -363,6 +496,30 @@
       "dni": "14223669",
       "contador": 1,
       "id": "A4-lAc4GIwk"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR284543",
+      "dni": "14223669",
+      "contador": 1,
+      "id": "uVqQctlPjCc"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR284543",
+      "dni": "14223669",
+      "contador": 1,
+      "id": "W_AeG9m-VdE"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR284543",
+      "dni": "14223669",
+      "contador": 1,
+      "id": "xB7t98noI2M"
+    },
+    {
+      "claseMadreId": "uJBwdGlVR284543",
+      "dni": "14223669",
+      "contador": 1,
+      "id": "FzV3SjIbE2Y"
     }
   ],
   "pagos": [
@@ -419,6 +576,30 @@
       "cantidadReservas": 3,
       "tipoPago": "reserva",
       "id": "yFZubQG8kZI"
+    },
+    {
+      "idPago": "166521841493",
+      "dni": "14223669",
+      "totalPagado": 0.019999999999999997,
+      "reservas": [
+        "JT1ic7errjs-cliente@cliente2.com",
+        "pdPs1yEu0yw-cliente@cliente2.com",
+        "-S5Uigh8QGI-cliente@cliente2.com"
+      ],
+      "cantidadReservas": 3,
+      "tipoPago": "reserva",
+      "id": "cUuL8D99n3k"
+    },
+    {
+      "idPago": "166522964715",
+      "dni": "14223669",
+      "totalPagado": 0.01,
+      "reservas": [
+        "JT1ic7errjsdsf-cliente@cliente2.com"
+      ],
+      "cantidadReservas": 1,
+      "tipoPago": "reserva",
+      "id": "CET9oVkM160"
     }
   ],
   "deportes": [
@@ -443,10 +624,4 @@
       "id": "S2Vv_5UM_U8"
     },
     {
-      "nombre": "prueba",
-      "estado": "operativa",
-      "id": "EK1wxNrZgck"
-    }
-  ],
-  "$schema": "./node_modules/json-server/schema.json"
-}
+      "nombre": "prue
