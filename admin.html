@@ -1308,7 +1308,7 @@ async function cargarCanchas() {
         </div>
         <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
           <button class="btn-secundario" style="padding:8px 16px; font-size:0.85rem;" onclick="abrirModalCancha('${c.id}', '${c.nombre}', '${c.estado}')">Editar</button>
-          <button class="btn-eliminar" onclick="eliminarCancha('${c.id}', '${c.nombre}')">Eliminar</button>
+          <button class="btn-eliminar" onclick="eliminarCancha('${c.id}', '${c.nombre}', '${c.estado}')">Eliminar</button>
         </div>
       </div>
     `).join('');
@@ -1415,6 +1415,18 @@ async function confirmarEdicionCancha() {
     alerta.className = 'alerta fallo';
     return;
   }
+  if (estado !== 'operativo') {
+    console.log('Verificando clases asociadas a la cancha antes de cambiar el estado...');
+    const resTodos = await fetch(`${API_URL}/clases`);
+    const todos     = await resTodos.json();
+    const clasesAsociadas = todos.find(c => String(c.cancha) === String(canchaEditandoId));
+    console.log('Clases asociadas encontradas:', clasesAsociadas);
+    if (clasesAsociadas) {
+      alerta.textContent = `No se puede cambiar el estado: la cancha tiene clases asociadas.`;
+      alerta.className = 'alerta fallo';
+      return;
+    }
+    } 
 
   await fetch(`${API_URL}/canchas/${canchaEditandoId}`, {
     method:  'PATCH',
@@ -1432,8 +1444,13 @@ async function confirmarEdicionCancha() {
   }
 }
 
-async function eliminarCancha(id, nombre) {
+async function eliminarCancha(id, nombre, estado) {
   if (!confirm(`¿Seguro que querés eliminar "${nombre}"?`)) return;
+  if (estado == 'operativa') {
+    console.log(`Intento de eliminar cancha "${nombre}" con estado "${estado}". Bloqueando acción.`);
+    mostrarToast(`No se puede eliminar "${nombre}": la cancha está operativa.`);
+    return;
+  }
   try {
     const res = await fetch(`${API_URL}/canchas/${id}`, { method: 'DELETE' });
     if (!res.ok) { mostrarToast('Error al eliminar la cancha.'); return; }

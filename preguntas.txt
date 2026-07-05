@@ -1,2 +1,8 @@
+arreglar como se ve el nombre de la cancha en reservas
 que pasa con los usuarios que estaban en una clase y se cancela la clase, eventual se devuelve plata, abono = credito (para el mismo deporte)
 que pasa si una clase tiene una cancha reservada para el dia y se pone en otro estado distinto de valida, no se puede cambiar estado si hay clases en la cancha ya asignadas, cambiar de cancha
+preguntar hu
+    registrar usuario
+    la fecha limite de 7 dias, porque el sistema no deja a menos de 7 dias, no es un error que pueda cometer un usuario
+    contrasena almenos 8 mayus, simbolo
+no se puede 
