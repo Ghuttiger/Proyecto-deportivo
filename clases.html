@@ -441,6 +441,45 @@
       text-align: center; margin-bottom: 1rem;
     }
     .clases-a-favor{background:rgba(200,240,68,0.12);color:var(--acento);border:1px solid rgba(200,240,68,0.25);padding:6px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;text-align:center;}
+    .btn-confirmar-vacante {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 12px 22px;
+    border: none;
+    border-radius: 10px;
+
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: #fff;
+
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+
+    cursor: pointer;
+    transition: all .25s ease;
+
+    box-shadow: 0 4px 10px rgba(46,204,113,.35);
+}
+
+.btn-confirmar-vacante:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #2ecc71, #38d97a);
+    box-shadow: 0 8px 18px rgba(46,204,113,.45);
+}
+
+.btn-confirmar-vacante:active {
+    transform: scale(.97);
+}
+
+.btn-confirmar-vacante:disabled {
+    background: #7f8c8d;
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: .7;
+}
   </style>
 </head>
 <body>
@@ -449,7 +488,7 @@
   <nav>
   <a href="index.html" class="nav-logo">⚡ Atlético</a>
   <ul class="nav-links">
-    <li><a href="index.html#actividades">Actividades</a></li>
+    <li><a href="clases.html">Actividades</a></li>
     <li><a href="index.html#horarios">Horarios</a></li>
     <li><a href="index.html#contacto">Contacto</a></li>
     <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
@@ -473,7 +512,7 @@
 
   <!-- Menú mobile -->
   <div class="menu-mobile" id="menuMobile">
-    <a href="#actividades" onclick="cerrarMenu()">Actividades</a>
+    <a href="clases.html" onclick="cerrarMenu()">Actividades</a>
     <a href="#horarios" onclick="cerrarMenu()">Horarios</a>
     <a href="#contacto" onclick="cerrarMenu()">Contacto</a>
     <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
@@ -541,6 +580,7 @@
 
     // ── Estado ─────────────────────────────────────────────────
 
+    let DEPORTES = [];
     let CLASES            = [];
     let CLASES_MADRE = [];
     let GRUPOS_CLASES = [];
@@ -549,12 +589,16 @@
     let deporteActivo     = 'Todos';
     let claseSeleccionada = null;
     let tipoReserva       = null;
+    let RESERVAS = [];
+    let PENALIZACIONES = [];
+    let LISTA_ESPERA = [];
     let clasesAbonoSeleccionadas = [];
 
     // Para el modal de vacante (HU2)
     let vacanteReservaId  = null;   // id de la reserva tipo 'espera' que recibió la vacante
     let vacanteTimer      = null;   // referencia al setInterval del countdown
     let vacanteExpira     = null;   // timestamp de expiración
+    let motivo = null;
 
     // ── Burger ─────────────────────────────────────────────────
 
@@ -589,15 +633,16 @@
       return parseInt(fecha.split("-")[2], 10);
     }
 
+    function actualizarDeportes() {
+      const deportesUnicos = [...new Set(CLASES_MADRE.map(m => m.deporte))].sort();
+      DEPORTES = ['Todos', ...deportesUnicos];
+    }
+
     function buscarCancha(canchaId){
       const cancha = CANCHAS.find(c => c.id === canchaId);
       return cancha ? cancha.nombre : "Cancha desconocida";
     }
 
-    function actualizarDeportes() {
-      const deportesUnicos = [...new Set(CLASES_MADRE.map(m => m.deporte))].sort();
-      DEPORTES = ['Todos', ...deportesUnicos];
-    }
 
     function agruparClases(){
         GRUPOS_CLASES = CLASES_MADRE.map(madre=>{
@@ -633,9 +678,55 @@
       return Math.min(clasesFavor.contador, cantidadClases);
     }
 
+    function tieneAbonoMesActual(claseMadreId){
+      return RESERVAS.some(r=>{
+        if(r.tipo!=="abono")
+          return false;
+
+        const clase=CLASES.find(c=>c.id===r.claseId);
+
+        if(!clase)
+          return false;
+
+        const fecha=obtenerFechaClase(clase);
+        const hoy=new Date();
+
+        return clase.claseMadreId===claseMadreId &&
+          fecha.getMonth()===hoy.getMonth() &&
+          fecha.getFullYear()===hoy.getFullYear();
+      });
+    }
+
+    function pierdeDescuento(claseMadreId){
+      const registro = PENALIZACIONES.find(r =>
+        r.claseMadreId === claseMadreId &&
+        r.dni === String(sesion.dni)
+      );
+      return registro && registro.contador > 2;
+    }
+
+    function tieneReservaMesActual(claseMadreId) {
+      const hoy = new Date();
+      const mesActual = hoy.getMonth();
+      const anioActual = hoy.getFullYear();
+
+      return RESERVAS.some(r => {
+        const clase = CLASES.find(c => c.id === r.claseId);
+        if (!clase) return false;
+
+        const fecha = obtenerFechaClase(clase);
+
+        return clase.claseMadreId === claseMadreId &&
+          fecha.getMonth() === mesActual &&
+          fecha.getFullYear() === anioActual;
+      });
+    }
+
     function puedeComprarAbono(claseMadreId){
         //Está función evalua si puede comprar abono en base a si no ha transcurrido la primer clase o se encuentra demasiado cerca (48 hs). Además de si son los primeros días del mes.
         //#CONFIG
+        if (tieneReservaMesActual(claseMadreId))
+          return false;
         if(estado_prueba){
           return true;
         }else{
@@ -668,6 +759,22 @@
         console.error('Error al cargar canchas:',e);
       }
 
+      try { //Obtener penalizaciones para descuentos de prereservas.
+        const resPenalizaciones = await fetch(`${API_URL}/penalizaciones?dni=${encodeURIComponent(sesion.dni)}`);
+        PENALIZACIONES = await resPenalizaciones.json();
+      } catch(e) {
+        PENALIZACIONES = [];
+        console.error("Error al cargar penalizaciones:", e);
+      }
+
+      try { //Obtener lista de espera actual.
+        const resLE = await fetch(`${API_URL}/lista-espera`);
+        LISTA_ESPERA = await resLE.json();
+      } catch(e) {
+        LISTA_ESPERA = [];
+        console.error("Error al cargar lista de espera:", e);
+      }
+
       //Se cargan las clasesMadres para conocer como agrupar las clases individuales en un mismo curso.
       try{//Cargar clasesMadres
         const resMadres = await fetch(`${API_URL}/clasesMadres`);
@@ -684,7 +791,6 @@
         CLASES_A_FAVOR = CLASES_A_FAVOR.filter(r =>
             String(r.dni) === String(sesion.dni)
         );
-        console.log("Clases a favor:", CLASES_A_FAVOR);
       } catch(e) {
         CLASES_A_FAVOR = [];
         console.error("Error al cargar clases a favor:", e);
@@ -796,7 +902,8 @@
       try {
         const res = await fetch(`${API_URL}/reservas?email=${encodeURIComponent(sesion.email)}`);
         reservas  = await res.json();
-      } catch (e) { reservas = []; }
+        RESERVAS = reservas;
+      } catch (e) { reservas = []; RESERVAS = []}
 
       // Inscripciones del usuario en lista de espera (colección separada)
       let listaEspera = [];
@@ -824,11 +931,10 @@
 
       sinClases.classList.remove('visible');
 
-      gruposFiltrados.forEach(grupo => {
+      for (const grupo of gruposFiltrados) {
         const madre = grupo.madre;
         
         const claseAFavor = obtenerClasesAFavor(madre.id);
-        console.log("Encontre clases a favor: ", claseAFavor);
         const textoClasesAFavor = claseAFavor
           ? `Tiene ${claseAFavor.contador} ${claseAFavor.contador === 1 ? "clase" : "clases"} a recuperar ya pagadas`
           : "";
@@ -894,7 +1000,7 @@
         // Una fila por cada clase
         // =============================
 
-        grupo.clases.forEach(clase => {
+        for (const clase of grupo.clases) {
 
             const reservaNormal = reservas.find(r => r.claseId === clase.id);
 
@@ -910,6 +1016,8 @@
                 sinCupo && faltanMasDeXMin(clase);
 
             const puedeReservar = puedeReservarEventual(clase);
+
+            const estado = await obtenerEstadoVacante(clase.id);
 
             // -------------------------
             // Crear fila
@@ -929,6 +1037,14 @@
                 </div>
                 <div class="btns-reserva">
                     ${
+                        estado.tieneVacante
+                        ? `
+                        <button
+                            id="vacante-${clase.id}"
+                            class="btn-confirmar-vacante">
+                            Confirmar (${formatearTiempo(estado.restante)})
+                        </button>
+                      ` :
                         yaReservado
                         ? `<span style="font-size:0.78rem;color:rgba(255,255,255,0.35);font-style:italic">
                                 Ya estás inscripto
@@ -968,10 +1084,20 @@
                     }
                 </div>
             `;
+            if (estado.tieneVacante) {
+                fila.querySelector(`#vacante-${clase.id}`)
+                    ?.addEventListener("click", () => {
+                        abrirModalVacante(
+                            estado.registro.id,
+                            clase.id,
+                            estado.registro.tsNotificacion
+                        );
+                    });
+            }
             card.appendChild(fila);
-        });
+        }
         lista.appendChild(card);
-    });
+      }
 
     }
 
@@ -1119,14 +1245,26 @@
         const clasesFavor = obtenerClasesAFavor(claseMadreId);
         
         const recuperables = obtenerCantidadRecuperables(claseMadreId, clasesMes.length);
-        const descuento = recuperables * clasesMes[0].precio;
-        const total = clasesMes.reduce((acc,c)=>acc+c.precio,0);
-        const totalFinal = total - descuento;
         const precioClase = clasesMes[0].precio;
+        const descuento = recuperables * precioClase;
+        let total;
+        if (!pierdeDescuento(claseMadreId)){
+          total = (clasesMes.length * precioClase - descuento)*0.8;
+        } else {
+          total = (clasesMes.length * precioClase - descuento);
+        }
+        const totalFinal = Number(total.toFixed(2));
+
+        let textoDescuento;
+        if(!pierdeDescuento(claseMadreId)){
+          textoDescuento = 'Se paga el precio para todas las clases del mes actual con un 20% de descuento por abono.';
+        } else {
+          textoDescuento = 'Se paga el precio para todas las clases del mes actual (Se ha perdido el descuento del 20% por cancelaciones previas).';
+        }
 
         //Lo que pasa si la reserva es de tipo abono (acá siempre será así) #GODO
         document.getElementById('modalTitulo').textContent    = 'Reserva con abono';
-        document.getElementById('modalSubtitulo').textContent = 'Se paga el precio para todas las clases del mes actual.';
+        document.getElementById('modalSubtitulo').textContent = textoDescuento;
         let reservarboton = "Pagar con Mercado Pago";
         if(recuperables > 0){
           montoLabel.textContent =
@@ -1261,7 +1399,7 @@
       vacanteReservaId = reservaId;
       vacanteExpira    = tsNotificacion + tiempo_necesario_para_espera * 60 * 1000; // 30 min desde notificación
       claseSeleccionada = clase;
-      tipoReserva       = 'vacante';
+      tipoReserva       = 'espera';
 
       const overlay  = document.getElementById('modalOverlay');
       const alerta   = document.getElementById('modalAlerta');
@@ -1330,6 +1468,115 @@
       vacanteTimer = setInterval(tick, 1000);
     }
 
+    async function updateLE(){
+      try { //Obtener lista de espera actual.
+        const resLE = await fetch(`${API_URL}/lista-espera`);
+        LISTA_ESPERA = await resLE.json();
+      } catch(e) {
+        LISTA_ESPERA = [];
+        console.error("Error al cargar lista de espera:", e);
+      }
+    }
+
+    function formatearFecha(fecha) {
+      const f = fecha instanceof Date ? fecha : new Date(fecha);
+
+      return f.toLocaleDateString("es-AR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+    }
+
+    function formatearTiempo(ms) {
+      const minutos = Math.floor(ms / 60000);
+      const segundos = Math.floor((ms % 60000) / 1000);
+
+      return `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
+    }
+
+    async function mostrarAvisosVacantes() {
+
+      await updateLE();
+      const pendientes = LISTA_ESPERA.filter(r =>
+        r.email === sesion.email &&
+        r.estadoVacante === "pendiente_confirmacion"
+      );
+
+      if (pendientes.length === 0) return;
+
+      for (const registro of pendientes) {
+        const clase = CLASES.find(c => c.id === registro.claseId);
+        if (!clase) continue;
+        const restante =
+          tiempo_necesario_para_espera * 60 * 1000 -
+          (Date.now() - registro.tsNotificacion);
+
+        if (restante <= 0) continue;
+
+        alert(
+          `¡Se liberó un cupo!\n\n` +
+          `Deporte: ${clase.deporte}\n` +
+          `Fecha: ${formatearFecha(clase.fecha)}\n` +
+          `Horario: ${clase.hora}\n\n` +
+          `Tenés ${formatearTiempo(restante)} para confirmar la vacante.`
+        );
+      }
+    }
+
+    async function actualizarCountdownVacantes(){
+      const pendientes=
+        LISTA_ESPERA.filter(l=>
+          l.estadoVacante==="pendiente_confirmacion"
+        );
+      for(const registro of pendientes){
+        const restante=
+          tiempo_necesario_para_espera*60*1000-
+          (Date.now()-registro.tsNotificacion);
+        if(restante<=0){
+          vacanteReservaId = registro.id;
+          claseSeleccionada = CLASES.find(c => c.id === registro.claseId);
+          await manejarVacanteExpirada();
+          continue;
+        }
+        if(registro.email===sesion.email){
+          const boton=document.getElementById(
+            `vacante-${registro.claseId}`
+          );
+          if(!boton) continue;
+          boton.textContent=
+            `Confirmar (${formatearTiempo(restante)})`;
+        }
+      }
+    }
+
+    async function obtenerEstadoVacante(claseId){
+      const registro = LISTA_ESPERA.find(l=>
+        l.claseId===claseId &&
+        l.email===sesion.email
+      );
+      if(!registro){
+        return {tieneVacante:false};
+      }
+      if(registro.estadoVacante!=="pendiente_confirmacion"){
+        return {tieneVacante:false};
+      }
+      const restante=
+        tiempo_necesario_para_espera*60*1000-
+        (Date.now()-registro.tsNotificacion);
+      if(restante<=0){
+        vacanteReservaId = registro.id;
+        claseSeleccionada = CLASES.find(c => c.id === claseId);
+        await manejarVacanteExpirada();
+        return {tieneVacante:false};
+      }
+      return{
+        tieneVacante:true,
+        restante,
+        registro
+      };
+    }
+
     /**
      * HU2 Escenario 1 — Confirmación exitosa de vacante.
      * Verifica que no expiró, paga y asigna cupo.
@@ -1346,8 +1593,12 @@
         alerta.className   = 'modal-alerta fallo';
         botones.style.display = 'none';
         clearInterval(vacanteTimer);
-        await avanzarListaEspera(vacanteReservaId, claseSeleccionada.id, 'expiracion');
+        motivo = 'expiracion';
+        await avanzarListaEspera(vacanteReservaId, claseSeleccionada.id);
         return;
+      } else {
+        motivo = 'aceptacion';
+        await avanzarListaEspera(vacanteReservaId, claseSeleccionada.id);
       }
 
       try {
@@ -1362,6 +1613,7 @@
           console.log("El usuario tiene suficientes clases a favor para cubrir la reserva. No se cobrará nada.");
           await crearReservasAFavor([claseSeleccionada], "espera");
           eliminarClaseAFavor(CLASES_A_FAVOR.find(c => c.claseMadreId === claseSeleccionada.claseMadreId), 1);
+          cargarClases();
           return;
         }
 
@@ -1433,7 +1685,8 @@
       clearInterval(vacanteTimer);
 
       try {
-        await avanzarListaEspera(vacanteReservaId, claseSeleccionada.id, 'rechazo');
+        motivo = 'rechazo';
+        await avanzarListaEspera(vacanteReservaId, claseSeleccionada.id);
 
         alerta.textContent = 'Rechazaste el cupo. El siguiente en la lista será notificado.';
         alerta.className   = 'modal-alerta info';
@@ -1459,7 +1712,10 @@
       botones.style.display = 'none';
 
       try {
-        await avanzarListaEspera(vacanteReservaId, claseSeleccionada.id, 'expiracion');
+        motivo = 'expiracion';
+        await avanzarListaEspera(vacanteReservaId, claseSeleccionada.id);
+        await updateLE();
+        await cargarClases();
       } catch (e) {
         console.error('Error al avanzar lista de espera:', e);
       }
@@ -1472,9 +1728,9 @@
      *
      * @param {string} reservaId  - id de la reserva de espera que recibió la vacante
      * @param {string} claseId    - id de la clase
-     * @param {string} motivo     - 'rechazo' | 'expiracion'
+     * @param {string} motivo     - 'rechazo' | 'expiracion' | 'aceptacion'
      */
-    async function avanzarListaEspera(inscripcionId, claseId, motivo) {
+    async function avanzarListaEspera(inscripcionId, claseId) {
       // Eliminar la inscripción del usuario actual de /lista-espera
       await fetch(`${API_URL}/lista-espera/${inscripcionId}`, { method: 'DELETE' });
 
@@ -1494,7 +1750,7 @@
       await Promise.all(actualizaciones);
 
       // Marcar al siguiente para ser notificado (el backend leerá este flag)
-      if (listaActiva.length > 0) {
+      if (motivo === 'expiracion' || motivo === 'rechazo') {
         await fetch(`${API_URL}/lista-espera/${listaActiva[0].id}`, {
           method:  'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -1855,6 +2111,7 @@
           //Si ya tiene suficientes clases a favor para cubrir la reserva, no se cobra nada.
           console.log("El usuario tiene suficientes clases a favor para cubrir la reserva. No se cobrará nada.");
           await crearReservasAFavor(clasesAValidar, tipoReserva);
+          cargarClases();
           return;
         }
         
@@ -1866,6 +2123,7 @@
         } else if (tipoReserva === "abono") {
           precio = clasesAbonoSeleccionadas.reduce(
             (total, clase) => total + clase.precio, 0);
+          if(!pierdeDescuento(clasesAbonoSeleccionadas[0].claseMadreId)) {precio = precio *0.8;}
         }
 
         if(recuperables > 0){
@@ -1954,15 +2212,18 @@
       tipoReserva       = null;
       vacanteReservaId  = null;
       vacanteExpira     = null;
+      motivo = null;
     }
 
     // ── Init ───────────────────────────────────────────────────
     document.addEventListener('DOMContentLoaded', async () => { //Revisar que agregar async no genere problemas #GODO
-      cargarClases();
       renderFiltros();
+      cargarClases();
       cargarMercadoPago();
+      mostrarAvisosVacantes()
       await verificarAsistenciasPendientes();
       setInterval(verificarAsistenciasPendientes, minutos_revision*60000);
+      setInterval(actualizarCountdownVacantes,(1000*actualizar_tiempo_restante));
     });
 
   </script>

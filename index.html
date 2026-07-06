@@ -409,7 +409,7 @@
   <nav>
     <a href="#inicio" class="nav-logo">⚡ Atlético</a>
     <ul class="nav-links">
-      <li><a href="#actividades">Actividades</a></li>
+      <li><a href="clases.html">Actividades</a></li>
       <li><a href="#horarios">Horarios</a></li>
       <li><a href="#contacto">Contacto</a></li>
       <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
@@ -427,6 +427,7 @@
 
   <!-- Menú mobile -->
   <div class="menu-mobile" id="menuMobile">
+    <a href="clases.html" onclick="cerrarMenu()">Actividades</a>
     <a href="index.html#horarios" onclick="cerrarMenu()">Horarios</a>
     <a href="index.html#contacto" onclick="cerrarMenu()">Contacto</a>
     <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
@@ -574,6 +575,75 @@
         }
       });
     });
+
+let LISTA_ESPERA = [];
+let CLASES = [];
+
+    async function updateLE(){
+      try { //Obtener lista de espera actual.
+        const resLE = await fetch(`${API_URL}/lista-espera?email=${encodeURIComponent(sesion.email)}`);
+        LISTA_ESPERA = await resLE.json();
+      } catch(e) {
+        LISTA_ESPERA = [];
+        console.error("Error al cargar lista de espera:", e);
+      }
+    }
+
+    async function updateClases(){
+      try {
+        const res = await fetch(`${API_URL}/clases`);
+        CLASES = await res.json();
+      } catch(e) {
+        CLASES = [];
+        console.error("Error al cargar clases:", e);
+      }
+    }
+
+    function formatearFecha(fecha) {
+      const f = fecha instanceof Date ? fecha : new Date(fecha);
+
+      return f.toLocaleDateString("es-AR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+    }
+
+    function formatearTiempo(ms) {
+      const minutos = Math.floor(ms / 60000);
+      const segundos = Math.floor((ms % 60000) / 1000);
+
+      return `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
+    }
+
+    async function mostrarAvisosVacantes() {
+      await updateClases();
+      await updateLE();
+      const pendientes = LISTA_ESPERA.filter(r =>
+        r.email === sesion.email &&
+        r.estadoVacante === "pendiente_confirmacion"
+      );
+
+      if (pendientes.length === 0) return;
+
+      for (const registro of pendientes) {
+        const clase = CLASES.find(c => c.id === registro.claseId);
+        if (!clase) continue;
+        const restante =
+          tiempo_necesario_para_espera * 60 * 1000 -
+          (Date.now() - registro.tsNotificacion);
+
+        if (restante <= 0) continue;
+
+        alert(
+          `¡Se liberó un cupo!\n\n` +
+          `Deporte: ${clase.deporte}\n` +
+          `Fecha: ${formatearFecha(clase.fecha)}\n` +
+          `Horario: ${clase.hora}\n\n` +
+          `Tenés ${formatearTiempo(restante)} minutos para confirmar la vacante.`
+        );
+      }
+    }
   
   async function verificarNotificaciones() {
     try {
@@ -597,7 +667,6 @@
 
     } catch (e) {
       console.error('Error al cargar notificaciones:', e);
-
     }
 }
 async function cargarHorarios() {
@@ -664,7 +733,14 @@ function formatearDia(fechaISO) {
   return `${diaSemana} ${diaStr}/${mesStr}`;
 }
 
-document.addEventListener('DOMContentLoaded', cargarHorarios);
+//document.addEventListener('DOMContentLoaded', cargarHorarios);
+
+  document.addEventListener('DOMContentLoaded', async () => { //Revisar que agregar async no genere problemas #GODO
+    cargarHorarios();
+    mostrarAvisosVacantes()
+    await verificarAsistenciasPendientes();
+    setInterval(verificarAsistenciasPendientes, minutos_revision*60000);
+  });
 
     // ── Formulario de reserva ──
     function reservar() {

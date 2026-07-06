@@ -1,6 +1,6 @@
-const zrok_3000 = "zbnfh5w441wu.shares.zrok.io";
-const zrok_8080 = "tjwt8phij9no.shares.zrok.io";
-const zrok_5500 = "b2mp4aej25ax.shares.zrok.io";
+const zrok_3000 = "eb7h9dv686qa.shares.zrok.io";
+const zrok_8080 = "v2k8lplfksiq.shares.zrok.io";
+const zrok_5500 = "74rx97pybjls.shares.zrok.io";
 
 const API_URL    = `https://${zrok_3000}`; //puerto 3000 
 const PUERTO_8080 = `https://${zrok_8080}`; //puerto 8080
@@ -14,12 +14,13 @@ const duracion_clase = 60; //Duración de la clase en minutos para calcular el h
 const abono_cancelacion_horas_antes = 48; //Horas anteriores a una clase para cancelar un abono y recibir la clase descontada en el siguiente abono.
 const eventual_cancelacion_horas_antes = 24; //Horas anteriores a una clase para cancelar un eventual y recibir un reembolso.
 const prereserva_inicio = 168; //Horas anteriores a la primera clase del mes para poder hacer una prereserva.
-const prereserva_fin = 48; //Horas anteriores a la primera clase del mes en las que ya no se permite prereservar.
+const prereserva_fin = 0; //Horas anteriores a la primera clase del mes en las que ya no se permite prereservar.
 const minutos_revision = 5; //Cantidad de minutos entre cada revisión de asistencias pendientes para enviar notificaciones.
 const asistencia_inicio = 0; //Minutos anteriores a la clase para poder registrar asistencia.
+const actualizar_tiempo_restante = 1; //Segundos que tarda en actualizar el tiempo restante para reservar una clase, para inscribirse a la lista de espera.
 
 //Para respetar las reglas de negocio mantener las siguientes variables en False.
-const estado_prueba = true; //Variable que hice para modificar ciertas cosas para enseñar varias cosas sin tener en cuenta las restricciones del sistema.
+const estado_prueba = false; //Variable que hice para modificar ciertas cosas para enseñar varias cosas sin tener en cuenta las restricciones del sistema.
 const espera_directa = false; //Variable que permite anotarse a lista de espera sin necesidad de cupos vacios.
 const presentismo_abierto = false; //Variable que permite registrar presentismo a cualquier hora.
 const fingir_pago = false; //Variable que permite fingir un pago sin necesidad de usar Mercado Pago. Esto es útil para probar el sistema sin necesidad de pagar.
@@ -41,3 +42,5 @@ const fingir_pago = false; //Variable que permite fingir un pago sin necesidad d
 //Se pueden cancelar reservas independiente de si ya comenzó o finalizó la clase.
 
 //Dar presente en cualquier momento.
+
+//Se puede crear clases del mes anterior.

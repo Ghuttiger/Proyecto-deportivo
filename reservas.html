@@ -90,13 +90,35 @@
     .modal-presente .btn-confirm{width:100%;margin-top:20px;padding:15px;border:none;border-radius:8px;background:#105710;color:#042009;font-weight:bold;cursor:pointer;}
     .modal-presente .cerrar{font-size:30px;color:#FFF;}
     .modal-presente .cerrar:hover{color:var(--primary);}
+        .modal-monto {
+      background: rgba(200,240,68,0.08);
+      border: 1px solid rgba(200,240,68,0.2);
+      border-radius: 10px; padding: 1rem;
+      text-align: center; margin-bottom: 1.25rem;
+    }
+
+    .modal-monto-label {
+      font-size: 0.7rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(200,240,68,0.6);
+      margin-bottom: 4px;
+    }
+
+    .modal-monto-valor {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem; font-weight: 800; color: var(--acento);
+    }
+
+    .modal-monto-detalle {
+      font-size: 0.75rem; color: rgba(255,255,255,0.35);
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
   <nav>
     <a href="index.html" class="nav-logo">⚡ Atlético</a>
     <ul class="nav-links">
-      <li><a href="index.html#actividades">Actividades</a></li>
+      <li><a href="clases.html">Actividades</a></li>
       <li><a href="index.html#horarios">Horarios</a></li>
       <li><a href="index.html#contacto">Contacto</a></li>
       <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
@@ -113,7 +135,7 @@
   </nav>
 
   <div class="menu-mobile" id="menuMobile">
-    <a href="#actividades" onclick="cerrarMenu()">Actividades</a>
+    <a href="clases.html" onclick="cerrarMenu()">Actividades</a>
     <a href="#horarios" onclick="cerrarMenu()">Horarios</a>
     <a href="#contacto" onclick="cerrarMenu()">Contacto</a>
     <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
@@ -122,7 +144,7 @@
   </div>
 
   <div class="page-header">
-    <h1 class="page-titulo">Mis <span>inscripciones</span></h1>
+    <h1 class="page-titulo">Mis <span>reservas</span></h1>
   </div>
   <div class="filtros" id="filtros"></div>
   </div>
@@ -149,10 +171,16 @@
         <div class="modal-dato-label" style="margin-bottom:6px;">Ingresar alias para recibir el reembolso de la seña</div>
           <input id="inputAlias" type="text" placeholder="Ej: juan.perez.mp" style="width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:#111;color:white;font-size:.95rem;"/>
         </div>
+      <div class="modal-monto" id="modalMonto" style="display:none">
+        <div class="modal-monto-label" id="modalMontoLabel">Total a pagar</div>
+        <div class="modal-monto-valor" id="modalMontoValor"></div>
+        <div class="modal-monto-detalle" id="modalMontoDetalle"></div>
+      </div>
+
       <div class="modal-alerta" id="modalAlerta"></div>
 
       <div class="modal-botones" id="modalBotones">
-        <button type="button" class="btn-confirmar" id="btnConfirmar" onclick="confirmarCancelacion()">Confirmar</button>
+        <button class="btn-confirmar" id="btnConfirmar" type="button" onclick="confirmarCancelacion()">Confirmar</button>
         <button id="btnCancelarModal" class="btn-cancelar-modal">Cancelar</button>
       </div>
     </div>
@@ -329,12 +357,12 @@
       return await resClase.json();
     }
 
-    async function aumentarCupo(claseId){
-      const clase = await obtenerClase(claseId);
+
+    async function aumentarCupo(clase){
       console.log("clase: ", clase);
       const cupoNuevo = clase.cupos + 1;
       console.log("Cupo nuevo: ", cupoNuevo);
-      await fetch(`${API_URL}/clases/${clase.id}`, {
+      const res = await fetch(`${API_URL}/clases/${clase.id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json"
@@ -343,6 +371,7 @@
           cupos: cupoNuevo
         })
       });
+      return true;
     }
     
 
@@ -372,6 +401,55 @@
         return false;
       }
 
+      return true;
+    }
+
+    async function hayEspera(clase){
+      const res = await fetch(
+        `${API_URL}/lista-espera?claseId=${encodeURIComponent(clase.id)}`
+      );
+      const lista = await res.json();
+      if(lista.length > 0){
+        return true;
+      } else{
+        return false;
+      }
+    }
+
+    async function avisarVacante(clase){
+      const res = await fetch(
+        `${API_URL}/lista-espera?claseId=${encodeURIComponent(clase.id)}`
+      );
+      const lista = await res.json();
+
+      if(lista.length === 0){
+        return false;
+      }
+      lista.sort((a,b)=>a.posicion-b.posicion);
+
+      const siguiente = lista.find(
+        l => l.estadoVacante === null
+      );
+
+      if(!siguiente){
+        return false;
+      }
+      console.log("Siguiente:", siguiente.email);
+
+      const resPatch = await fetch(`${API_URL}/lista-espera/${siguiente.id}`,{
+        method:"PATCH",
+        headers:{
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          estadoVacante:'pendiente_confirmacion',
+          tsNotificacion:Date.now()
+        })
+      });
+      console.log(
+          "Vacante ofrecida a",
+          siguiente.email
+      );
       return true;
     }
 
@@ -407,7 +485,7 @@
 
       document.getElementById("modalSubtitulo").textContent =
         tieneReembolso
-          ? "La reserva será cancelada y recuperarás la seña abonada."
+          ? "La reserva será cancelada y recuperarás todo lo abonado para esta reserva."
           : `La reserva será cancelada. Ya no corresponde devolución porque se ha excedido el tiempo de cancelación correspondiente (${eventual_cancelacion_horas_antes} horas).`;
 
       document.getElementById("modalResumen").innerHTML = `
@@ -439,6 +517,7 @@
             return;
           }
           confirmarCancelacionEventual(reserva.id, alias);
+          return;
         }
         confirmarCancelacionEventual(reserva.id);
       };
@@ -474,17 +553,33 @@
           throw new Error("No se pudo obtener la clase.");
           return;
         }
-        await aumentarCupo(clase.id);
+
         const borrar = await fetch(`${API_URL}/reservas/${reservaId}`,{ method: "DELETE" });
 
         if (!borrar.ok)
             throw new Error("No se pudo cancelar la reserva.");
+
+        if (clase.cupos === 0) {
+          if(await hayEspera(clase)) {
+            console.log("Aviso de vacante");
+            await avisarVacante(clase);
+          }else{
+            console.log("Aumento cupo");
+            await aumentarCupo(clase);
+          }
+        } else {
+          console.log("Aumento cupo");
+          await aumentarCupo(clase);
+        }
+
         alerta.textContent =
             "✓ Reserva cancelada correctamente.";
 
         alerta.className = "modal-alerta exito";
 
         botones.style.display = "none";
+
+        cargarClasesYReservas();
 
         setTimeout(() => {cerrarModal();cargarClasesYReservas();}, 1800);
       }
@@ -643,12 +738,27 @@
             });
           }
         }
-        await aumentarCupo(clase.id);
+        console.log("Borrando reserva.");
         
         const borrar = await fetch(`${API_URL}/reservas/${reservaId}`,{ method: "DELETE" });
 
         if (!borrar.ok)
           throw new Error("No se pudo cancelar la reserva.");
+
+        if (clase.cupos === 0) {
+          if(await hayEspera(clase)) {
+            console.log("Aviso de vacante");
+            await avisarVacante(clase);
+          }else{
+            console.log("Aumento cupo");
+            await aumentarCupo(clase);
+          }
+        } else {
+          console.log("Aumento cupo");
+          await aumentarCupo(clase);
+        }
+
+        await penalizar(claseMadreId);
 
         alerta.textContent =
           "✓ Clase cancelada correctamente.";
@@ -657,7 +767,7 @@
 
         botones.style.display = "none";
 
-        await penalizar(claseMadreId);
+        cargarClasesYReservas();
 
         setTimeout(() => {cerrarModal();cargarClasesYReservas();}, 1800);
       }
@@ -792,6 +902,61 @@
       };
     }
 
+    function formatearTiempo(ms) {
+      const minutos = Math.floor(ms / 60000);
+      const segundos = Math.floor((ms % 60000) / 1000);
+
+      return `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
+    }
+
+    async function updateLE(){
+      try { //Obtener lista de espera actual.
+        const resLE = await fetch(`${API_URL}/lista-espera?email=${encodeURIComponent(sesion.email)}`);
+        LISTA_ESPERA = await resLE.json();
+      } catch(e) {
+        LISTA_ESPERA = [];
+        console.error("Error al cargar lista de espera:", e);
+      }
+    }
+
+    function formatearFecha(fecha) {
+      const f = fecha instanceof Date ? fecha : new Date(fecha);
+
+      return f.toLocaleDateString("es-AR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+    }
+
+    async function mostrarAvisosVacantes() {
+      await updateLE();
+      const pendientes = LISTA_ESPERA.filter(r =>
+        r.email === sesion.email &&
+        r.estadoVacante === "pendiente_confirmacion"
+      );
+
+      if (pendientes.length === 0) return;
+
+      for (const registro of pendientes) {
+        const clase = CLASES.find(c => c.id === registro.claseId);
+        if (!clase) continue;
+        const restante =
+          tiempo_necesario_para_espera * 60 * 1000 -
+          (Date.now() - registro.tsNotificacion);
+
+        if (restante <= 0) continue;
+
+        alert(
+          `¡Se liberó un cupo!\n\n` +
+          `Deporte: ${clase.deporte}\n` +
+          `Fecha: ${formatearFecha(clase.fecha)}\n` +
+          `Horario: ${clase.hora}\n\n` +
+          `Tenés ${formatearTiempo(restante)} minutos para confirmar la vacante.`
+        );
+      }
+    }
+
 
     function obtenerPeriodoPrereserva(claseMadreId){
       console.log("obtenerPeriodoPrereserva()");
@@ -814,7 +979,12 @@
         console.log("Periodo: ", inicio, " - ", fin);
 
         if(ahora >= inicio && ahora <= fin){ //Se encontró clase que no ocurrió, y ha empezado su periodo de prereserva.
-          return{periodoProximo: primeras[i],periodoAnterior:i>0 ? primeras[i-1] : null};
+          return {
+            periodoProximo: primeras[i],
+            periodoAnterior: i > 0 ? primeras[i-1] : null,
+            inicio,
+            fin
+          };
         }
       }
       return null;
@@ -931,6 +1101,18 @@
           return;
         }
         const clase = await resClase.json();
+
+        const clasesFavor = obtenerClasesAFavor(clase.claseMadreId);
+        const recuperables = obtenerCantidadRecuperables(clase.claseMadreId, 1);
+
+        eliminarClaseAFavor(CLASES_A_FAVOR.find(c => c.claseMadreId === clase.claseMadreId), recuperables);
+        if (recuperables >= 1) {
+          //Si ya tiene suficientes clases a favor para cubrir la reserva, no se cobra nada.
+          console.log("El usuario tiene suficientes clases a favor para cubrir la reserva. No se cobrará nada.");
+          await crearReservasAFavor([clase], "eventual");
+          cargarClases();
+          return;
+        }
 
         const precio = Math.max(0,registro.precioClase - registro.totalPagado);
 
@@ -1174,6 +1356,39 @@
       //=========================
       // Cabecera
       //=========================
+      const datosPrereserva = obtenerDatosPrereserva(madre.id);
+      const periodo = datosPrereserva.periodo;
+
+      let infoPrereserva = "";
+
+      console.log("Madre: ", madre.id, "Puede prereservar: ", datosPrereserva.puedePrereservar);
+      console.log("Periodo: ", periodo);
+
+      if (periodo?.periodoAnterior) {
+        
+        const tieneAbonoPeriodoAnterior = RESERVAS_TODAS.some(r => {
+          if (r.tipo !== "abono")
+            return false;
+          const clase = CLASES_TODAS.find(c => c.id === r.claseId);
+          if (!clase)
+            return false;
+            console.log("Debería imprimir el periodo de prereserva: ", clase.fecha.startsWith(periodo.periodoAnterior.clave));
+          return (
+            clase.claseMadreId === madre.id &&
+            clase.fecha.startsWith(periodo.periodoAnterior.clave)
+          );
+        });
+
+        if (tieneAbonoPeriodoAnterior) {
+          infoPrereserva = `
+            <div class="curso-info-item">
+              <strong>Periodo de prereserva (${obtenerNombreMes(periodo.periodoProximo.fecha)}):</strong><br>
+              ${formatearFecha(periodo.inicio)} - ${formatearFecha(periodo.fin)}
+            </div>
+          `;
+        }
+      }
+
       card.innerHTML = `
         <div class="clase-card-header">
           <div class="clase-deporte">${madre.deporte}</div>
@@ -1182,6 +1397,7 @@
               ? `<div class="clases-a-favor">${textoClasesAFavor}</div>`
               : ""
             }
+              ${infoPrereserva}
         </div>
         <div class="clase-info">
           <div class="clase-dato">
@@ -1218,12 +1434,9 @@
           </div>
         </div>
       `;
-      let datosPrereserva;
-      if (filtroActivo === 'Reservas') {
-        datosPrereserva = obtenerDatosPrereserva(madre.id);
-      }
 
       if (filtroActivo === 'Reservas' && datosPrereserva.puedePrereservar) {
+
         const contenedor = document.createElement("div");
         contenedor.className = "grupo-abono";
 
@@ -1232,7 +1445,10 @@
 
         boton.textContent =`Pre-reservar (${obtenerNombreMes(datosPrereserva.periodo.periodoProximo.fecha)})`;
 
-        boton.onclick = () => {abrirModalPrereserva(madre.id,datosPrereserva.periodoProximo);};
+        console.log("DATAZOS: ", datosPrereserva);
+        console.log("Proximo: ", datosPrereserva.periodo.periodoProximo);
+
+        boton.onclick = () => {abrirModalPrereserva(madre.id,datosPrereserva.periodo.periodoProximo);};
 
         contenedor.appendChild(boton);
 
@@ -1250,6 +1466,15 @@
           contenedor.appendChild(texto);
         }
         card.appendChild(contenedor);
+      }
+
+      if (grupo.registros.length === 0) {
+        const aviso = document.createElement("div");
+        aviso.className = "texto-prereserva";
+        aviso.textContent =
+          "_No tenés reservas activas de este curso, pero podés realizar la prereserva del próximo período.";
+
+        card.appendChild(aviso);
       }
 
       grupo.registros.forEach(item => {
@@ -1318,80 +1543,149 @@
       return Math.min(clasesFavor.contador, cantidadClases);
     }
 
-    function abrirModalPrereserva(madreId, datos){ //#GODO
-
+    function abrirModalPrereserva(madreId, datos) {
+      console.log("Abriendo prereserva:", madreId, datos);
       const clasesMes = obtenerClasesDelMes(madreId, datos.clave);
 
-      if(clasesMes.length===0){
+      if (clasesMes.length === 0) {
+          console.warn("No hay clases para prereservar.");
           return;
       }
-
       clasesAbonoSeleccionadas = clasesMes;
 
-      const overlay = document.getElementById('modalOverlay');
-      const alerta  = document.getElementById('modalAlerta');
-      alerta.className  = 'modal-alerta';
-      alerta.textContent = '';
+      const overlay      = document.getElementById("modalOverlay");
+      const alerta       = document.getElementById("modalAlerta");
+      const montoDiv     = document.getElementById("modalMonto");
+      const montoValor   = document.getElementById("modalMontoValor");
+      const montoDetalle = document.getElementById("modalMontoDetalle");
+      const montoLabel   = document.getElementById("modalMontoLabel");
+      const botones      = document.getElementById("modalBotones");
+      const btnConfirmar = document.getElementById("btnConfirmar");
+      const btnCancelar  = document.getElementById("btnCancelarModal");
 
-      document.getElementById('vacanteCdSection').style.display = 'none';
+      alerta.textContent = "";
+      alerta.className = "modal-alerta";
 
-      document.getElementById("modalResumen").innerHTML = `
-          <div><div class="modal-dato-label">Deporte</div><div class="modal-dato-valor">${clasesMes[0].deporte}</div></div>
-          <div><div class="modal-dato-label">Cancha</div><div class="modal-dato-valor">${buscarCancha(clasesMes[0].cancha)}</div></div>
-          <div><div class="modal-dato-label">Cantidad de clases</div><div class="modal-dato-valor">${clasesMes.length}</div></div>
-          <div><div class="modal-dato-label">Horario</div><div class="modal-dato-valor">${clasesMes[0].hora}</div></div>
-      `;
-
-      const montoDiv     = document.getElementById('modalMonto');
-      const montoValor   = document.getElementById('modalMontoValor');
-      const montoDetalle = document.getElementById('modalMontoDetalle');
-      const montoLabel   = document.getElementById('modalMontoLabel');
-      const botones      = document.getElementById('modalBotones');
-      const btnConfirmar = document.getElementById('btnConfirmar');
-      const btnCancelar  = document.getElementById('btnCancelarModal');
-
-      // Restaurar botón cancelar al texto por defecto
-      btnCancelar.textContent = 'Cancelar';
-      btnCancelar.className   = 'btn-cancelar-modal';
-      btnCancelar.onclick     = () => cerrarModal();
-
-      //Monto total del abono
-      const clasesFavor = obtenerClasesAFavor(madreId);
-
-      const precioClase = clasesMes[0].precio;
-      const recuperables = obtenerCantidadRecuperables(madreId, clasesMes.length);
-      const descuento = recuperables * precioClase;
-      const total = clasesMes.reduce((acc,c)=>acc+c.precio,0);
-      const totalFinal = total - descuento;
-
-      if (!pierdeDescuento(madreId)) {
-        totalFinal = totalFinal * 0.8;
-      } 
-
-      //Lo que pasa si la reserva es de tipo abono (acá siempre será así) #GODO
-      document.getElementById('modalTitulo').textContent    = 'Reserva con abono';
-      document.getElementById('modalSubtitulo').textContent = 'Se paga el precio para todas las clases del mes actual.';
-
-      if(recuperables > 0){
-        montoLabel.textContent =
-          `Se ${recuperables === 1 ? "recuperará " : "recuperarán "} ${recuperables}
-            ${recuperables === 1 ? " clase ya pagada." : " clases ya pagadas."}
-            \n\nMonto del abono: `;
-      }else{
-        montoLabel.textContent = "Monto del abono: ";
+      const vacanteCdSection = document.getElementById("vacanteCdSection");
+      if (vacanteCdSection) {
+          vacanteCdSection.style.display = "none";
       }
-      montoValor.textContent   = `$${totalFinal}`;
+
+      document.getElementById("modalTitulo").textContent =
+          "Prereserva con abono";
+      document.getElementById("modalSubtitulo").textContent =
+          "Reservar las clases del próximo período.";
+      document.getElementById("modalResumen").innerHTML = `
+          <div>
+              <div class="modal-dato-label">Deporte</div>
+              <div class="modal-dato-valor">${clasesMes[0].deporte}</div>
+          </div>
+          <div>
+              <div class="modal-dato-label">Cancha</div>
+              <div class="modal-dato-valor">${buscarCancha(clasesMes[0].cancha)}</div>
+          </div>
+          <div>
+              <div class="modal-dato-label">Cantidad de clases</div>
+              <div class="modal-dato-valor">${clasesMes.length}</div>
+          </div>
+          <div>
+              <div class="modal-dato-label">Horario</div>
+              <div class="modal-dato-valor">${clasesMes[0].hora}</div>
+          </div>
+      `;
+      const precioClase = clasesMes[0].precio;
+
+      const recuperables = obtenerCantidadRecuperables(
+          madreId,
+          clasesMes.length
+      );
+      const descuento = recuperables * precioClase;
+      const total = clasesMes.reduce(
+          (acc, clase) => acc + clase.precio,
+          0
+      );
+      let totalFinal = total - descuento;
+      if (!pierdeDescuento(madreId)) {
+          totalFinal *= 0.8;
+      }
+      if (recuperables > 0) {
+          montoLabel.textContent =
+              `Se ${
+                  recuperables === 1 ? "recuperará" : "recuperarán"
+              } ${recuperables} ${
+                  recuperables === 1 ? "clase ya pagada." : "clases ya pagadas."
+              }`;
+      } else {
+          montoLabel.textContent = "Monto del abono:";
+      }
+      montoValor.textContent = `$${totalFinal}`;
+      console.log("total: ", totalFinal);
       montoDetalle.textContent = `Precio por clase: $${precioClase}`;
-      btnConfirmar.textContent = 
-        totalFinal == 0
-        ? "Reservar"
-        : "Pagar con Mercado Pago";
-      montoDiv.style.display   = 'block';
-      botones.style.display    = 'grid';
 
-      btnConfirmar.onclick = () => confirmarPrereserva();
+      montoDiv.style.display = "block";
+      botones.style.display = "grid";
 
-      overlay.classList.add('visible');
+      btnCancelar.textContent = "Cancelar";
+      btnCancelar.className = "btn-cancelar-modal";
+      btnCancelar.onclick = cerrarModalPrereserva;
+
+      btnConfirmar.textContent =
+          totalFinal === 0
+              ? "Reservar"
+              : "Pagar con Mercado Pago";
+
+      btnConfirmar.onclick = confirmarPrereserva;
+
+      overlay.classList.add("visible");
+    }
+
+    function cerrarModalPrereserva() {
+      const overlay = document.getElementById("modalOverlay");
+
+      overlay.classList.remove("visible");
+
+      // Limpiar datos para la próxima apertura
+      clasesAbonoSeleccionadas = [];
+
+      document.getElementById("modalResumen").innerHTML = "";
+      document.getElementById("modalMontoLabel").textContent = "";
+      document.getElementById("modalMontoValor").textContent = "";
+      document.getElementById("modalMontoDetalle").textContent = "";
+      document.getElementById("modalAlerta").textContent = "";
+
+      const btnConfirmar = document.getElementById("btnConfirmar");
+      btnConfirmar.onclick = null;
+    }
+
+    async function eliminarClaseAFavor(claseAFavor, cantidad) {
+      if (!claseAFavor) return false;
+
+      const nuevaCantidad = claseAFavor.contador - cantidad;
+
+      if (nuevaCantidad === 0){
+        const resEliminar = await fetch(`${API_URL}/clasesAFavor/${claseAFavor.id}`, {
+            method: 'DELETE'
+        });
+
+        if (!resEliminar.ok) {
+            console.error('Error al eliminar la clase a favor');
+            return false;
+        }
+        return true;
+      } else {
+        const resActualizar = await fetch(`${API_URL}/clasesAFavor/${claseAFavor.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contador: nuevaCantidad })
+        });
+
+        if (!resActualizar.ok) {
+            console.error('Error al actualizar la cantidad de clases a favor');
+            return false;
+        }
+        return true;
+      }
+      return false;
     }
 
     async function confirmarPrereserva(){
@@ -1555,6 +1849,19 @@
       //----------------------------------
       const grupos = agruparPorClaseMadre(registros, CLASES);
 
+      for (const madre of CLASES_MADRE) { //Grupos sin clases proximas pero que deben ser mostradas para la prereserva.
+        const yaExiste = grupos.some(g => g.madre.id === madre.id);
+        if (yaExiste)
+          continue;
+        const datos = obtenerDatosPrereserva(madre.id);
+        if (!datos.puedePrereservar)
+          continue;
+        grupos.push({
+          madre,
+          registros: []
+        });
+      }
+
       //----------------------------------
       // Sin elementos
       //----------------------------------
@@ -1692,6 +1999,7 @@
       renderFiltros();
       cargarClasesYReservas();
       cargarMercadoPago();
+      mostrarAvisosVacantes()
       await verificarAsistenciasPendientes();
       setInterval(verificarAsistenciasPendientes, minutos_revision*60000);
     });
