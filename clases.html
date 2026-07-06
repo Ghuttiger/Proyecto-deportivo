@@ -1611,7 +1611,7 @@
         if (clasesFavor) {
           //Si ya tiene suficientes clases a favor para cubrir la reserva, no se cobra nada.
           console.log("El usuario tiene suficientes clases a favor para cubrir la reserva. No se cobrará nada.");
-          await crearReservasAFavor([claseSeleccionada], "espera");
+          await crearReservasAFavor([claseSeleccionada], "eventual");
           eliminarClaseAFavor(CLASES_A_FAVOR.find(c => c.claseMadreId === claseSeleccionada.claseMadreId), 1);
           cargarClases();
           return;

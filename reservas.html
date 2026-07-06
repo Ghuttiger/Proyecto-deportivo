@@ -1917,7 +1917,8 @@
       }
 
       try { //Obtener penalizaciones para descuentos de prereservas.
-        const resPenalizaciones = await fetch(`${API_URL}/penalizaciones?dni=${encodeURIComponent(sesion.dni)}`);
+        //const resPenalizaciones = await fetch(`${API_URL}/penalizaciones?dni=${encodeURIComponent(sesion.dni)}`);
+        const resPenalizaciones = await fetch(`${API_URL}/penalizaciones`);
         PENALIZACIONES = await resPenalizaciones.json();
       } catch(e) {
         PENALIZACIONES = [];

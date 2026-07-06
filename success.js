@@ -57,6 +57,9 @@ async function crearReserva(datos,paymentId){
         estadoPago = 'Señado';
     } else if (datos.tipoReserva === 'abono' || datos.tipoReserva === 'espera') {
         estadoPago = 'Pagado';
+        if (datos.tipoReserva === 'espera') {
+            datos.tipoReserva = 'Señado';
+        }
     }
 
     //const ahora = new Date();

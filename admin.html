@@ -666,11 +666,35 @@ async function eliminarUsuario(id, nombre) {
       return;
     }
 
+    // Borrar registros relacionados en las otras colecciones
+    await Promise.all([
+      eliminarPorNombre('reservas', nombre),
+      eliminarPorNombre('lista-espera', nombre),
+      eliminarPorNombre('cancelaciones', nombre)
+    ]);
+
     mostrarToast(`✓ "${nombre}" eliminado correctamente.`);
     cargarUsuarios();
 
   } catch (e) {
     mostrarToast('Error al conectar con el servidor.');
+  }
+}
+
+async function eliminarPorNombre(coleccion, nombre) {
+  try {
+    const res = await fetch(`${API_URL}/${coleccion}?nombre=${encodeURIComponent(nombre)}`);
+    const registros = await res.json();
+
+    await Promise.all(
+      registros.map(r =>
+        fetch(`${API_URL}/${coleccion}/${r.id}`, { method: 'DELETE' })
+      )
+    );
+
+    console.log(`Eliminados ${registros.length} registros de "${coleccion}" para "${nombre}"`);
+  } catch (e) {
+    console.error(`Error al eliminar registros de "${coleccion}":`, e);
   }
 }
 
