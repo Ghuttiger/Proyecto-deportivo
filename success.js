@@ -1,3 +1,5 @@
+let RESERVAS = [];
+
 async function obtenerClase(claseId){
     const resClase = await fetch(`${API_URL}/clases/${claseId}`);
 
@@ -8,29 +10,55 @@ async function obtenerClase(claseId){
     return await resClase.json();
 }
 
-async function reducirCupo(claseId){
-    const clase = await obtenerClase(claseId);
-
-    if(!clase){
-        return false;
+//async function reducirCupo(claseId){
+    //const clase = await obtenerClase(claseId);
+    //if(!clase){
+    //    return false;
+    //}
+    //const cupoNuevo = clase.cupos - 1;
+    //console.log("Clase: ", clase, " - Nuevo cupo: ", cupoNuevo);
+    //const resReducirCupo = await fetch(`${API_URL}/clases/${claseId}`, {
+    //    method: "PATCH",
+    //    headers: {
+    //        "Content-Type":"application/json"
+    //    },
+    //    body: JSON.stringify({
+    //        cupos: cupoNuevo
+    //    })
+    //});
+    //if (!resReducirCupo.ok) {
+    //    console.error('Error al reducir cupos');
+    //    return false;
+    //}
+    //console.log("Cupo reducido.");
+    //return true;
+//}
+async function reducirCupoCurso(claseMadreId, clases) {
+    const ahora = new Date();
+    const clasesCurso = clases.filter(c =>
+        c.claseMadreId === claseMadreId &&
+        new Date(`${c.fecha}T${c.hora}`) >= ahora
+    );
+    for (const clase of clasesCurso) {
+        await reducirCupo(clase);
     }
+    return true;
+}
+
+async function reducirCupo(clase){
+    console.log("Clase: ", clase);
     const cupoNuevo = clase.cupos - 1;
-
-    const resReducirCupo = await fetch(`${API_URL}/clases/${claseId}`, {
-        method: "PATCH",
-        headers: {
-            "Content-Type":"application/json"
-        },
-        body: JSON.stringify({
-            cupos: cupoNuevo
-        })
+    console.log("Cupo nuevo: ", cupoNuevo);
+    await fetch(`${API_URL}/clases/${clase.id}`, {
+    method: "PATCH",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        cupos: cupoNuevo
+    })
     });
-
-    if (!resReducirCupo.ok) {
-        console.error('Error al reducir cupos');
-        return false;
-    }
-
+    console.log("Cupo reducido.")
     return true;
 }
 
@@ -49,6 +77,9 @@ async function eliminarListaEspera(listaEsperaId){
 
     return true;
 }
+function crearID(claseId, email){
+    return `${claseId}-${email}`;
+}
 
 async function crearReserva(datos,paymentId){ 
     let estadoPago = 'Pendiente';
@@ -57,8 +88,8 @@ async function crearReserva(datos,paymentId){
         estadoPago = 'Señado';
     } else if (datos.tipoReserva === 'abono' || datos.tipoReserva === 'espera') {
         estadoPago = 'Pagado';
-        if (datos.tipoReserva === 'espera') {
-            datos.tipoReserva = 'Señado';
+        if(datos.tipoReserva === 'espera'){
+            datos.tipoReserva = 'eventual';
         }
     }
 
@@ -72,9 +103,9 @@ async function crearReserva(datos,paymentId){
 
     //const fechaHora = `${año}-${mes}-${dia}-${hora}:${minutos}`;
 
-    const idReserva =
+    const idReserva = crearID(datos.claseId, datos.email);
         //`${datos.claseId}-${datos.email}-${fechaHora}`;
-        `${datos.claseId}-${datos.email}`;
+        //`${datos.claseId}-${datos.email}`;
 
     const resCrearReserva = await fetch(`${API_URL}/reservas`, {
         method: 'POST',
@@ -125,6 +156,18 @@ async function registrarPago(datos, paymentId, idsReservas) {
     );
 }
 
+async function updateReservas(email){
+    try {
+        const resReservas = await fetch(`${API_URL}/reservas?email=${encodeURIComponent(email)}`);
+        RESERVAS = await resReservas.json();
+    } catch (e) { RESERVAS = [] }
+}
+
+async function existeReserva(claseId, email){
+    await updateReservas(email);
+    return RESERVAS.find(r => r.claseId === claseId && r.email === email);
+}
+
 async function procesarReserva(datos, paymentId) {
 
     const idsReservas = [];
@@ -142,6 +185,11 @@ async function procesarReserva(datos, paymentId) {
 
         if (!clase) {
             console.error("Clase no encontrada:", claseId);
+            continue;
+        }
+
+        if(await existeReserva(claseId, datos.email)){
+            console.log("Ya existe esta reserva.");
             continue;
         }
 
@@ -174,17 +222,28 @@ async function procesarReserva(datos, paymentId) {
             continue;
         }
 
-        console.log(await reducirCupo(
-            clase.id
-        ));
+        try {
+            await reducirCupo(clase);
+        } catch {
+            console.log("Error al reducir el cupo.");
+            return;
+        }
 
         console.log("1-IDs de reservas (dentro):", idsReservas);
         idsReservas.push(
             idReserva
         );
         console.log("2-IDs de reservas (dentro):", idsReservas);
-
     }
+
+    if (datos.operacion !== "prereserva") {
+        if (datos.tipoReserva === "eventual") {
+            await reducirCupo(clase);
+        }else if (datos.tipoReserva === "abono") {
+            await reducirCupoCurso(datos.clases[0].claseMadreId, clases);
+        }
+    }
+
     console.log("IDs de reservas (fuera):", idsReservas);
 
     await registrarPago(
@@ -275,6 +334,11 @@ async function procesarPagoTotal(datos, paymentId) {
     const reservaActual =
         await resReserva.json();
 
+    if(reservaActual.estadoPago === "Pagado") {
+        console.log("La confirmación ya fue pagada.");
+        return;
+    }
+
     const totalPagado =
         (reservaActual.totalPagado || 0)
         +
@@ -326,18 +390,18 @@ async function verificarPago() {
             return;
         }
 
-        const procesado =
-            localStorage.getItem('pago_procesado');
+        //const procesado =
+        //    localStorage.getItem('pago_procesado');
 
-        if (procesado === paymentId) {
-            console.log('Pago ya procesado');
-            return;
-        }
+        //if (procesado === paymentId) {
+        //    console.log('Pago ya procesado');
+        //    return;
+        //}
 
-        localStorage.setItem(
-            'pago_procesado',
-            paymentId
-        );
+        //localStorage.setItem(
+        //    'pago_procesado',
+        //    paymentId
+        //);
 
         const datos =
             externalReference
@@ -347,6 +411,8 @@ async function verificarPago() {
         if (!datos) {
             return;
         }
+
+        await updateReservas(datos.email);
 
         switch (datos.operacion) {
             case 'reserva': //reservas desde clases.html. Lo mismo que prereservas.

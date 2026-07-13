@@ -162,34 +162,53 @@ function generarCodigoAsistencia() {
     return Math.floor(10000 + Math.random() * 90000).toString();
 }
 
+let ASISTENCIAS = [];
 let verificandoAsistencias = false;
+async function updateAsistencias(){
+    try {
+        const resAsistencias = await fetch(`${API_URL}/asistencias`);
+        ASISTENCIAS = await resAsistencias.json();
+    } catch (e) { ASISTENCIAS = [] }
+}
+
+async function existeAsistencia(claseId){
+    await updateAsistencias();
+    return ASISTENCIAS.find(a => a.claseId === claseId);
+}
+
+async function guardarAsistencia(claseId, codigo, alumnos, asistencias){
+    await fetch(`${API_URL}/asistencias`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            claseId: claseId,
+            alumnos: alumnos,
+            asistencias: asistencias,
+            codigo: codigo
+        })
+    });
+}
+
 async function verificarAsistenciasPendientes() {
+    console.log("Verificando inicio de clases...");
     if (verificandoAsistencias) return;
     verificandoAsistencias = true;
 
     try {
-
         const resClases = await fetch(`${API_URL}/clases`);
         const clases = await resClases.json();
-
         const ahora = new Date();
 
         for (const clase of clases) {
-
             const inicio = new Date(`${clase.fecha}T${clase.hora}`);
-
+            //console.log("Verificando inicio de clase:", clase.id," - ", inicio);
+            //console.log("Inicio clase: ",inicio);
             if (inicio > ahora) continue;
-
             // Buscar si ya existe una asistencia para esta clase
-            const res = await fetch(
-                `${API_URL}/asistencias?claseId=${encodeURIComponent(clase.id)}`
-            );
-            const asistencia = await res.json();
-
-            // Si ya existe, pasar a la siguiente clase
-            if (asistencia.length > 0) continue;
-
-            console.log("Creando asistencia:", clase.id);
+            if(await existeAsistencia(clase.id)) continue;
+            console.log("No existe lista de asistencia. Creando una para: ",clase.id);
 
             const resReservas = await fetch(`${API_URL}/reservas?claseId=${encodeURIComponent(clase.id)}`);
             const reservas = await resReservas.json();
@@ -203,26 +222,35 @@ async function verificarAsistenciasPendientes() {
             const asistencias = alumnos.map(() => "A");
             const codigo = generarCodigoAsistencia();
 
-            const prueba = await fetch(
-                `${API_URL}/asistencias?claseId=${encodeURIComponent(clase.id)}`
-            );
-            const dupli = await prueba.json();
-            if (dupli.length > 0) continue;
-
-            await fetch(`${API_URL}/asistencias`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    claseId: clase.id,
-                    alumnos,
-                    asistencias,
-                    codigo
-                })
-            });
+            await guardarAsistencia(clase.id, codigo, alumnos, asistencias);
+            console.log("Asistencia guardada para: ",clase.id);
         }
     } finally {
         verificandoAsistencias = false;
+    }
+}
+
+async function verificarNotificaciones() {
+    try {
+        const res  = await fetch(`${API_URL}/notificaciones?email=${encodeURIComponent(sesion.email)}&leida=false`);
+        const notis = await res.json();
+        console.log('Notificaciones encontradas:', notis);
+
+        if (notis.length === 0) return;
+
+        // Mostrar cada notificación
+        notis.forEach(async noti => {
+        alert(`🔔 ${noti.mensaje}`);
+
+        // Marcarla como leída
+        await fetch(`${API_URL}/notificaciones/${noti.id}`, {
+            method:  'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ leida: true })
+            });
+        });
+
+    } catch (e) {
+        console.error('Error al cargar notificaciones:', e);
     }
 }

@@ -184,7 +184,7 @@
   <nav>
     <a href="index.html" class="nav-logo">⚡ Atlético</a>
     <ul class="nav-links">
-    <li><a href="index.html#actividades">Actividades</a></li>
+    <li><a href="clases.html">Actividades</a></li>
     <li><a href="index.html#horarios">Horarios</a></li>
     <li><a href="index.html#contacto">Contacto</a></li>
       <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
@@ -202,7 +202,7 @@
 
     <!-- Menú mobile -->
   <div class="menu-mobile" id="menuMobile">
-    <a href="index.html#actividades"" onclick="cerrarMenu()">Actividades</a>
+    <a href="clases.html"" onclick="cerrarMenu()">Actividades</a>
     <a href="index.html#horarios" onclick="cerrarMenu()">Horarios</a>
     <a href="index.html#contacto" onclick="cerrarMenu()">Contacto</a>
     <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
@@ -666,12 +666,13 @@ async function eliminarUsuario(id, nombre) {
       return;
     }
 
-    // Borrar registros relacionados en las otras colecciones
+        // Borrar registros relacionados en las otras colecciones
     await Promise.all([
       eliminarPorNombre('reservas', nombre),
       eliminarPorNombre('lista-espera', nombre),
       eliminarPorNombre('cancelaciones', nombre)
     ]);
+
 
     mostrarToast(`✓ "${nombre}" eliminado correctamente.`);
     cargarUsuarios();
@@ -680,6 +681,7 @@ async function eliminarUsuario(id, nombre) {
     mostrarToast('Error al conectar con el servidor.');
   }
 }
+
 
 async function eliminarPorNombre(coleccion, nombre) {
   try {

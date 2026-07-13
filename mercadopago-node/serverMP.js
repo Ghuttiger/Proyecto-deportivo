@@ -27,7 +27,7 @@ app.get("/public-key", (req, res) => {
     });
 });
 
-let route = `b2mp4aej25ax.shares.zrok.io`; //Puerto 5500 - página web
+let route = `ecnr3l2q5exp.shares.zrok.io`; //Puerto 5500 - página web
 
 app.post("/create-preference", (req, res) => {
     console.log("========== NUEVA PREFERENCIA ==========");

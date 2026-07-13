@@ -593,6 +593,8 @@
     let PENALIZACIONES = [];
     let LISTA_ESPERA = [];
     let clasesAbonoSeleccionadas = [];
+    let totalPagoAbono = 0;
+    let datosPeriodo = null;
 
     // Para el modal de vacante (HU2)
     let vacanteReservaId  = null;   // id de la reserva tipo 'espera' que recibió la vacante
@@ -615,6 +617,86 @@
 
     function getReservas()          { return JSON.parse(localStorage.getItem('atletico_reservas') || '[]'); }
     function guardarReservas(lista) { localStorage.setItem('atletico_reservas', JSON.stringify(lista)); }
+
+    // ════════════════════════════════════════════════════════════
+    // PERIODO ACTUAL
+    // ════════════════════════════════════════════════════════════
+        
+    function pertenecePeriodoActual(clase) {
+      const fecha = obtenerFechaClase(clase);
+      return (
+          fecha >= datosPeriodo.inicio &&
+          fecha <= datosPeriodo.fin
+      );
+    }
+
+    function obtenerPrimerasClasesPorMes(claseMadreId) { //Obtener las primeras clases de cada mes para la prereserva.
+      const clases = CLASES //#GODO Antes CLASES_TODAS, capaz falla si no se cumple con las condiciones, revisar
+        .filter(c => c.claseMadreId === claseMadreId)
+        .sort((a,b)=>obtenerFechaClase(a)-obtenerFechaClase(b)); //Se guardan las clases de la misma familia ordenadas por fecha.
+      const primeras = [];
+      clases.forEach(clase => {
+        const fecha = obtenerFechaClase(clase);
+        const clave =
+          fecha.getFullYear() + "-" +
+          String(fecha.getMonth() + 1).padStart(2, '0');
+        if (!primeras.find(m=>m.clave===clave)) {primeras.push({clave,fecha,clase});} //Si no se encuentra clases en el mismo mes/año se las guarda.
+      });
+      return primeras; //Devuelve clave(YYYY-MM), fecha y clase.
+    } 
+
+    function obtenerFinPeriodo(primeraClase){
+      const fechaPrimera = obtenerFechaClase(primeraClase);
+      const anio = fechaPrimera.getFullYear();
+      const mes = fechaPrimera.getMonth();
+
+      // Clases de la misma familia y del mismo mes
+      const clasesDelMes = CLASES
+        .filter(c => {
+          if(c.claseMadreId !== primeraClase.claseMadreId) return false;
+
+          const fecha = obtenerFechaClase(c);
+          return fecha.getFullYear() === anio &&
+                fecha.getMonth() === mes;
+        })
+        .sort((a,b) => obtenerFechaClase(a) - obtenerFechaClase(b));
+
+      if(clasesDelMes.length === 0) return null;
+      // Última clase del mes
+      const ultimaClase = clasesDelMes[clasesDelMes.length - 1];
+      // Fin = inicio de la última clase + duración
+      return new Date(
+        obtenerFechaClase(ultimaClase).getTime() +
+        duracion_clase * 3600000
+      );
+    }
+
+    function obtenerPeriodoActual(claseMadreId){
+      const primeras = obtenerPrimerasClasesPorMes(claseMadreId); //Primeras clases de cada mes
+      const ahora = new Date();
+      
+      let horas_para_inicio = prereserva_inicio*3600000;
+      if(estado_prueba){
+        horas_para_inicio = 672*3600000;
+      }
+
+      for(let i=0;i<primeras.length;i++){
+        const primeraClase = primeras[i].fecha;
+
+        const inicio = new Date(primeraClase.getTime() - horas_para_inicio); //Obtener inicio del periodo.
+        const fin = obtenerFinPeriodo(primeras[i].clase); //Obtener finalización de la última clase del periodo.
+
+        if(ahora >= inicio && ahora <= fin){ //Se busca periodo empezado pero no llegado a su fin.
+          return {
+            periodoActual: primeras[i],
+            periodoAnterior: i > 0 ? primeras[i-1] : null,
+            inicio,
+            fin
+          };
+        }
+      }
+      return null;
+    }
 
     // ════════════════════════════════════════════════════════════
     // HU: VISUALIZAR CLASES DISPONIBLES
@@ -722,15 +804,35 @@
       });
     }
 
+    function tieneReservaPeriodoActual(claseMadreId){
+      if(!datosPeriodo) return false;
+      return RESERVAS.some(r=>{
+        const clase = CLASES.find(c=>c.id===r.claseId);
+        return clase &&
+          clase.claseMadreId===claseMadreId &&
+          pertenecePeriodoActual(clase);
+      });
+    }
+
+    function obtenerClasesPeriodoActual(claseMadreId){
+    if(!datosPeriodo) return [];
+    return CLASES
+      .filter(c =>
+        c.claseMadreId === claseMadreId &&
+        pertenecePeriodoActual(c)
+      )
+      .sort((a,b)=>obtenerFechaClase(a)-obtenerFechaClase(b));
+    }
+
     function puedeComprarAbono(claseMadreId){
         //Está función evalua si puede comprar abono en base a si no ha transcurrido la primer clase o se encuentra demasiado cerca (48 hs). Además de si son los primeros días del mes.
         //#CONFIG
-        if (tieneReservaMesActual(claseMadreId))
+        if (tieneReservaPeriodoActual(claseMadreId))
           return false;
         if(estado_prueba){
           return true;
         }else{
-          const clases=obtenerClasesMesActual(claseMadreId);
+          const clases=obtenerClasesPeriodoActual(claseMadreId);
           if(clases.length==0)
               return false;
 
@@ -743,6 +845,8 @@
     function puedeReservarEventual(clase){
         if (estado_prueba)
             return true;
+        if(!pertenecePeriodoActual(clase))
+            return false; //No puede reservar eventual si no pertenece al periodo actual.
         const ahora = new Date();
         const fechaClase = obtenerFechaClase(clase);
 
@@ -931,6 +1035,8 @@
 
       sinClases.classList.remove('visible');
 
+      datosPeriodo = null;
+
       for (const grupo of gruposFiltrados) {
         const madre = grupo.madre;
         
@@ -940,6 +1046,12 @@
           : "";
 
         const card = document.createElement("div");
+
+        datosPeriodo = obtenerPeriodoActual(madre.id); //Se obtiene lo siguiente:
+          //periodoActual: 1ra clase del periodo iniciado o a iniciar.
+          //periodoAnterior: 1ra clase del periodo anterior (si existe).
+          //inicio: fecha y hora de inicio del periodo actual.
+          //fin: fecha y hora de fin del periodo actual.
 
         card.className = "clase-card grupo-card";
         // Cabecera del grupo
@@ -977,13 +1089,13 @@
         // =============================
         // Botón único de Abono
         // =============================
-        if(puedeComprarAbono(madre.id) && esCliente()){
+        if(puedeComprarAbono(madre.id) && esCliente()){ 
           const contenedorAbono = document.createElement("div");
           contenedorAbono.className = "grupo-abono";
 
           const btnAbono = document.createElement("button");
           btnAbono.className = "btn-abono";
-          btnAbono.textContent = `Con Abono (${obtenerNombreMes(new Date())})`;
+          btnAbono.textContent = `Con Abono (${obtenerNombreMes(datosPeriodo.inicio)})`; //#GODO
 
           console.log(
               "Grupo:", madre.id,
@@ -1001,7 +1113,7 @@
         // =============================
 
         for (const clase of grupo.clases) {
-
+          
             const reservaNormal = reservas.find(r => r.claseId === clase.id);
 
             const inscripcionEspera =
@@ -1013,7 +1125,7 @@
             const sinCupo = clase.cupos === 0 || espera_directa;
 
             const puedeAnotarseEnEspera =
-                sinCupo && faltanMasDeXMin(clase);
+                sinCupo && faltanMasDeXMin(clase) && esCliente() && pertenecePeriodoActual(clase);
 
             const puedeReservar = puedeReservarEventual(clase);
 
@@ -1198,7 +1310,9 @@
         console.log("Entró a abrirModalGrupo");
         console.log("claseMadreId:", claseMadreId);
 
-        const clasesMes = obtenerClasesMesActual(claseMadreId);
+        datosPeriodo = obtenerPeriodoActual(claseMadreId);
+        //const clasesMes = obtenerClasesMesActual(claseMadreId); //#GODO
+        const clasesMes = obtenerClasesPeriodoActual(claseMadreId);
         if(clasesMes.length===0){
             return;
         }
@@ -1254,6 +1368,7 @@
           total = (clasesMes.length * precioClase - descuento);
         }
         const totalFinal = Number(total.toFixed(2));
+        totalPagoAbono = totalFinal;
 
         let textoDescuento;
         if(!pierdeDescuento(claseMadreId)){
@@ -2120,15 +2235,19 @@
         let precio;
         if (tipoReserva === "eventual") {
           precio = claseSeleccionada.precio / 2;
+          if(recuperables > 0){
+            precio -= descuento;
+          }
         } else if (tipoReserva === "abono") {
-          precio = clasesAbonoSeleccionadas.reduce(
-            (total, clase) => total + clase.precio, 0);
-          if(!pierdeDescuento(clasesAbonoSeleccionadas[0].claseMadreId)) {precio = precio *0.8;}
-        }
+          //precio = clasesAbonoSeleccionadas.reduce(
+          //  (total, clase) => total + clase.precio, 0);
+          //if(!pierdeDescuento(clasesAbonoSeleccionadas[0].claseMadreId)) {precio = precio *0.8;}
+          precio = totalPagoAbono;
+        } //#GODO
 
-        if(recuperables > 0){
-          precio -= descuento;
-        }
+        //if(recuperables > 0){
+          //precio -= descuento;
+        //}
 
         // ── Mercado Pago — eventual / abono ─────────────────────
         let quantity = 1;
@@ -2208,6 +2327,7 @@
       document.getElementById('btnCancelarModal').textContent = 'Cancelar';
       document.getElementById('btnCancelarModal').className   = 'btn-cancelar-modal';
       document.getElementById('btnCancelarModal').onclick     = () => cerrarModal();
+      totalPagoAbono = 0;
       claseSeleccionada = null;
       tipoReserva       = null;
       vacanteReservaId  = null;
@@ -2222,6 +2342,7 @@
       cargarMercadoPago();
       mostrarAvisosVacantes()
       await verificarAsistenciasPendientes();
+      await verificarNotificaciones();
       setInterval(verificarAsistenciasPendientes, minutos_revision*60000);
       setInterval(actualizarCountdownVacantes,(1000*actualizar_tiempo_restante));
     });

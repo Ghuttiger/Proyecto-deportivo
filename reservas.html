@@ -672,10 +672,12 @@
     }
 
     function pierdeDescuento(claseMadreId){
+      console.log("Penalizaciones:", PENALIZACIONES); 
       const registro = PENALIZACIONES.find(r =>
         r.claseMadreId === claseMadreId &&
         r.dni === String(sesion.dni)
       );
+      console.log("registro penalizacion: ", registro);
       return registro && registro.contador > 2;
     }
 
@@ -894,6 +896,12 @@
           puedePrereservar:false
         };
       }
+      if(tieneAbonoPosterior(claseMadreId, periodo)){ //#GODO Revisar, es para que no muestre el boton de prereserva si ya la tiene.
+        console.log("Ya tiene abono posterior");
+        return {
+          puedePrereservar:false
+        };
+      }
       const tieneAbono = tieneAbonoAnterior(claseMadreId, periodo);
       console.log("Tiene abono: ", tieneAbono);
       return{
@@ -967,7 +975,7 @@
       let horas_para_inicio = prereserva_inicio*3600000;
       let horas_para_fin = prereserva_fin*3600000;
       if(estado_prueba){
-        horas_para_inicio = 672*3600000;
+        horas_para_inicio = 671*3600000;
         horas_para_fin = 1*3600000;
       }
 
@@ -1010,6 +1018,29 @@
         const fechaClase = obtenerFechaClase(clase);
 
         return (fechaClase.getMonth() === fechaAnterior.getMonth() && fechaClase.getFullYear() === fechaAnterior.getFullYear());
+      });
+    }
+
+    function tieneAbonoPosterior(claseMadreId, datos){
+      if(!datos || !datos.periodoProximo)
+          return false;
+
+      const fechaProxima = datos.periodoProximo.fecha;
+
+      return RESERVAS_TODAS.some(reserva => {
+        if(reserva.tipo !== "abono")
+          return false;
+
+        const clase = CLASES_TODAS.find(c =>c.id === reserva.claseId);
+
+        if(!clase)
+            return false;
+        if(clase.claseMadreId !== claseMadreId)
+            return false;
+
+        const fechaClase = obtenerFechaClase(clase);
+
+        return (fechaClase.getMonth() === fechaProxima.getMonth() && fechaClase.getFullYear() === fechaProxima.getFullYear());
       });
     }
 
@@ -1380,10 +1411,16 @@
         });
 
         if (tieneAbonoPeriodoAnterior) {
+          //infoPrereserva = `
+          //  <div class="curso-info-item">
+          //    <strong>Periodo de prereserva (${obtenerNombreMes(periodo.periodoProximo.fecha)}):</strong><br>
+          //    ${formatearFecha(periodo.inicio)} - ${formatearFecha(periodo.fin)}
+          //  </div>
+          //`; #GODO Revisar, lo saqué porque ahora la prereserva se habilita todo el mes.
           infoPrereserva = `
             <div class="curso-info-item">
-              <strong>Periodo de prereserva (${obtenerNombreMes(periodo.periodoProximo.fecha)}):</strong><br>
-              ${formatearFecha(periodo.inicio)} - ${formatearFecha(periodo.fin)}
+              <strong>Prereserva (${obtenerNombreMes(periodo.periodoProximo.fecha)}) disponible hasta: </strong><br>
+              ${formatearFecha(periodo.fin)}
             </div>
           `;
         }
@@ -2002,6 +2039,7 @@
       cargarMercadoPago();
       mostrarAvisosVacantes()
       await verificarAsistenciasPendientes();
+      await verificarNotificaciones();
       setInterval(verificarAsistenciasPendientes, minutos_revision*60000);
     });
   

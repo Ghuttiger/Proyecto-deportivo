@@ -430,7 +430,7 @@ h2{
   <nav>
     <a href="index.html" class="nav-logo">⚡ Atlético</a>
     <ul class="nav-links">
-    <li><a href="index.html#actividades">Actividades</a></li>
+    <li><a href="clases.html">Actividades</a></li>
     <li><a href="index.html#horarios">Horarios</a></li>
     <li><a href="index.html#contacto">Contacto</a></li>
     <li id="navCrearClase" style="display:none"><a href="crear-clase.html">Crear clase</a></li>
@@ -450,7 +450,7 @@ h2{
 
 
   <div class="menu-mobile" id="menuMobile">
-    <a href="index.html#actividades"" onclick="cerrarMenu()">Actividades</a>
+    <a href="clases.html" onclick="cerrarMenu()">Actividades</a>
     <a href="index.html#horarios" onclick="cerrarMenu()">Horarios</a>
     <a href="index.html#contacto" onclick="cerrarMenu()">Contacto</a>
     <a href="admin.html" id="mobileAdmin" style="display:none" onclick="cerrarMenu()">Panel de control</a>
@@ -716,7 +716,13 @@ h2{
 
     function getFechaMinima() {
       const hoy = new Date();
-      hoy.setDate(hoy.getDate() + 7);
+
+      if (estado_prueba) { //Para poder crear clases existentes el mes anterior para pruebas.
+          hoy.setDate(hoy.getDate() - 31);
+      } else {
+          hoy.setDate(hoy.getDate() + 7);
+      }
+
       return hoy.toISOString().split('T')[0];
     }
 
@@ -791,7 +797,14 @@ h2{
         marcarError('fechaDesde', 'errorFechaDesde'); valido = false;
       } else {
         const dDesde = new Date(fechaDesde + 'T12:00:00');
-        const minima = new Date(); minima.setDate(minima.getDate() + 7); minima.setHours(0,0,0,0);
+        const minima = new Date();
+        if(estado_prueba){
+          minima.setDate(minima.getDate() - 31); //Para crear clases ejemplo que existían el mes anterior.
+        } else {
+          minima.setDate(minima.getDate() + 7);
+        }
+        minima.setHours(0,0,0,0);
+        console.log("Fecha mínima para inscripción: ", minima);
         if (dDesde < minima) { marcarError('fechaDesde', 'errorFechaDesde'); valido = false; }
       }
 
@@ -827,8 +840,9 @@ h2{
               canchero: sesion.email
             })
           });
-        const datosCM = await claseMadreResponse.json();
-        const claseMadreId = datosCM.id;
+
+          const datosCM = await claseMadreResponse.json();
+          const claseMadreId = datosCM.id;
         for (const fecha of fechas) {
       // Escenario 2 — verificar cancha ocupada para esta fecha
           const res      = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${hora}`);
@@ -838,6 +852,9 @@ h2{
             saltadas.push(fecha);
             continue; // saltear esta fecha, seguir con las demás
           }
+
+          const datosCM = await claseMadreResponse.json();
+          const claseMadreId = datosCM.id;
 
       // Escenario 1 — crear la clase para esta fecha
           await fetch(`${API_URL}/clases`, {
@@ -887,7 +904,6 @@ h2{
         document.getElementById('previewRango').style.display = 'none';
 
       } catch (e) {
-        console.log('Error:', e);
         mostrarAlerta('fallo', 'Error de conexión con el servidor. Verificá que json-server esté corriendo.');
       }
     }
@@ -1096,6 +1112,49 @@ h2{
     return asistencia.length > 0;
   }
 
+  async function obtenerUsuarioPorEmail(email) {
+    const res = await fetch(`${API_URL}/usuarios?email=${encodeURIComponent(email)}`);
+    const [usuario] = await res.json();
+    return usuario || null;
+  }
+
+  async function registrarClaseAFavor(claseMadreId, dni) {
+    const resClasesAFavor = await fetch(`${API_URL}/clasesAFavor`);
+    const CLASES_A_FAVOR = await resClasesAFavor.json();
+
+      // Buscar si ya existe una recuperación para esa clase madre
+    const registro = CLASES_A_FAVOR.find(r =>
+      r.claseMadreId === claseMadreId &&
+      r.dni === String(dni)
+    );
+    console.log("registro: ", registro);
+    if (registro) {
+      // Ya existe: aumentar contador
+      await fetch(`${API_URL}/clasesAFavor/${registro.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          contador: registro.contador + 1
+        })
+      });
+    } else {
+      // No existe: crear uno nuevo
+      await fetch(`${API_URL}/clasesAFavor`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          claseMadreId: claseMadreId,
+          dni: dni,
+          contador: 1
+        })
+      });
+    }
+  }
+
   async function eliminarClase(id) {
     if (!confirm('¿Estás seguro de que querés eliminar esta clase?')) return;
 
@@ -1121,6 +1180,11 @@ h2{
           fecha:   new Date().toISOString()
         })
       });
+      const usuario = await obtenerUsuarioPorEmail(reserva.email);
+
+      if (!usuario) continue;
+
+      await registrarClaseAFavor(clase.claseMadreId, usuario.dni);
     }
 
     //se borran las reservas de esa clase
@@ -1274,7 +1338,31 @@ async function guardarModificacion() {
       return;
     }
 
-    // ── Chequeo 3: conflicto de horario ────────────────────────
+    // ── Chequeo 3: conflicto con cupos reservados para prereserva ────────────────────────
+    // ── Obtener reservas de abono de la misma clase madre ─────────
+    const resTodasReservas = await fetch(`${API_URL}/reservas`);
+    const todasReservas = await resTodasReservas.json();
+
+    const cuposGuardados = new Set(
+      todasReservas
+      .filter(r => //Se filtra las que no son abono y la clase editando.
+        r.tipo === "abono" &&
+        r.claseId != claseEditando.id
+      )
+      .filter(r => { //Se filtran las clases que no son de la misma clase madre y no pertenecen al canchero.
+        const clase = CLASES_CANCHERO.find(c => c.id == r.claseId);
+        return clase && clase.claseMadreId == claseEditando.claseMadreId;
+      })
+      .map(r => r.email)
+    ).size;
+
+    if (Number(cupo) < cuposGuardados) {
+      alerta.textContent = `El cupo no puede ser menor a la cantidad de cupos preparados para prereservas de abono para esta clase. (Cupo minimo: ${cuposGuardados}).`;
+      alerta.className = "alerta fallo";
+      return;
+    }
+
+    // ── Chequeo 4: conflicto de horario ────────────────────────
     const res      = await fetch(`${API_URL}/clases?cancha=${cancha}&fecha=${fecha}&hora=${hora}`);
     const ocupadas = await res.json();
     const conflicto = ocupadas.filter(c => c.id != claseEditando.id);
@@ -1285,6 +1373,8 @@ async function guardarModificacion() {
       return;
     }
 
+    const cuposActuales = Number(cupo) - cuposGuardados;
+
     // ── Modificación exitosa ───────────────────────────────────
     await fetch(`${API_URL}/clases/${claseEditando.id}`, {
       method:  'PATCH',
@@ -1293,6 +1383,7 @@ async function guardarModificacion() {
         cancha,
         fecha,
         hora,
+        cupos: cuposActuales,
         cuposMax: Number(cupo),
         precio:   Number(precio)
       })
